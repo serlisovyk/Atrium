@@ -6,13 +6,9 @@ import {
   errorResponseSchema,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import type { AuditEvent } from '@common/prisma/generated/client'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import {
-  db,
-  fakePrisma,
-  resetFakePrisma,
-  type StoredAuditEvent,
-} from '@tests/support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { isCountQuery, sentSqls, toIdRows } from '@tests/support/fakes/audit-log'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
@@ -24,7 +20,7 @@ let app: INestApplication
 let api: ApiClient
 
 function addEvent(workspaceId: string | null) {
-  const event: StoredAuditEvent = {
+  const event: AuditEvent = {
     id: crypto.randomUUID(),
     type: AUDIT_EVENT_TYPE.PROJECT_CREATED,
     actorId: crypto.randomUUID(),

@@ -6,6 +6,7 @@ import {
   passwordResetLinkResponseSchema,
   passwordResetStatusResponseSchema,
 } from '@atrium/shared'
+import type { PasswordResetLink } from '@common/prisma/generated/client'
 import { SESSION_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import {
@@ -13,12 +14,7 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { UNKNOWN_ID, NEW_PASSWORD } from '@tests/support/constants'
-import {
-  db,
-  fakePrisma,
-  resetFakePrisma,
-  type StoredResetLink,
-} from '@tests/support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
@@ -53,13 +49,14 @@ async function makeToken() {
   return passwordResetLinkResponseSchema.parse(response.body).token
 }
 
-function storeLink(token: string, changes: Partial<StoredResetLink> = {}) {
+function storeLink(token: string, changes: Partial<PasswordResetLink> = {}) {
   db.passwordResetLinks.push({
     id: crypto.randomUUID(),
     userId: ADA_ID,
     tokenHash: hashToken(token),
     expiresAt: new Date(Date.now() + ONE_HOUR_MS),
     usedAt: null,
+    createdAt: new Date(),
     ...changes,
   })
 }

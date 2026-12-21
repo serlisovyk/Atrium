@@ -1,20 +1,20 @@
 import { randomUUID } from 'node:crypto'
 import { rankBetween, WORKSPACE_ROLE, type TaskEventChange } from '@atrium/shared'
+import type {
+  Project,
+  Task,
+  TaskComment,
+  TaskEvent,
+  TaskLabel,
+  TaskLink,
+} from '@common/prisma/generated/client'
 import { ONE_SECOND_MS, PROJECT_KEY } from '@tests/support/constants'
-import {
-  db,
-  type StoredProject,
-  type StoredTask,
-  type StoredTaskComment,
-  type StoredTaskEvent,
-  type StoredTaskLabel,
-  type StoredTaskLink,
-} from '@tests/support/fake-prisma'
+import { db } from '@tests/support/fake-prisma'
 import { addProject, addStatuses } from './projects'
 import { seedTeam } from './workspaces'
 
 export function addTaskLabel(taskId: string, labelId: string) {
-  const taskLabel: StoredTaskLabel = { taskId, labelId }
+  const taskLabel: TaskLabel = { taskId, labelId }
 
   db.taskLabels.push(taskLabel)
 
@@ -22,10 +22,10 @@ export function addTaskLabel(taskId: string, labelId: string) {
 }
 
 export function addTask(
-  project: StoredProject,
+  project: Project,
   statusId: string,
   creatorId: string,
-  changes: Partial<StoredTask> = {},
+  changes: Partial<Task> = {},
 ) {
   const number = project.taskCounter + 1
 
@@ -34,7 +34,7 @@ export function addTask(
     .toSorted((first, second) => (first.rank < second.rank ? -1 : 1))
     .at(-1)
 
-  const task: StoredTask = {
+  const task: Task = {
     id: randomUUID(),
     projectId: project.id,
     number,
@@ -68,10 +68,10 @@ export function addTask(
 export function addTaskLink(
   fromTaskId: string,
   toTaskId: string,
-  type: StoredTaskLink['type'],
+  type: TaskLink['type'],
   createdById: string,
 ) {
-  const link: StoredTaskLink = {
+  const link: TaskLink = {
     id: randomUUID(),
     fromTaskId,
     toTaskId,
@@ -88,9 +88,9 @@ export function addTaskLink(
 export function addComment(
   taskId: string,
   authorId: string,
-  changes: Partial<StoredTaskComment> = {},
+  changes: Partial<TaskComment> = {},
 ) {
-  const comment: StoredTaskComment = {
+  const comment: TaskComment = {
     id: randomUUID(),
     taskId,
     authorId,
@@ -112,7 +112,7 @@ export function addTaskEvent(
   createdAt = new Date(),
   id: string = randomUUID(),
 ) {
-  const event: StoredTaskEvent = { id, taskId, actorId, createdAt, ...change }
+  const event: TaskEvent = { id, taskId, actorId, createdAt, ...change }
 
   db.taskEvents.push(event)
 

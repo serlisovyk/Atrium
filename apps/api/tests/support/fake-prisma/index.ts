@@ -1,88 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { vi } from 'vitest'
 import { DEFAULT_LANGUAGE, DEFAULT_TEXT_SIZE, DEFAULT_THEME } from '@atrium/shared'
+import type { Project, Task, TaskTemplate } from '@common/prisma/generated/client'
 import { createModel } from './model'
-import type {
-  Row,
-  StoredAuditEvent,
-  StoredInvite,
-  StoredLabel,
-  StoredMembership,
-  StoredNotification,
-  StoredProject,
-  StoredProjectGuest,
-  StoredRefreshToken,
-  StoredResetLink,
-  StoredSavedItem,
-  StoredSprint,
-  StoredStatus,
-  StoredTask,
-  StoredTaskComment,
-  StoredTaskEvent,
-  StoredTaskLabel,
-  StoredTaskLink,
-  StoredTaskTemplate,
-  StoredTaskTemplateLabel,
-  StoredTaskTimer,
-  StoredTaskWatcher,
-  StoredTimeEntry,
-  StoredUser,
-  StoredWorkspace,
-} from './types'
+import { db } from './store'
+import type { Row } from './types'
 
-export type {
-  StoredAuditEvent,
-  StoredInvite,
-  StoredLabel,
-  StoredMembership,
-  StoredProject,
-  StoredProjectGuest,
-  StoredRefreshToken,
-  StoredResetLink,
-  StoredSprint,
-  StoredStatus,
-  StoredTask,
-  StoredTaskComment,
-  StoredTaskEvent,
-  StoredTaskLabel,
-  StoredTaskLink,
-  StoredTaskTemplate,
-  StoredTaskTemplateLabel,
-  StoredTaskTimer,
-  StoredTaskWatcher,
-  StoredTimeEntry,
-  StoredUser,
-  StoredWorkspace,
-} from './types'
+export { db }
 
 const MAX_USES_REFERENCE = { fieldReference: 'maxUses' }
-
-export const db = {
-  users: [] as StoredUser[],
-  refreshTokens: [] as StoredRefreshToken[],
-  workspaces: [] as StoredWorkspace[],
-  memberships: [] as StoredMembership[],
-  invites: [] as StoredInvite[],
-  projects: [] as StoredProject[],
-  projectGuests: [] as StoredProjectGuest[],
-  statuses: [] as StoredStatus[],
-  labels: [] as StoredLabel[],
-  sprints: [] as StoredSprint[],
-  tasks: [] as StoredTask[],
-  taskEvents: [] as StoredTaskEvent[],
-  taskComments: [] as StoredTaskComment[],
-  timeEntries: [] as StoredTimeEntry[],
-  taskTimers: [] as StoredTaskTimer[],
-  taskLabels: [] as StoredTaskLabel[],
-  taskLinks: [] as StoredTaskLink[],
-  taskTemplates: [] as StoredTaskTemplate[],
-  taskTemplateLabels: [] as StoredTaskTemplateLabel[],
-  passwordResetLinks: [] as StoredResetLink[],
-  auditEvents: [] as StoredAuditEvent[],
-  notifications: [] as StoredNotification[],
-  savedItems: [] as StoredSavedItem[],
-  taskWatchers: [] as StoredTaskWatcher[],
-}
 
 function removeWhere<T>(rows: T[], isRemoved: (row: T) => boolean) {
   rows.splice(0, rows.length, ...rows.filter((row) => !isRemoved(row)))
@@ -135,7 +61,7 @@ function enrichLinkedTask(taskId: unknown): Row | undefined {
   }
 }
 
-function removeTasks(isRemoved: (task: StoredTask) => boolean) {
+function removeTasks(isRemoved: (task: Task) => boolean) {
   const removedIds = db.tasks.filter(isRemoved).map(({ id }) => id)
 
   removeWhere(db.taskEvents, ({ taskId }) => removedIds.includes(taskId))
@@ -152,7 +78,7 @@ function removeTasks(isRemoved: (task: StoredTask) => boolean) {
   removeWhere(db.tasks, isRemoved)
 }
 
-function removeTemplates(isRemoved: (template: StoredTaskTemplate) => boolean) {
+function removeTemplates(isRemoved: (template: TaskTemplate) => boolean) {
   const removedIds = db.taskTemplates.filter(isRemoved).map(({ id }) => id)
 
   removeWhere(db.taskTemplateLabels, ({ templateId }) =>
@@ -161,7 +87,7 @@ function removeTemplates(isRemoved: (template: StoredTaskTemplate) => boolean) {
   removeWhere(db.taskTemplates, isRemoved)
 }
 
-function removeProjects(isRemoved: (project: StoredProject) => boolean) {
+function removeProjects(isRemoved: (project: Project) => boolean) {
   const removedIds = db.projects.filter(isRemoved).map(({ id }) => id)
 
   removeTasks(({ projectId }) => removedIds.includes(projectId))

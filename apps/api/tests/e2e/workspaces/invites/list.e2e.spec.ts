@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { invitesResponseSchema, WORKSPACE_ROLE } from '@atrium/shared'
+import type { Invite } from '@common/prisma/generated/client'
 import { MS_PER_DAY } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
@@ -18,14 +19,14 @@ let app: INestApplication
 let api: ApiClient
 let invitesStored = 0
 
-interface InviteChange extends Partial<StoredInvite> {
+interface InviteChange extends Partial<Invite> {
   createdById: string
 }
 
 function storeInvite(workspaceId: string, change: InviteChange) {
   invitesStored += 1
 
-  const invite: StoredInvite = {
+  const invite: Invite = {
     id: randomUUID(),
     workspaceId,
     tokenHash: hashToken(randomUUID()),

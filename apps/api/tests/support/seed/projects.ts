@@ -1,23 +1,23 @@
 import { randomUUID } from 'node:crypto'
 import { type StatusCategory } from '@atrium/shared'
+import type {
+  Label,
+  Project,
+  ProjectGuest,
+  Status,
+} from '@common/prisma/generated/client'
 import { withInitialRanks } from '@shared/utils'
 import { ONE_SECOND_MS } from '@tests/support/constants'
-import {
-  db,
-  type StoredLabel,
-  type StoredProject,
-  type StoredProjectGuest,
-  type StoredStatus,
-} from '@tests/support/fake-prisma'
+import { db } from '@tests/support/fake-prisma'
 
 export function addProject(
   workspaceId: string,
   key: string,
-  changes: Partial<StoredProject> = {},
+  changes: Partial<Project> = {},
 ) {
   const latest = Math.max(0, ...db.projects.map(({ createdAt }) => +createdAt))
 
-  const project: StoredProject = {
+  const project: Project = {
     id: randomUUID(),
     workspaceId,
     name: `Project ${key}`,
@@ -40,9 +40,9 @@ export function addProject(
 export function addStatus(
   projectId: string,
   rank: string,
-  changes: Partial<StoredStatus> = {},
+  changes: Partial<Status> = {},
 ) {
-  const status: StoredStatus = {
+  const status: Status = {
     id: randomUUID(),
     projectId,
     name: `Status ${rank}`,
@@ -67,9 +67,9 @@ export function addStatuses(projectId: string, categories: StatusCategory[]) {
 export function addLabel(
   projectId: string,
   name: string,
-  changes: Partial<StoredLabel> = {},
+  changes: Partial<Label> = {},
 ) {
-  const label: StoredLabel = {
+  const label: Label = {
     id: randomUUID(),
     projectId,
     name,
@@ -90,7 +90,7 @@ export function listStatuses(projectId: string) {
     .toSorted((first, second) => (first.rank < second.rank ? -1 : 1))
 }
 
-export function addProjectGuest(project: StoredProject, userId: string) {
+export function addProjectGuest(project: Project, userId: string) {
   const { id: projectId, workspaceId } = project
 
   const membership = db.memberships.find(
@@ -99,7 +99,7 @@ export function addProjectGuest(project: StoredProject, userId: string) {
 
   if (!membership) throw new Error('The user is not a member of the workspace')
 
-  const guest: StoredProjectGuest = {
+  const guest: ProjectGuest = {
     id: randomUUID(),
     projectId,
     membershipId: membership.id,

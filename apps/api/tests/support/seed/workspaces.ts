@@ -5,7 +5,13 @@ import { db } from '@tests/support/fake-prisma'
 import { addUser } from './users'
 
 export function addWorkspace(slug: string, name = slug) {
-  const workspace = { id: randomUUID(), name, slug, createdAt: new Date() }
+  const workspace = {
+    id: randomUUID(),
+    name,
+    slug,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }
 
   db.workspaces.push(workspace)
 

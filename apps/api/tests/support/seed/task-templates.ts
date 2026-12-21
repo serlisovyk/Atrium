@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto'
-import {
-  db,
-  type StoredTaskTemplate,
-  type StoredTaskTemplateLabel,
-} from '@tests/support/fake-prisma'
+import type {
+  TaskTemplate,
+  TaskTemplateLabel,
+} from '@common/prisma/generated/client'
+import { db } from '@tests/support/fake-prisma'
 
 export function addTaskTemplate(
   projectId: string,
   name: string,
-  changes: Partial<StoredTaskTemplate> = {},
+  changes: Partial<TaskTemplate> = {},
 ) {
-  const template: StoredTaskTemplate = {
+  const template: TaskTemplate = {
     id: randomUUID(),
     projectId,
     name,
@@ -31,7 +31,7 @@ export function addTaskTemplate(
 }
 
 export function addTaskTemplateLabel(templateId: string, labelId: string) {
-  const templateLabel: StoredTaskTemplateLabel = { templateId, labelId }
+  const templateLabel: TaskTemplateLabel = { templateId, labelId }
 
   db.taskTemplateLabels.push(templateLabel)
 

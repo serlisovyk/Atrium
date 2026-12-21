@@ -54,6 +54,7 @@ function addLink(
       usedInHours === null
         ? null
         : new Date(NOW.getTime() + usedInHours * MS_PER_HOUR),
+    createdAt: NOW,
   }
 
   db.passwordResetLinks.push(link)

@@ -66,9 +66,9 @@ describe('the audit event of creating a workspace', () => {
     await api.as(ada.id).post(API_ROUTES.workspaces, { name: 'My Team' })
     await api.as(ada.id).post(API_ROUTES.workspaces, { name: 'My Team' })
 
-    expect(db.auditEvents.map(({ details }) => details?.slug)).toEqual([
-      'my-team',
-      'my-team-2',
+    expect(db.auditEvents).toMatchObject([
+      { details: { slug: 'my-team' } },
+      { details: { slug: 'my-team-2' } },
     ])
   })
 

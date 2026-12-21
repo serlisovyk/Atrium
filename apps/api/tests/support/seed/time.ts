@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { WORKSPACE_ROLE } from '@atrium/shared'
-import {
-  db,
-  type StoredTaskTimer,
-  type StoredTimeEntry,
-} from '@tests/support/fake-prisma'
+import type { TaskTimer, TimeEntry } from '@common/prisma/generated/client'
+import { db } from '@tests/support/fake-prisma'
 import { addStatuses } from './projects'
 import { seedSprintProject } from './sprints'
 import { addTask } from './tasks'
@@ -12,9 +9,9 @@ import { addTask } from './tasks'
 export function addTimeEntry(
   taskId: string,
   authorId: string,
-  changes: Partial<StoredTimeEntry> = {},
+  changes: Partial<TimeEntry> = {},
 ) {
-  const entry: StoredTimeEntry = {
+  const entry: TimeEntry = {
     id: randomUUID(),
     taskId,
     authorId,
@@ -34,9 +31,9 @@ export function addTimeEntry(
 export function addTaskTimer(
   taskId: string,
   userId: string,
-  changes: Partial<StoredTaskTimer> = {},
+  changes: Partial<TaskTimer> = {},
 ) {
-  const timer: StoredTaskTimer = {
+  const timer: TaskTimer = {
     id: randomUUID(),
     userId,
     taskId,

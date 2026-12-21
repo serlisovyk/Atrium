@@ -1,20 +1,17 @@
 import { randomUUID } from 'node:crypto'
+import type { Project, Sprint } from '@common/prisma/generated/client'
 import { PROJECT_KEY } from '@tests/support/constants'
-import {
-  db,
-  type StoredProject,
-  type StoredSprint,
-} from '@tests/support/fake-prisma'
+import { db } from '@tests/support/fake-prisma'
 import { addProject } from './projects'
 import { seedTeam } from './workspaces'
 
 export function addSprint(
-  project: Pick<StoredProject, 'id' | 'sprintCounter'>,
-  changes: Partial<StoredSprint> = {},
+  project: Pick<Project, 'id' | 'sprintCounter'>,
+  changes: Partial<Sprint> = {},
 ) {
   const number = project.sprintCounter + 1
 
-  const sprint: StoredSprint = {
+  const sprint: Sprint = {
     id: randomUUID(),
     projectId: project.id,
     number,

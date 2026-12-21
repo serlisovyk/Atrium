@@ -18,6 +18,7 @@ import {
   WORKSPACE_MEMBERS_MAX,
   WORKSPACE_ROLE,
 } from '@atrium/shared'
+import type { Invite } from '@common/prisma/generated/client'
 import { MS_PER_DAY, INVITE_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import {
@@ -25,7 +26,7 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
-import { db, resetFakePrisma, type StoredInvite } from '@tests/support/fake-prisma'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
@@ -50,8 +51,8 @@ function seedWorkspace() {
   teamId = addWorkspace(TEAM_SLUG, 'Team of Ada').id
 }
 
-function storeInvite(change: Partial<StoredInvite> = {}) {
-  const invite: StoredInvite = {
+function storeInvite(change: Partial<Invite> = {}) {
+  const invite: Invite = {
     id: randomUUID(),
     workspaceId: teamId,
     tokenHash: hashToken(TOKEN),

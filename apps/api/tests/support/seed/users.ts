@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import type { User } from '@common/prisma/generated/client'
 import { hashToken } from '@shared/utils'
-import { db, type StoredUser } from '@tests/support/fake-prisma'
+import { db } from '@tests/support/fake-prisma'
 
-export function addUser(name: string, changes: Partial<StoredUser> = {}) {
-  const user: StoredUser = {
+export function addUser(name: string, changes: Partial<User> = {}) {
+  const user: User = {
     id: randomUUID(),
     email: `${name.toLowerCase()}@example.com`,
     name,
@@ -18,6 +19,7 @@ export function addUser(name: string, changes: Partial<StoredUser> = {}) {
     banReason: null,
     lastWorkspaceId: null,
     createdAt: new Date(),
+    updatedAt: new Date(),
     ...changes,
   }
 
