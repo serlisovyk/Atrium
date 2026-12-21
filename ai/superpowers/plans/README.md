@@ -293,3 +293,4 @@ only the plan of the feature you change.
 - [API: write limits of projects and members](2026-12-20-my-790-api-list-write-limits.md): MY-790, 100 projects and 200 members per workspace like MY-738, the board without a page, the steps.
 - [API: tests support layout](2026-12-20-my-778-api-tests-support-layout.md): MY-778, `tests/support` in folders, one home per shared helper, constants for the repeated values, the steps.
 - [Web: translations by area](2026-12-21-my-699-web-locales-by-area.md): MY-699, `locales/{uk,en}/<area>.ts` instead of two files of 1500 lines, one top-level key per file, the small shared ones in `common.ts`, the steps.
+- [API: tests `API_ROUTES` and `api` client](2026-12-21-my-779-api-test-routes-client.md): MY-779, one table of routes and one request client instead of `*_PATH`, path builders and supertest wrappers in the specs, a lint ban on typed paths, the steps.
