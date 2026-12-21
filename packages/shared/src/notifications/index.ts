@@ -7,16 +7,22 @@ export {
 export {
   notificationCursorSchema,
   notificationParamsSchema,
+  notificationPreferenceSchema,
+  notificationPreferencesResponseSchema,
   notificationSchema,
   notificationsQuerySchema,
   notificationsResponseSchema,
   unreadCountResponseSchema,
+  updateNotificationPreferencesRequestSchema,
 } from './schemas'
 export type {
   Notification,
   NotificationCursor,
+  NotificationPreference,
+  NotificationPreferencesResponse,
   NotificationsQuery,
   NotificationsResponse,
   NotificationType,
   UnreadCountResponse,
+  UpdateNotificationPreferencesRequest,
 } from './types'
