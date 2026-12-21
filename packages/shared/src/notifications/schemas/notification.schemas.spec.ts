@@ -59,6 +59,8 @@ describe('notificationTypeSchema', () => {
     'project_guest_added',
     'invite_accepted',
     'comment_mention',
+    'task_due_soon',
+    'task_overdue',
   ])('accepts %s', (type) => {
     expect(notificationTypeSchema.parse(type)).toBe(type)
   })
