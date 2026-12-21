@@ -73,6 +73,19 @@ export class TasksRepository {
     })
   }
 
+  async updateIfCurrent(
+    taskId: string,
+    projectId: string,
+    expectedUpdatedAt: Date,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.db.task.updateMany({
+      where: { id: taskId, projectId, updatedAt: expectedUpdatedAt, ...ACTIVE_TASK },
+      data: { updatedAt: new Date() },
+    })
+
+    return count > 0
+  }
+
   async updateRanks(
     projectId: string,
     renumbered: readonly RankedId[],

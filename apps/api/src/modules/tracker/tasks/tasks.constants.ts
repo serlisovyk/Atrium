@@ -3,6 +3,9 @@ import type { OlderThanWhere, TaskPagination } from './tasks.types'
 export const TASK_FORBIDDEN_MESSAGE =
   'The role of the caller may not do this to the task'
 
+export const TASK_EDIT_CONFLICT_MESSAGE =
+  'The task was changed by someone else after the version the request names'
+
 export const INVALID_NEIGHBOUR_MESSAGE =
   'A neighbour must be another task of this project in the target status, with the one above standing above the one below'
 

@@ -31,6 +31,8 @@ import {
 const PARENT_OR_ASSIGNEE_DESCRIPTION =
   'The parent is not a task of this project, is a subtask itself or would make a task with subtasks a subtask: `INVALID_PARENT`. Or the assignee cannot see the project: `INVALID_ASSIGNEE`. Or the points are for a subtask: `NOT_FOR_SUBTASK`.'
 
+const CONFLICT_UPDATE_DESCRIPTION = `${ARCHIVED_DESCRIPTION} Or the task changed after \`expectedUpdatedAt\`: \`TASK_EDIT_CONFLICT\`, \`details.task\` is the current task.`
+
 const TASK_ROUTE_NOT_FOUND_DESCRIPTION = `${PROJECT_NOT_FOUND_DESCRIPTION} Or the project has no task with this number.`
 
 export function TasksTagDocs() {
@@ -153,7 +155,7 @@ export function TasksUpdateDocs() {
     ApiOperation({
       summary: 'Change a task',
       description:
-        'At least one field. An owner, an admin and a member change any field; `assigneeId`, `dueDate`, `estimateMinutes` and `parentId` take `null` to clear. Going into a `done` or `canceled` status sets `closedAt`, going back to an open one clears it. A guest may send only `statusId`, and only for a task assigned to them.',
+        'At least one field. `expectedUpdatedAt` is the `updatedAt` of the task the client saw: when it is sent and the task changed since, nothing is written and the answer is `409` with `TASK_EDIT_CONFLICT` and the current task in `details.task`; without it the last write wins. An owner, an admin and a member change any field; `assigneeId`, `dueDate`, `estimateMinutes` and `parentId` take `null` to clear. Going into a `done` or `canceled` status sets `closedAt`, going back to an open one clears it. A guest may send only `statusId`, and only for a task assigned to them.',
     }),
     ZodResponse({
       status: HttpStatus.OK,
@@ -179,7 +181,7 @@ export function TasksUpdateDocs() {
       type: ErrorResponseDto,
     }),
     ApiConflictResponse({
-      description: ARCHIVED_DESCRIPTION,
+      description: CONFLICT_UPDATE_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiUnprocessableEntityResponse({

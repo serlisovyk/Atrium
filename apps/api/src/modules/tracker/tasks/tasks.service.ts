@@ -15,6 +15,7 @@ import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { TASK_BUS_EVENT } from '@shared/constants'
 import { pickSent, toDistinctIds } from '@shared/utils'
+import { TasksEditConflictService } from './tasks-edit-conflict.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksRepository } from './tasks.repository'
@@ -43,6 +44,7 @@ export class TasksService {
     private readonly eventEmitter: EventEmitter2,
     private readonly tasksReadService: TasksReadService,
     private readonly taskCascadeService: TaskCascadeService,
+    private readonly tasksEditConflictService: TasksEditConflictService,
   ) {}
 
   async create(
@@ -153,8 +155,10 @@ export class TasksService {
     userId: string,
     key: string,
     number: number,
-    body: UpdateTaskRequest,
+    request: UpdateTaskRequest,
   ): Promise<TaskResponse> {
+    const { expectedUpdatedAt, ...body } = request
+
     const project = await this.projectAccessService.findForWrite(
       context,
       userId,
@@ -192,6 +196,16 @@ export class TasksService {
 
     const { row, prior, movedSubtasks } = await this.prisma.runTransaction(
       async () => {
+        if (expectedUpdatedAt) {
+          await this.tasksEditConflictService.claim(
+            key,
+            userId,
+            projectId,
+            task.id,
+            expectedUpdatedAt,
+          )
+        }
+
         if (parentId) {
           await this.tasksRelationsService.assertParent(projectId, parentId, task.id)
         }

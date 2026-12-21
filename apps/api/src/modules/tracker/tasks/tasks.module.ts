@@ -9,6 +9,7 @@ import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TimeEntriesModule } from '@modules/tracker/time-entries'
 import { TasksController } from './tasks.controller'
+import { TasksEditConflictService } from './tasks-edit-conflict.service'
 import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
@@ -54,6 +55,7 @@ import { TaskWatchingController, TaskWatchingService } from './watching'
     TasksService,
     TasksMoveService,
     TasksReadService,
+    TasksEditConflictService,
     TaskReportsRepository,
     TaskReportsService,
     TasksRelationsService,

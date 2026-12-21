@@ -115,6 +115,8 @@ function matchesField(
 
   if (condition === null) return (actual ?? null) === null
 
+  if (condition instanceof Date) return normalize(actual) === condition.getTime()
+
   if (!isRow(condition)) return actual === condition
 
   if (Array.isArray(condition.path)) {
