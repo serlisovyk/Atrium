@@ -94,14 +94,14 @@ describe('TaskHistoryService', () => {
     test('records an event for every field that differs, for the task and the actor', async () => {
       const { user, task } = seedTasks()
       const prior = { ...SOURCE, status: { category: 'unstarted' } } as const
-      const updated = {
+      const updatedTask = {
         ...SOURCE,
         id: task.id,
         title: 'Plan v2',
         priority: 'high' as const,
       }
 
-      await service.recordChanges(user.id, prior, updated, 'unstarted')
+      await service.recordChanges(user.id, prior, updatedTask, 'unstarted')
 
       expect(
         db.taskEvents.map(({ taskId, actorId, type }) => ({

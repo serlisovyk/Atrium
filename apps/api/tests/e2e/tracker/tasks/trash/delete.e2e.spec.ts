@@ -42,13 +42,13 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
   test.each([OWNER, ADMIN])(
     'lets a %s delete a task for good, with its subtasks and its history',
     async (role) => {
-      const { users, trash, live } = seedTrash()
+      const { users, trash, addLiveTask } = seedTrash()
 
       const task = trash()
 
       const child = trash({ parentId: task.id })
 
-      const kept = live()
+      const kept = addLiveTask()
 
       addComment(task.id, users[OWNER].id)
 
@@ -83,9 +83,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
   })
 
   test('answers 404 for a task that is not in the trash, and keeps it', async () => {
-    const { users, live } = seedTrash()
+    const { users, addLiveTask } = seedTrash()
 
-    const task = live()
+    const task = addLiveTask()
 
     const response = await remove(
       users[OWNER].id,
@@ -141,11 +141,13 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash/:number', () => {
   test('answers 409 PROJECT_ARCHIVED, and deletes nothing', async () => {
     const { teamId, users } = seedTrash()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const [status] = addStatuses(archived.id, ['backlog'])
+    const [status] = addStatuses(archivedProject.id, ['backlog'])
 
-    addTask(archived, status?.id ?? '', users[OWNER].id, { deletedAt: TRASHED_AT })
+    addTask(archivedProject, status?.id ?? '', users[OWNER].id, {
+      deletedAt: TRASHED_AT,
+    })
 
     const response = await remove(
       users[OWNER].id,
@@ -186,12 +188,12 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
   test.each([OWNER, ADMIN])(
     'lets a %s empty the trash of the project, and only the trash',
     async (role) => {
-      const { teamId, users, trash, live } = seedTrash()
+      const { teamId, users, trash, addLiveTask } = seedTrash()
 
       trash()
       trash()
 
-      const kept = live()
+      const kept = addLiveTask()
 
       const elsewhere = addProject(teamId, 'OTH')
 
@@ -212,9 +214,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
   )
 
   test('is not an error when the trash is empty', async () => {
-    const { users, live } = seedTrash()
+    const { users, addLiveTask } = seedTrash()
 
-    live()
+    addLiveTask()
 
     const response = await remove(
       users[OWNER].id,
@@ -264,11 +266,13 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/trash', () => {
   test('answers 409 PROJECT_ARCHIVED, and deletes nothing', async () => {
     const { teamId, users } = seedTrash()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const [status] = addStatuses(archived.id, ['backlog'])
+    const [status] = addStatuses(archivedProject.id, ['backlog'])
 
-    addTask(archived, status?.id ?? '', users[OWNER].id, { deletedAt: TRASHED_AT })
+    addTask(archivedProject, status?.id ?? '', users[OWNER].id, {
+      deletedAt: TRASHED_AT,
+    })
 
     const response = await remove(
       users[OWNER].id,

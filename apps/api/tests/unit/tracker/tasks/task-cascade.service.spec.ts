@@ -100,12 +100,12 @@ describe('TaskCascadeService', () => {
       const done = addStatus(project.id, 'a', { category: STATUS_CATEGORY.DONE })
       const closedAt = new Date('2026-01-01')
       const open = addTask(project, done.id, user.id)
-      const closed = addTask(project, done.id, user.id, { closedAt })
+      const closedTask = addTask(project, done.id, user.id, { closedAt })
 
       await service.syncClosedAt(done.id, STATUS_CATEGORY.DONE)
 
       expect(taskOf(open.id)?.closedAt).toBeInstanceOf(Date)
-      expect(taskOf(closed.id)?.closedAt).toEqual(closedAt)
+      expect(taskOf(closedTask.id)?.closedAt).toEqual(closedAt)
     })
 
     test('reopens the tasks of an open status', async () => {

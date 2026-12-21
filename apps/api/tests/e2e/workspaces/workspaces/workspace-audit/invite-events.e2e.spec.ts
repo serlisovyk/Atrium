@@ -69,10 +69,10 @@ describe('the audit event of creating an invite', () => {
 
     const { token } = await createInvite(team[OWNER].id)
 
-    const stored = JSON.stringify(db.auditEvents)
+    const serializedAuditEvents = JSON.stringify(db.auditEvents)
 
-    expect(stored).not.toContain(token)
-    expect(stored).not.toContain(db.invites[0]?.tokenHash)
+    expect(serializedAuditEvents).not.toContain(token)
+    expect(serializedAuditEvents).not.toContain(db.invites[0]?.tokenHash)
   })
 
   test('is not written for a role the caller cannot give or a member caller', async () => {
@@ -204,10 +204,10 @@ describe('the audit event of using an invite', () => {
 
     await acceptAs(addUser('Sam').id, token)
 
-    const stored = JSON.stringify(db.auditEvents)
+    const serializedAuditEvents = JSON.stringify(db.auditEvents)
 
-    expect(stored).not.toContain(token)
-    expect(stored).not.toContain(db.invites[0]?.tokenHash)
+    expect(serializedAuditEvents).not.toContain(token)
+    expect(serializedAuditEvents).not.toContain(db.invites[0]?.tokenHash)
   })
 
   test('is not written again for a member who opens the link', async () => {

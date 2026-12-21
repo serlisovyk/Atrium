@@ -80,9 +80,9 @@ describe('TaskPurgeService', () => {
     })
 
     test('keeps the live tasks, whatever their age', async () => {
-      const { trash, live } = seedTrash()
+      const { trash, addLiveTask } = seedTrash()
 
-      const old = live({ createdAt: deletedDaysAgo(400) })
+      const old = addLiveTask({ createdAt: deletedDaysAgo(400) })
 
       trash({ deletedAt: deletedDaysAgo(31) })
 
@@ -95,7 +95,7 @@ describe('TaskPurgeService', () => {
       const first = seedTrash()
 
       first.trash({ deletedAt: deletedDaysAgo(40) })
-      first.live()
+      first.addLiveTask()
 
       const other = addProject(first.teamId, 'API')
 
@@ -109,11 +109,11 @@ describe('TaskPurgeService', () => {
     })
 
     test('deletes the subtasks, the history and the comments of a purged task with it', async () => {
-      const { trash, live, ownerId } = seedTrash()
+      const { trash, addLiveTask, ownerId } = seedTrash()
 
       const parent = trash({ deletedAt: deletedDaysAgo(31) })
       const child = trash({ parentId: parent.id, deletedAt: deletedDaysAgo(31) })
-      const kept = live()
+      const kept = addLiveTask()
 
       addComment(parent.id, ownerId, { body: 'a note' })
       addTaskEvent(child.id, ownerId, RESTORED)
@@ -127,13 +127,13 @@ describe('TaskPurgeService', () => {
     })
 
     test('deletes in batches until nothing is due and counts them all', async () => {
-      const { trash, live } = seedTrash()
+      const { trash, addLiveTask } = seedTrash()
 
       for (let index = 0; index < BIG_BATCH_COUNT; index += 1) {
         trash({ deletedAt: deletedDaysAgo(31) })
       }
 
-      const kept = live()
+      const kept = addLiveTask()
 
       const count = await service.purgeExpired()
 
@@ -143,7 +143,7 @@ describe('TaskPurgeService', () => {
     })
 
     test('does nothing when the trash is empty', async () => {
-      seedTrash().live()
+      seedTrash().addLiveTask()
 
       expect(await service.purgeExpired()).toBe(0)
       expect(db.tasks).toHaveLength(1)

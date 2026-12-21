@@ -59,13 +59,13 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
 
     const response = await register(`  ${email.toUpperCase()} `)
 
-    const stored = await prisma.db.user.findUnique({ where: { email } })
+    const storedUser = await prisma.db.user.findUnique({ where: { email } })
 
     expect(response.status).toBe(201)
     expect(response.body.user.email).toBe(email)
-    expect(stored?.id).toBe(response.body.user.id)
-    expect(stored?.passwordHash).toMatch(/^\$argon2id\$/)
-    expect(stored?.passwordHash).not.toContain(PASSWORD)
+    expect(storedUser?.id).toBe(response.body.user.id)
+    expect(storedUser?.passwordHash).toMatch(/^\$argon2id\$/)
+    expect(storedUser?.passwordHash).not.toContain(PASSWORD)
   })
 
   test('gives a new account the default language, theme and accessibility settings', async () => {
@@ -73,7 +73,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
 
     const response = await register(email)
 
-    const stored = await prisma.db.user.findUnique({ where: { email } })
+    const storedUser = await prisma.db.user.findUnique({ where: { email } })
 
     const defaults = {
       language: DEFAULT_LANGUAGE,
@@ -85,7 +85,7 @@ describe('POST /api/v1/auth/register on PostgreSQL', () => {
     }
 
     expect(response.body.user).toMatchObject(defaults)
-    expect(stored).toMatchObject(defaults)
+    expect(storedUser).toMatchObject(defaults)
   })
 
   test('answers 409 for the same email in another case', async () => {

@@ -190,13 +190,13 @@ describe('the task history on PostgreSQL', () => {
         title: 'Renamed',
       })
 
-    const stored = await prisma.db.task.findUniqueOrThrow({
+    const storedTask = await prisma.db.task.findUniqueOrThrow({
       where: { id: task.id },
       select: { title: true },
     })
 
     expect(failed.status).toBe(500)
-    expect(stored.title).toBe('Plan')
+    expect(storedTask.title).toBe('Plan')
     expect(await eventsOf(task.id)).toHaveLength(1)
   })
 
@@ -220,7 +220,7 @@ describe('the task history on PostgreSQL', () => {
       select: { id: true },
     })
 
-    const moved = await api
+    const moveResponse = await api
       .as(team.owner)
       .delete(
         `${API_ROUTES.workspace(team.slug).project().statuses(first.statusId)}?moveTo=${done.id}`,
@@ -233,7 +233,7 @@ describe('the task history on PostgreSQL', () => {
       after: { statusId: done.id, category: 'done' },
     }
 
-    expect(moved.status).toBe(204)
+    expect(moveResponse.status).toBe(204)
     expect(await eventsOf(first.id)).toEqual([
       expect.objectContaining({ type: 'created' }),
       expected,
@@ -266,11 +266,11 @@ describe('the task history on PostgreSQL', () => {
       ).body,
     )
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await eventsOf(task.id)).toEqual([
       expect.objectContaining({ type: 'created' }),
       {

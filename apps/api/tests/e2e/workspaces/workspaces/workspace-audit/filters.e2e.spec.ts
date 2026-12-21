@@ -83,10 +83,10 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
   test('answers the events the page query names and the total of the count query', async () => {
     const { teamId, users } = seedTeam()
 
-    const found = addEvent(teamId)
+    const matchingEvent = addEvent(teamId)
 
     addEvent(teamId)
-    answerWith([found.id], 7)
+    answerWith([matchingEvent.id], 7)
 
     const response = await api
       .as(users[OWNER].id)
@@ -96,7 +96,7 @@ describe('GET /api/v1/workspaces/:slug/audit with filters', () => {
       response.body,
     )
 
-    expect(events.map(({ id }) => id)).toEqual([found.id])
+    expect(events.map(({ id }) => id)).toEqual([matchingEvent.id])
     expect({ total, page, pageSize }).toEqual({ total: 7, page: 3, pageSize: 1 })
   })
 

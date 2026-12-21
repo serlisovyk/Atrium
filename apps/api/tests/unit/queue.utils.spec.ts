@@ -42,11 +42,17 @@ describe('warnOnQueueError', () => {
   function listen() {
     const warn = vi.fn()
 
-    const on = vi.fn()
+    const subscribe = vi.fn()
 
-    warnOnQueueError({ on } as unknown as Queue, { warn } as unknown as Logger)
+    warnOnQueueError(
+      { on: subscribe } as unknown as Queue,
+      { warn } as unknown as Logger,
+    )
 
-    const [event, listener] = on.mock.calls[0] as [string, (error: Error) => void]
+    const [event, listener] = subscribe.mock.calls[0] as [
+      string,
+      (error: Error) => void,
+    ]
 
     return { event, listener, warn }
   }

@@ -31,15 +31,15 @@ function remove(userId: string, path = API_ROUTES.workspace().project().tasks(1)
 }
 
 function seedTask(creator: typeof OWNER | typeof ADMIN | typeof MEMBER = OWNER) {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
   const task = addTask(
-    seeded.project,
-    seeded.statuses[0]?.id ?? '',
-    seeded.users[creator].id,
+    taskProject.project,
+    taskProject.statuses[0]?.id ?? '',
+    taskProject.users[creator].id,
   )
 
-  return { ...seeded, task }
+  return { ...taskProject, task }
 }
 
 beforeAll(async () => {
@@ -239,11 +239,11 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number', () => {
   test('answers 409 PROJECT_ARCHIVED, and deletes nothing', async () => {
     const { teamId, users } = seedTask()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const [status] = addStatuses(archived.id, ['backlog', 'done'])
+    const [status] = addStatuses(archivedProject.id, ['backlog', 'done'])
 
-    addTask(archived, status?.id ?? '', users[OWNER].id)
+    addTask(archivedProject, status?.id ?? '', users[OWNER].id)
 
     const response = await remove(
       users[OWNER].id,

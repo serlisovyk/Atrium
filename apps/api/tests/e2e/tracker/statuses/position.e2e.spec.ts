@@ -58,13 +58,13 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
   ] as const)('moves a status %s', async (_label, from, afterIndex, expected) => {
     const { projectId, users, statuses } = seedProject()
 
-    const moved = statuses[from]
+    const movedStatus = statuses[from]
     const after = afterIndex === null ? null : statuses[afterIndex]
 
     const response = await api.as(users[OWNER].id).patch(
       API_ROUTES.workspace()
         .project()
-        .statusPosition(moved?.id ?? ''),
+        .statusPosition(movedStatus?.id ?? ''),
       {
         afterId: after?.id ?? null,
       },
@@ -74,10 +74,10 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id/position', (
 
     expect(response.status).toBe(200)
     expect(status).toEqual({
-      id: moved?.id,
-      name: moved?.name,
-      color: moved?.color,
-      category: moved?.category,
+      id: movedStatus?.id,
+      name: movedStatus?.name,
+      color: movedStatus?.color,
+      category: movedStatus?.category,
     })
     expect(orderOf(projectId)).toEqual(
       expected.map((index) => statuses[index]?.name),

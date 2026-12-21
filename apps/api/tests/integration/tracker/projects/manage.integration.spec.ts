@@ -72,7 +72,7 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
 
     await api.as(team.owner).post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const archived = await api
+    const archiveResponse = await api
       .as(admin)
       .post(API_ROUTES.workspace(team.slug).project().archive)
 
@@ -92,9 +92,9 @@ describe('renaming, archiving and restoring a project on PostgreSQL', () => {
       await prisma.db.auditEvent.findMany({ where: { workspaceId: team.id } })
     ).map(({ type }) => type)
 
-    expect(archived.status).toBe(200)
+    expect(archiveResponse.status).toBe(200)
     expect(
-      projectResponseSchema.parse(archived.body).project.archivedAt,
+      projectResponseSchema.parse(archiveResponse.body).project.archivedAt,
     ).not.toBeNull()
     expect(
       projectsResponseSchema.parse(listed.body).projects[0]?.archivedAt,
@@ -160,11 +160,11 @@ describe('deleting a project on PostgreSQL', () => {
   test('lets the owner delete an archived project, frees its key and keeps the events', async () => {
     const team = await createTeam()
 
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
 
     await api.as(team.owner).post(API_ROUTES.workspace(team.slug).project().archive)
 

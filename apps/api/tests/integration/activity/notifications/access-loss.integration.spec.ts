@@ -69,11 +69,11 @@ describe('notifications when access is lost, on PostgreSQL', () => {
       workspaceId: team.id,
     })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await idsOf(member)).toEqual([kept.id])
     expect(await idsOf(colleague)).toEqual([colleagueRow.id])
   })
@@ -139,11 +139,11 @@ describe('notifications when access is lost, on PostgreSQL', () => {
       projectId: first.id,
     })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project(first.key).guests(guest.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await idsOf(guest)).toEqual([kept.id])
     expect(await idsOf(otherGuest)).toEqual([otherRow.id])
   })

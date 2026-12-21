@@ -92,7 +92,7 @@ describe('the comments of a task on PostgreSQL', () => {
       taskCommentResponseSchema.parse(edited.body).comment.editedAt,
     ).not.toBeNull()
 
-    const removed = await api
+    const removeResponse = await api
       .as(admin)
       .delete(
         API_ROUTES.workspace(team.slug)
@@ -101,7 +101,7 @@ describe('the comments of a task on PostgreSQL', () => {
           .comments(first.id),
       )
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
 
     const list = await api
       .as(member)
@@ -156,7 +156,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     const comment = await post(team, team.owner, task.number, 'Gone soon')
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().tasks(task.number))
 
@@ -166,7 +166,7 @@ describe('the comments of a task on PostgreSQL', () => {
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().trash(task.number))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(kept).toBe(1)
     expect(purged.status).toBe(204)
     expect(await prisma.db.taskComment.count({ where: { id: comment.id } })).toBe(0)
@@ -246,7 +246,7 @@ describe('the comments of a task on PostgreSQL', () => {
 
     expect(comment.authorId).toBe(guest.id)
 
-    const removed = await api
+    const removeResponse = await api
       .as(guest)
       .delete(
         API_ROUTES.workspace(team.slug)
@@ -255,7 +255,7 @@ describe('the comments of a task on PostgreSQL', () => {
           .comments(comment.id),
       )
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
   })
 
   test('answers 409 on every write into an archived project and still lists', async () => {

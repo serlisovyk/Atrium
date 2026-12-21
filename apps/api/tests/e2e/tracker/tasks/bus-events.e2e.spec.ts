@@ -32,17 +32,26 @@ function emittedNames(): unknown[] {
 }
 
 function seedTasks() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const [backlog, , started] = seeded.statuses
+  const [backlog, , started] = taskProject.statuses
 
-  const parent = addTask(seeded.project, backlog?.id ?? '', seeded.users[OWNER].id)
+  const parent = addTask(
+    taskProject.project,
+    backlog?.id ?? '',
+    taskProject.users[OWNER].id,
+  )
 
-  const child = addTask(seeded.project, backlog?.id ?? '', seeded.users[OWNER].id, {
-    parentId: parent.id,
-  })
+  const child = addTask(
+    taskProject.project,
+    backlog?.id ?? '',
+    taskProject.users[OWNER].id,
+    {
+      parentId: parent.id,
+    },
+  )
 
-  return { ...seeded, parent, child, startedId: started?.id ?? '' }
+  return { ...taskProject, parent, child, startedId: started?.id ?? '' }
 }
 
 beforeAll(async () => {
@@ -316,11 +325,11 @@ describe('task events on the bus', () => {
 
     expect(bus.sent(TASK_BUS_EVENT.LINKED)).toEqual([ends])
 
-    const removed = await api
+    const removeResponse = await api
       .as(users[OWNER].id)
       .delete(API_ROUTES.workspace().project().task().links(db.taskLinks[0]?.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(bus.sent(TASK_BUS_EVENT.UNLINKED)).toEqual([ends])
   })
 

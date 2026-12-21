@@ -32,7 +32,7 @@ describe('toSprintTimeline', () => {
 
 describe('toSprintTimelines', () => {
   test('gives each task the timeline of its own events and an empty one to a task with none', () => {
-    const moved = taskRow({ id: 'moved', sprintId: NEXT_SPRINT_ID })
+    const movedTask = taskRow({ id: 'moved', sprintId: NEXT_SPRINT_ID })
 
     const stays = taskRow({ id: 'stays', sprintId: SPRINT_ID })
 
@@ -40,10 +40,10 @@ describe('toSprintTimelines', () => {
 
     const otherMove = sprintMove('other', '2026-12-16', null, SPRINT_ID)
 
-    const timelines = toSprintTimelines([moved, stays], [ownMove, otherMove])
+    const timelines = toSprintTimelines([movedTask, stays], [ownMove, otherMove])
 
     expect([...timelines.keys()]).toEqual(['moved', 'stays'])
-    expect(timelines.get('moved')).toEqual(toSprintTimeline(moved, [ownMove]))
+    expect(timelines.get('moved')).toEqual(toSprintTimeline(movedTask, [ownMove]))
     expect(timelines.get('stays')).toEqual({ initial: SPRINT_ID, steps: [] })
   })
 })

@@ -65,9 +65,9 @@ describe('TaskRemindersService', () => {
         dueDate: TOMORROW,
       })
 
-      const found = await service.findDueOn(TOMORROW, BATCH)
+      const dueTasks = await service.findDueOn(TOMORROW, BATCH)
 
-      expect(found).toEqual([
+      expect(dueTasks).toEqual([
         {
           id: task.id,
           assigneeId,
@@ -99,15 +99,15 @@ describe('TaskRemindersService', () => {
     test('skips a task in a closed status category and a task of an archived project', async () => {
       const { project, done, canceled, assigneeId, creatorId, teamId } = seed()
 
-      const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+      const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-      const [archivedOpen] = addStatuses(archived.id, ['started'])
+      const [archivedOpen] = addStatuses(archivedProject.id, ['started'])
 
       for (const status of [done, canceled]) {
         addTask(project, status.id, creatorId, { assigneeId, dueDate: TOMORROW })
       }
 
-      addTask(archived, archivedOpen?.id ?? '', creatorId, {
+      addTask(archivedProject, archivedOpen?.id ?? '', creatorId, {
         assigneeId,
         dueDate: TOMORROW,
       })
@@ -124,9 +124,9 @@ describe('TaskRemindersService', () => {
         dueSoonRemindedFor: new Date('2026-12-30'),
       })
 
-      const found = await service.findDueOn(TOMORROW, BATCH)
+      const dueTasks = await service.findDueOn(TOMORROW, BATCH)
 
-      expect(found.map(({ id }) => id)).toEqual([task.id])
+      expect(dueTasks.map(({ id }) => id)).toEqual([task.id])
     })
 
     test('returns at most the batch', async () => {
@@ -156,9 +156,9 @@ describe('TaskRemindersService', () => {
 
       addTask(project, open.id, creatorId, { assigneeId, dueDate: TODAY })
 
-      const found = await service.findOverdueBefore(TODAY, BATCH)
+      const overdueTasks = await service.findOverdueBefore(TODAY, BATCH)
 
-      expect(found.map(({ id }) => id).toSorted()).toEqual(
+      expect(overdueTasks.map(({ id }) => id).toSorted()).toEqual(
         [recent.id, old.id].toSorted(),
       )
     })
@@ -172,15 +172,15 @@ describe('TaskRemindersService', () => {
         overdueRemindedFor: YESTERDAY,
       })
 
-      const moved = addTask(project, open.id, creatorId, {
+      const movedTask = addTask(project, open.id, creatorId, {
         assigneeId,
         dueDate: YESTERDAY,
         overdueRemindedFor: OLD_DAY,
       })
 
-      const found = await service.findOverdueBefore(TODAY, BATCH)
+      const overdueTasks = await service.findOverdueBefore(TODAY, BATCH)
 
-      expect(found.map(({ id }) => id)).toEqual([moved.id])
+      expect(overdueTasks.map(({ id }) => id)).toEqual([movedTask.id])
     })
 
     test.each([

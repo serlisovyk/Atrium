@@ -269,7 +269,7 @@ describe('the maintenance queue', () => {
       const expired = await task(1, TRASH_RETENTION_DAYS + 1)
       const subtask = await task(2, TRASH_RETENTION_DAYS + 1, expired.id)
       const recent = await task(3, 1)
-      const live = await task(4, null)
+      const liveTask = await task(4, null)
 
       await queue.add(MAINTENANCE_JOB.TRASH_PURGE, {})
 
@@ -287,7 +287,7 @@ describe('the maintenance queue', () => {
       })
 
       expect(rows.map(({ id }) => id).toSorted()).toEqual(
-        [recent.id, live.id].toSorted(),
+        [recent.id, liveTask.id].toSorted(),
       )
       expect(rows.map(({ id }) => id)).not.toContain(subtask.id)
     },

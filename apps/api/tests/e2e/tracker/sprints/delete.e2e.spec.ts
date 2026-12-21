@@ -23,11 +23,11 @@ let app: INestApplication
 let api: ApiClient
 
 function seed() {
-  const seeded = seedSprintProject()
+  const sprintProject = seedSprintProject()
 
-  const [status] = addStatuses(seeded.project.id, ['unstarted'])
+  const [status] = addStatuses(sprintProject.project.id, ['unstarted'])
 
-  return { ...seeded, statusId: status?.id ?? '' }
+  return { ...sprintProject, statusId: status?.id ?? '' }
 }
 
 beforeAll(async () => {

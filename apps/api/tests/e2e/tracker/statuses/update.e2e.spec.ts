@@ -257,9 +257,9 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 409 PROJECT_ARCHIVED before looking the status up', async () => {
     const { teamId, users } = seedProject(['backlog', 'done'])
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const [status] = addStatuses(archived.id, ['backlog', 'done'])
+    const [status] = addStatuses(archivedProject.id, ['backlog', 'done'])
 
     const known = await api.as(users[OWNER].id).patch(
       API_ROUTES.workspace()

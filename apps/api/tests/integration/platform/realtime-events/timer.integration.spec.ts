@@ -16,20 +16,20 @@ import {
   routesOf,
 } from '@tests/support/realtime/harness'
 
-const h = createRealtimeHarness('@realtime-timer-events-integration.test')
+const harness = createRealtimeHarness('@realtime-timer-events-integration.test')
 
-const { connect, createScene, createTask } = h
+const { connect, createScene, createTask } = harness
 
 const TIMER_EVENTS = [SOCKET_EVENT.TIMER_STARTED, SOCKET_EVENT.TIMER_STOPPED]
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 function startOn(scene: Scene, number: number) {
-  return h.api
+  return harness.api
     .as(scene.team.owner)
     .post(routesOf(scene).task(number).timer, { date: '2026-12-11' })
     .set(TAB_ID_HEADER, TAB_ID)
@@ -62,7 +62,7 @@ describe('timer events', () => {
 
     await startOn(scene, task.number)
 
-    await h.prisma.db.taskTimer.updateMany({
+    await harness.prisma.db.taskTimer.updateMany({
       where: { taskId: task.id },
       data: { startedAt: new Date(Date.now() - 5 * 60_000) },
     })
@@ -72,19 +72,19 @@ describe('timer events', () => {
       SOCKET_EVENT.TIMER_STOPPED,
       timerStoppedEventSchema,
     )
-    const created = next(
+    const whenCreated = next(
       scene.projectSocket,
       SOCKET_EVENT.TIME_ENTRY_CREATED,
       timeEntryEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .post(API_ROUTES.timer.stop)
       .set(TAB_ID_HEADER, TAB_ID)
 
     expect((await stopped).taskId).toBe(task.id)
-    expect((await created).originId).toBe(TAB_ID)
+    expect((await whenCreated).originId).toBe(TAB_ID)
   })
 
   test('a timer under a minute stops with a null entry and the project hears nothing', async () => {
@@ -103,7 +103,7 @@ describe('timer events', () => {
       SOCKET_EVENT.TIME_ENTRY_CREATED,
     )
 
-    await h.api.as(scene.team.owner).post(API_ROUTES.timer.stop)
+    await harness.api.as(scene.team.owner).post(API_ROUTES.timer.stop)
 
     expect(await stopped).toEqual({ taskId: task.id, entry: null })
     expect(await silent).toBe(true)
@@ -121,7 +121,7 @@ describe('timer events', () => {
       timerStoppedEventSchema,
     )
 
-    await h.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
+    await harness.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
 
     expect(await stopped).toEqual({ taskId: task.id, entry: null })
   })
@@ -138,7 +138,7 @@ describe('timer events', () => {
       timerStoppedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .delete(API_ROUTES.workspace(scene.team.slug).project(scene.key).root, {
         key: scene.key,

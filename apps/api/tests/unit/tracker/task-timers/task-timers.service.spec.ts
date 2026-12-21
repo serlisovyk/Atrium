@@ -80,9 +80,9 @@ describe('TaskTimersService, the stops of the server', () => {
       })
       addTaskTimer(foreignTask.id, other.id)
 
-      const closed = await service.closeInProject(project.id)
+      const closedTimers = await service.closeInProject(project.id)
 
-      expect(closed).toHaveLength(1)
+      expect(closedTimers).toHaveLength(1)
       expect(db.timeEntries).toMatchObject([
         { authorId: user.id, taskId: task.id, minutes: 29, note: '' },
       ])
@@ -95,9 +95,9 @@ describe('TaskTimersService, the stops of the server', () => {
         startedAt: new Date('2026-12-11T10:29:30.000Z'),
       })
 
-      const closed = await service.closeInProject(project.id)
+      const closedTimers = await service.closeInProject(project.id)
 
-      expect(closed).toMatchObject([{ entry: null }])
+      expect(closedTimers).toMatchObject([{ entry: null }])
       expect(db.taskTimers).toHaveLength(0)
       expect(db.timeEntries).toHaveLength(0)
     })
@@ -125,9 +125,9 @@ describe('TaskTimersService, the stops of the server', () => {
       })
       addTaskTimer(kept.id, addUser('Ola').id)
 
-      const closed = await service.closeOnTasks([task.id, second.id])
+      const closedTimers = await service.closeOnTasks([task.id, second.id])
 
-      expect(closed).toHaveLength(2)
+      expect(closedTimers).toHaveLength(2)
       expect(db.timeEntries).toMatchObject([
         { authorId: user.id, taskId: task.id, minutes: 29 },
         { authorId: other.id, taskId: second.id, minutes: 60 },
@@ -195,9 +195,9 @@ describe('TaskTimersService, the stops of the server', () => {
       const { project, user, task } = seed()
       addTaskTimer(task.id, user.id)
 
-      const closed = await service.closeInProject(project.id)
+      const closedTimers = await service.closeInProject(project.id)
 
-      await service.announceStops(closed)
+      await service.announceStops(closedTimers)
 
       const entry = expect.objectContaining({
         minutes: 30,

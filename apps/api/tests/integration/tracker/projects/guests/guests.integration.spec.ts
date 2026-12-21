@@ -95,7 +95,7 @@ describe('guests of a project on PostgreSQL', () => {
     await createProject(api, team, PROJECT_KEY)
     await postGuest(api, team, PROJECT_KEY, guest)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
     const opened = await api
@@ -105,7 +105,7 @@ describe('guests of a project on PostgreSQL', () => {
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().guests(guest.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(opened.status).toBe(404)
     expect(again.status).toBe(404)
     expect(await keysSeenBy(api, team, guest)).toEqual([])

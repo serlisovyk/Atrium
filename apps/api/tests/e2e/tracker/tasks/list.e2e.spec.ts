@@ -237,11 +237,11 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
   test('lists the tasks of an archived project', async () => {
     const { teamId, users } = seedTaskProject()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const [status] = addStatuses(archived.id, ['backlog', 'done'])
+    const [status] = addStatuses(archivedProject.id, ['backlog', 'done'])
 
-    addTask(archived, status?.id ?? '', users[OWNER].id)
+    addTask(archivedProject, status?.id ?? '', users[OWNER].id)
 
     const response = await list(
       users[OWNER].id,

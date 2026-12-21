@@ -119,7 +119,7 @@ describe('DELETE a status that holds tasks', () => {
   test('moves the tasks in the trash too, with no history event for them', async () => {
     const { users, project, unstarted, started } = seed()
 
-    const live = addTask(project, unstarted?.id ?? '', users[OWNER].id)
+    const liveTask = addTask(project, unstarted?.id ?? '', users[OWNER].id)
 
     const trashed = addTask(project, unstarted?.id ?? '', users[OWNER].id, {
       deletedAt: new Date('2026-12-15T10:00:00.000Z'),
@@ -136,7 +136,7 @@ describe('DELETE a status that holds tasks', () => {
       started?.id,
       started?.id,
     ])
-    expect(taskEventsOf(live.id)).toHaveLength(1)
+    expect(taskEventsOf(liveTask.id)).toHaveLength(1)
     expect(taskEventsOf(trashed.id)).toEqual([])
   })
 

@@ -20,16 +20,16 @@ const DISCONNECT_DELAY_MS = 2000
 
 const IMMEDIATE_MS = 1000
 
-const h = createRealtimeHarness('@realtime-presence-integration.test')
+const harness = createRealtimeHarness('@realtime-presence-integration.test')
 
 const { registerUser, addMember, connect, joinProject, createProject, createScene } =
-  h
+  harness
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 function untilPresent(
   socket: Socket,
@@ -96,31 +96,31 @@ describe('project presence', () => {
     const member = await addMember(scene.team, WORKSPACE_ROLE.MEMBER)
     const socket = await connect(member)
 
-    const updated = untilPresent(scene.projectSocket, scene.projectId, [
+    const presenceUpdate = untilPresent(scene.projectSocket, scene.projectId, [
       scene.team.owner.id,
       member.id,
     ])
 
     await joinProject(socket, scene.projectId)
 
-    await updated
+    await presenceUpdate
   })
 
   test('two tabs of one person are one entry', async () => {
     const scene = await createScene()
     const member = await addMember(scene.team, WORKSPACE_ROLE.MEMBER)
     const first = await connect(member)
-    const second = await connect(member, h.secondApp)
+    const second = await connect(member, harness.secondApp)
 
     await joinProject(first, scene.projectId)
 
-    const updated = untilPresent(scene.projectSocket, scene.projectId, [
+    const presenceUpdate = untilPresent(scene.projectSocket, scene.projectId, [
       scene.team.owner.id,
       member.id,
     ])
 
     await joinProject(second, scene.projectId)
-    await updated
+    await presenceUpdate
 
     const unchanged = untilPresent(
       scene.projectSocket,
@@ -159,7 +159,7 @@ describe('project presence', () => {
 
     await joinProject(socket, scene.projectId)
 
-    const updated = untilPresent(
+    const presenceUpdate = untilPresent(
       scene.projectSocket,
       scene.projectId,
       [scene.team.owner.id],
@@ -168,17 +168,17 @@ describe('project presence', () => {
 
     leaveProject(socket, scene.projectId)
 
-    await updated
+    await presenceUpdate
   })
 
   test('a closed tab takes the person out, on any instance', async () => {
     const scene = await createScene()
     const member = await addMember(scene.team, WORKSPACE_ROLE.MEMBER)
-    const socket = await connect(member, h.secondApp)
+    const socket = await connect(member, harness.secondApp)
 
     await joinProject(socket, scene.projectId)
 
-    const updated = untilPresent(
+    const presenceUpdate = untilPresent(
       scene.projectSocket,
       scene.projectId,
       [scene.team.owner.id],
@@ -188,7 +188,7 @@ describe('project presence', () => {
 
     socket.disconnect()
 
-    await updated
+    await presenceUpdate
 
     expect(Date.now() - startedAt).toBeGreaterThanOrEqual(DISCONNECT_DELAY_MS - 200)
   })
@@ -209,7 +209,7 @@ describe('project presence', () => {
     })
 
     before.disconnect()
-    await joinProject(await connect(member, h.secondApp), scene.projectId)
+    await joinProject(await connect(member, harness.secondApp), scene.projectId)
 
     await new Promise((resolve) => setTimeout(resolve, DISCONNECT_DELAY_MS + 500))
 
@@ -252,7 +252,7 @@ describe('project presence', () => {
     const scene = await createScene()
     const guest = await addMember(scene.team, WORKSPACE_ROLE.GUEST)
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .post(API_ROUTES.workspace(scene.team.slug).project(scene.key).guests(), {
         userId: guest.id,
@@ -298,7 +298,7 @@ describe('project presence', () => {
       receivesNothing(outsider, PROJECT_PRESENCE),
     ])
 
-    expect(await h.isProjectRefused(outsider, scene.projectId)).toBe(true)
+    expect(await harness.isProjectRefused(outsider, scene.projectId)).toBe(true)
     await joinProject(socket, scene.projectId)
     leaveProject(socket, scene.projectId)
 
@@ -308,22 +308,22 @@ describe('project presence', () => {
   test('a member who is removed from the workspace leaves the list', async () => {
     const scene = await createScene()
     const member = await addMember(scene.team, WORKSPACE_ROLE.MEMBER)
-    const socket = await connect(member, h.secondApp)
+    const socket = await connect(member, harness.secondApp)
 
     await joinProject(socket, scene.projectId)
 
-    const updated = untilPresent(
+    const presenceUpdate = untilPresent(
       scene.projectSocket,
       scene.projectId,
       [scene.team.owner.id],
       IMMEDIATE_MS,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 
-    await updated
+    await presenceUpdate
   })
 
   test('a guest who is taken out of the project leaves its list', async () => {
@@ -331,7 +331,7 @@ describe('project presence', () => {
     const guest = await addMember(scene.team, WORKSPACE_ROLE.GUEST)
     const guests = routesOf(scene).guests
 
-    await h.api.as(scene.team.owner).post(guests(), {
+    await harness.api.as(scene.team.owner).post(guests(), {
       userId: guest.id,
     })
 
@@ -339,15 +339,15 @@ describe('project presence', () => {
 
     await joinProject(socket, scene.projectId)
 
-    const updated = untilPresent(
+    const presenceUpdate = untilPresent(
       scene.projectSocket,
       scene.projectId,
       [scene.team.owner.id],
       IMMEDIATE_MS,
     )
 
-    await h.api.as(scene.team.owner).delete(guests(guest.id))
+    await harness.api.as(scene.team.owner).delete(guests(guest.id))
 
-    await updated
+    await presenceUpdate
   })
 })

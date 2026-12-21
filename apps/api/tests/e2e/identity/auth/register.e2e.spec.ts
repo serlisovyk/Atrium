@@ -84,15 +84,15 @@ describe('POST /api/v1/auth/register', () => {
       name: '  Ada  ',
     })
 
-    const stored = userByEmail(REGISTRATION.email)
+    const storedUser = userByEmail(REGISTRATION.email)
 
     expect(response.status).toBe(201)
     expect(response.body.user).toMatchObject({
       email: REGISTRATION.email,
       name: 'Ada',
     })
-    expect(stored?.passwordHash).toMatch(/^\$argon2id\$/)
-    expect(stored?.passwordHash).not.toContain(REGISTRATION.password)
+    expect(storedUser?.passwordHash).toMatch(/^\$argon2id\$/)
+    expect(storedUser?.passwordHash).not.toContain(REGISTRATION.password)
   })
 
   test('asks the database for the public fields of the user only', async () => {

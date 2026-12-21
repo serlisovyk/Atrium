@@ -112,9 +112,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   test('lists the statuses of an archived project', async () => {
     const { teamId, users } = seedProject()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    addStatus(archived.id, 'a', { name: 'Old column' })
+    addStatus(archivedProject.id, 'a', { name: 'Old column' })
 
     const response = await api
       .as(users[OWNER].id)

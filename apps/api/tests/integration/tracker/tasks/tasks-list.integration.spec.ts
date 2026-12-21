@@ -77,7 +77,7 @@ async function seedProject(creator: Session, team: Team, tasks: Seed[]) {
       ({ name }) => name === (seed.statusName ?? BACKLOG),
     )
 
-    const created = await prisma.db.task.create({
+    const createdTask = await prisma.db.task.create({
       data: {
         projectId,
         number: index + 1,
@@ -97,7 +97,7 @@ async function seedProject(creator: Session, team: Team, tasks: Seed[]) {
       },
     })
 
-    ids.set(index + 1, created.id)
+    ids.set(index + 1, createdTask.id)
   }
 
   return { projectId, labelId: label.id }
@@ -266,14 +266,14 @@ describe('the task list on PostgreSQL', () => {
       { title: 'snakeXcase names' },
     ])
 
-    const found = (search: string) =>
+    const findNumbers = (search: string) =>
       list(team.owner, team, `search=${encodeURIComponent(search)}`).then(
         ({ numbers }) => numbers,
       )
 
-    expect(await found('login')).toEqual([1])
-    expect(await found('%')).toEqual([2])
-    expect(await found('_case')).toEqual([3])
+    expect(await findNumbers('login')).toEqual([1])
+    expect(await findNumbers('%')).toEqual([2])
+    expect(await findNumbers('_case')).toEqual([3])
   })
 
   test('finds a task by its number or its key', async () => {

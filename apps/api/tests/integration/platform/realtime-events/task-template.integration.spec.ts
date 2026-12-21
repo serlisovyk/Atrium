@@ -15,29 +15,31 @@ import {
   routesOf,
 } from '@tests/support/realtime/harness'
 
-const h = createRealtimeHarness('@realtime-task-template-events-integration.test')
+const harness = createRealtimeHarness(
+  '@realtime-task-template-events-integration.test',
+)
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 describe('task template events', () => {
   test('a created, renamed and deleted template reach the project room', async () => {
-    const scene = await h.createScene()
-    const created = next(
+    const scene = await harness.createScene()
+    const whenCreated = next(
       scene.projectSocket,
       SOCKET_EVENT.TASK_TEMPLATE_CREATED,
       taskTemplateEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).taskTemplates(), { name: 'Bug', titlePrefix: 'Bug:' })
       .set(TAB_ID_HEADER, TAB_ID)
 
-    const createdEvent = await created
+    const createdEvent = await whenCreated
     const { template } = taskTemplateResponseSchema.parse(response.body)
 
     expect(response.status).toBe(201)
@@ -47,34 +49,34 @@ describe('task template events', () => {
       template,
     })
 
-    const updated = next(
+    const whenUpdated = next(
       scene.projectSocket,
       SOCKET_EVENT.TASK_TEMPLATE_UPDATED,
       taskTemplateEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).taskTemplates(template.id), { name: 'Defect' })
 
-    expect(await updated).toMatchObject({
+    expect(await whenUpdated).toMatchObject({
       originId: null,
       projectId: scene.projectId,
       template: { id: template.id, name: 'Defect' },
     })
 
-    const deleted = next(
+    const whenDeleted = next(
       scene.projectSocket,
       SOCKET_EVENT.TASK_TEMPLATE_DELETED,
       taskTemplateDeletedEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .delete(routesOf(scene).taskTemplates(template.id))
       .set(TAB_ID_HEADER, TAB_ID)
 
-    expect(await deleted).toMatchObject({
+    expect(await whenDeleted).toMatchObject({
       originId: TAB_ID,
       projectId: scene.projectId,
       templateId: template.id,
@@ -83,42 +85,42 @@ describe('task template events', () => {
   })
 
   test('another project of the workspace hears nothing', async () => {
-    const scene = await h.createScene()
-    const other = await h.createProject(scene.team, 'OTHR')
-    const otherSocket = await h.connect(scene.team.owner)
+    const scene = await harness.createScene()
+    const other = await harness.createProject(scene.team, 'OTHR')
+    const otherSocket = await harness.connect(scene.team.owner)
 
-    await h.joinProject(otherSocket, other.id)
+    await harness.joinProject(otherSocket, other.id)
 
     const silent = receivesNothing(otherSocket, ...ALL_EVENTS)
-    const created = next(
+    const whenCreated = next(
       scene.projectSocket,
       SOCKET_EVENT.TASK_TEMPLATE_CREATED,
       taskTemplateEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).taskTemplates(), { name: 'Bug' })
 
-    await created
+    await whenCreated
 
     expect(await silent).toBe(true)
   })
 
   test('a refused template sends nothing', async () => {
-    const scene = await h.createScene()
+    const scene = await harness.createScene()
 
-    await h.api.as(scene.team.owner).post(routesOf(scene).taskTemplates(), {
+    await harness.api.as(scene.team.owner).post(routesOf(scene).taskTemplates(), {
       name: 'Bug',
     })
 
     const silent = receivesNothing(scene.projectSocket, ...ALL_EVENTS)
 
-    const duplicate = await h.api
+    const duplicate = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).taskTemplates(), { name: 'BUG' })
 
-    const missing = await h.api
+    const missing = await harness.api
       .as(scene.team.owner)
       .delete(routesOf(scene).taskTemplates('0199a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b'))
 

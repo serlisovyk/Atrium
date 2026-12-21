@@ -77,7 +77,7 @@ function applyTimerDelete({ values }: RawStatement): { id: string }[] {
 
   if (!Array.isArray(ids)) return []
 
-  const deleted = db.taskTimers.filter(({ id }) => ids.includes(id))
+  const deletedTimers = db.taskTimers.filter(({ id }) => ids.includes(id))
 
   db.taskTimers.splice(
     0,
@@ -85,7 +85,7 @@ function applyTimerDelete({ values }: RawStatement): { id: string }[] {
     ...db.taskTimers.filter(({ id }) => !ids.includes(id)),
   )
 
-  return deleted.map(({ id }) => ({ id }))
+  return deletedTimers.map(({ id }) => ({ id }))
 }
 
 function applyRawQuery(query: unknown): unknown[] {

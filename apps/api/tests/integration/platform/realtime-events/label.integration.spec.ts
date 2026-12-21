@@ -17,29 +17,29 @@ import {
   routesOf,
 } from '@tests/support/realtime/harness'
 
-const h = createRealtimeHarness('@realtime-label-events-integration.test')
+const harness = createRealtimeHarness('@realtime-label-events-integration.test')
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 describe('label events', () => {
   test('a created, renamed and deleted label reach the project room', async () => {
-    const scene = await h.createScene()
-    const created = next(
+    const scene = await harness.createScene()
+    const whenCreated = next(
       scene.projectSocket,
       SOCKET_EVENT.LABEL_CREATED,
       labelEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).labels(), { name: 'bug', color: 'red' })
       .set(TAB_ID_HEADER, TAB_ID)
 
-    const createdEvent = await created
+    const createdEvent = await whenCreated
     const { label } = labelResponseSchema.parse(response.body)
 
     expect(response.status).toBe(201)
@@ -49,27 +49,30 @@ describe('label events', () => {
       label,
     })
 
-    const updated = next(
+    const whenUpdated = next(
       scene.projectSocket,
       SOCKET_EVENT.LABEL_UPDATED,
       labelEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).labels(label.id), { name: 'defect' })
 
-    expect((await updated).label).toMatchObject({ id: label.id, name: 'defect' })
+    expect((await whenUpdated).label).toMatchObject({
+      id: label.id,
+      name: 'defect',
+    })
 
-    const deleted = next(
+    const whenDeleted = next(
       scene.projectSocket,
       SOCKET_EVENT.LABEL_DELETED,
       labelDeletedEventSchema,
     )
 
-    await h.api.as(scene.team.owner).delete(routesOf(scene).labels(label.id))
+    await harness.api.as(scene.team.owner).delete(routesOf(scene).labels(label.id))
 
-    expect(await deleted).toMatchObject({
+    expect(await whenDeleted).toMatchObject({
       projectId: scene.projectId,
       labelId: label.id,
     })
@@ -77,14 +80,14 @@ describe('label events', () => {
   })
 
   test('setting the labels of a task sends one task:updated with them', async () => {
-    const scene = await h.createScene()
+    const scene = await harness.createScene()
 
-    const created = await h.api
+    const createResponse = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).labels(), { name: 'bug' })
 
-    const { label } = labelResponseSchema.parse(created.body)
-    const task = await h.createTask(scene)
+    const { label } = labelResponseSchema.parse(createResponse.body)
+    const task = await harness.createTask(scene)
 
     const received = next(
       scene.projectSocket,
@@ -92,7 +95,7 @@ describe('label events', () => {
       taskChangedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).tasks(task.number), { labelIds: [label.id] })
 
@@ -104,13 +107,13 @@ describe('label events', () => {
   })
 
   test('a task created with labels sends one task:created carrying them', async () => {
-    const scene = await h.createScene()
+    const scene = await harness.createScene()
 
-    const created = await h.api
+    const createResponse = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).labels(), { name: 'bug' })
 
-    const { label } = labelResponseSchema.parse(created.body)
+    const { label } = labelResponseSchema.parse(createResponse.body)
 
     const received = next(
       scene.projectSocket,
@@ -118,7 +121,7 @@ describe('label events', () => {
       taskChangedEventSchema,
     )
 
-    const task = await h.createTask(scene, { labelIds: [label.id] })
+    const task = await harness.createTask(scene, { labelIds: [label.id] })
 
     expect(task.labelIds).toEqual([label.id])
     expect((await received).task).toMatchObject({
@@ -128,11 +131,11 @@ describe('label events', () => {
   })
 
   test('deleting a label that is on a task asks the room to resync, one that is not does not', async () => {
-    const scene = await h.createScene()
+    const scene = await harness.createScene()
 
     const attached = labelResponseSchema.parse(
       (
-        await h.api.as(scene.team.owner).post(routesOf(scene).labels(), {
+        await harness.api.as(scene.team.owner).post(routesOf(scene).labels(), {
           name: 'attached',
         })
       ).body,
@@ -140,21 +143,21 @@ describe('label events', () => {
 
     const free = labelResponseSchema.parse(
       (
-        await h.api.as(scene.team.owner).post(routesOf(scene).labels(), {
+        await harness.api.as(scene.team.owner).post(routesOf(scene).labels(), {
           name: 'free',
         })
       ).body,
     ).label
 
-    const task = await h.createTask(scene)
+    const task = await harness.createTask(scene)
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).tasks(task.number), { labelIds: [attached.id] })
 
     const silent = receivesNothing(scene.projectSocket, SOCKET_EVENT.PROJECT_RESYNC)
 
-    await h.api.as(scene.team.owner).delete(routesOf(scene).labels(free.id))
+    await harness.api.as(scene.team.owner).delete(routesOf(scene).labels(free.id))
 
     expect(await silent).toBe(true)
 
@@ -164,21 +167,23 @@ describe('label events', () => {
       projectResyncEventSchema,
     )
 
-    await h.api.as(scene.team.owner).delete(routesOf(scene).labels(attached.id))
+    await harness.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).labels(attached.id))
 
     expect((await resync).projectId).toBe(scene.projectId)
   })
 
   test('a refused label sends nothing', async () => {
-    const scene = await h.createScene()
+    const scene = await harness.createScene()
 
-    await h.api.as(scene.team.owner).post(routesOf(scene).labels(), {
+    await harness.api.as(scene.team.owner).post(routesOf(scene).labels(), {
       name: 'bug',
     })
 
     const silent = receivesNothing(scene.projectSocket, ...ALL_EVENTS)
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).labels(), { name: 'BUG' })
 

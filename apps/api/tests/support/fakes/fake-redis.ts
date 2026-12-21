@@ -87,15 +87,15 @@ export class FakeRedis {
   }
 
   private read(key: string): StoredValue | undefined {
-    const stored = this.values.get(key)
+    const storedEntry = this.values.get(key)
 
-    if (stored?.expiresAt != null && stored.expiresAt <= Date.now()) {
+    if (storedEntry?.expiresAt != null && storedEntry.expiresAt <= Date.now()) {
       this.values.delete(key)
 
       return undefined
     }
 
-    return stored
+    return storedEntry
   }
 
   private setSync(key: string, value: number, ttl: number): 'OK' | null {
@@ -107,23 +107,23 @@ export class FakeRedis {
   }
 
   private incrSync(key: string): number {
-    const stored = this.read(key) ?? { value: '0', expiresAt: null }
+    const storedEntry = this.read(key) ?? { value: '0', expiresAt: null }
 
-    const next = Number(stored.value) + 1
+    const next = Number(storedEntry.value) + 1
 
-    this.values.set(key, { ...stored, value: String(next) })
+    this.values.set(key, { ...storedEntry, value: String(next) })
 
     return next
   }
 
   private pttlSync(key: string): number {
-    const stored = this.read(key)
+    const storedEntry = this.read(key)
 
-    if (!stored) return NO_KEY
+    if (!storedEntry) return NO_KEY
 
-    if (stored.expiresAt === null) return NO_TTL
+    if (storedEntry.expiresAt === null) return NO_TTL
 
-    return stored.expiresAt - Date.now()
+    return storedEntry.expiresAt - Date.now()
   }
 }
 

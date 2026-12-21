@@ -92,13 +92,13 @@ describe('the tasks of a project on PostgreSQL', () => {
     await postTask(team.owner, team, 'First')
     await postTask(team.owner, team, 'Second')
 
-    const deleted = await api
+    const deleteResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().tasks(2))
 
     const response = await postTask(team.owner, team, 'Third')
 
-    expect(deleted.status).toBe(204)
+    expect(deleteResponse.status).toBe(204)
     expect(taskResponseSchema.parse(response.body).task.key).toBe('WEB-3')
   })
 
@@ -196,7 +196,7 @@ describe('the tasks of a project on PostgreSQL', () => {
 
     const refused = await api.as(team.owner).delete(path)
 
-    const moved = await api
+    const moveResponse = await api
       .as(team.owner)
       .delete(`${path}?moveTo=${statusIdOf(DONE)}`)
 
@@ -206,7 +206,7 @@ describe('the tasks of a project on PostgreSQL', () => {
     })
 
     expect(refused.status).toBe(400)
-    expect(moved.status).toBe(204)
+    expect(moveResponse.status).toBe(204)
     expect(task.statusId).toBe(statusIdOf(DONE))
     expect(task.closedAt).toBeInstanceOf(Date)
   })
@@ -227,7 +227,7 @@ describe('the tasks of a project on PostgreSQL', () => {
         assigneeId: member.id,
       })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
@@ -236,7 +236,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       select: { assigneeId: true },
     })
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(task.assigneeId).toBeNull()
   })
 
@@ -324,7 +324,7 @@ describe('the tasks of a project on PostgreSQL', () => {
       select: { id: true },
     })
 
-    const moved = await api
+    const moveResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().task(1).move, {
         statusId: done.id,
@@ -340,8 +340,8 @@ describe('the tasks of a project on PostgreSQL', () => {
       orderBy: { createdAt: 'asc' },
     })
 
-    expect(moved.status).toBe(200)
-    expect(taskResponseSchema.parse(moved.body).task.closedAt).not.toBeNull()
+    expect(moveResponse.status).toBe(200)
+    expect(taskResponseSchema.parse(moveResponse.body).task.closedAt).not.toBeNull()
     expect(boardResponseSchema.parse(board.body).tasks).toHaveLength(1)
     expect(events.map(({ type }) => type)).toEqual(['created', 'status_changed'])
   })

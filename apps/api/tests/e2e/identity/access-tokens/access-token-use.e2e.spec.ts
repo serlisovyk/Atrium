@@ -51,9 +51,9 @@ describe('AccessTokensService.findActive', () => {
 
     const { token, accessToken } = await createToken(user.id)
 
-    const found = await service.findActive(token)
+    const activeToken = await service.findActive(token)
 
-    expect(found).toEqual({
+    expect(activeToken).toEqual({
       id: accessToken.id,
       userId: user.id,
       scopes: ['tasks:read', 'tasks:write'],

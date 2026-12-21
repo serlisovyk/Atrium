@@ -29,15 +29,15 @@ async function feedOf(userId: string) {
 }
 
 function seedLinkEvent(otherTaskId: string) {
-  const seeded = seedCommentedTask()
+  const commentedTask = seedCommentedTask()
 
-  addTaskEvent(seeded.task.id, seeded.users[MEMBER].id, {
+  addTaskEvent(commentedTask.task.id, commentedTask.users[MEMBER].id, {
     type: 'link_added',
     before: null,
     after: { linkType: 'blocks', group: 'blocks', taskId: otherTaskId },
   })
 
-  return seeded
+  return commentedTask
 }
 
 beforeAll(async () => {

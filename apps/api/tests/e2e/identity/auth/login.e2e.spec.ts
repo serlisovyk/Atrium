@@ -90,10 +90,10 @@ describe('POST /api/v1/auth/login', () => {
   })
 
   test('answers the language, the theme and the accessibility settings stored on the account', async () => {
-    const stored = userByEmail(REGISTRATION.email)
+    const storedUser = userByEmail(REGISTRATION.email)
 
-    if (stored) {
-      Object.assign(stored, {
+    if (storedUser) {
+      Object.assign(storedUser, {
         language: 'en',
         theme: 'dark',
         textSize: 'xlarge',

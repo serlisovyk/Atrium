@@ -26,11 +26,11 @@ function remove(
 }
 
 function seedEntry(author: typeof OWNER | typeof ADMIN | typeof MEMBER) {
-  const seeded = seedCommentedTask()
+  const commentedTask = seedCommentedTask()
 
-  const entry = addTimeEntry(seeded.task.id, seeded.users[author].id)
+  const entry = addTimeEntry(commentedTask.task.id, commentedTask.users[author].id)
 
-  return { ...seeded, entry }
+  return { ...commentedTask, entry }
 }
 
 beforeAll(async () => {

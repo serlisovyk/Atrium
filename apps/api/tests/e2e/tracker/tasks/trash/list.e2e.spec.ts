@@ -31,9 +31,9 @@ beforeEach(resetFakePrisma)
 
 describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
   test('lists the deleted tasks, the newest deletion first, with who deleted them', async () => {
-    const { users, trash, live } = seedTrash()
+    const { users, trash, addLiveTask } = seedTrash()
 
-    live()
+    addLiveTask()
 
     const older = trash({ deletedAt: new Date('2026-12-14T08:00:00.000Z') })
 
@@ -71,9 +71,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
   })
 
   test('is an empty list when nothing was deleted', async () => {
-    const { users, live } = seedTrash()
+    const { users, addLiveTask } = seedTrash()
 
-    live()
+    addLiveTask()
 
     const response = await read(users[OWNER].id)
 
@@ -153,11 +153,11 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/trash', () => {
   })
 
   test('lists a subtask deleted on its own, and leaves it out of the count of its parent', async () => {
-    const { users, trash, live } = seedTrash()
+    const { users, trash, addLiveTask } = seedTrash()
 
     const parent = trash()
 
-    const alone = live()
+    const alone = addLiveTask()
 
     const earlier = trash({
       parentId: alone.id,

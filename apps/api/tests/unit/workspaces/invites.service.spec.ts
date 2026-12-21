@@ -112,14 +112,14 @@ describe('InvitesService', () => {
 
     test('keeps the live invites, those of other workspaces included', async () => {
       const { addInvite } = seed()
-      const live = addInvite(5)
+      const liveInvite = addInvite(5)
       const foreign = addInvite(5, null, addWorkspace('other').id)
       addInvite(-40)
 
       const count = await service.removeExpired()
 
       expect(count).toBe(1)
-      expect(db.invites.map(({ id }) => id)).toEqual([live.id, foreign.id])
+      expect(db.invites.map(({ id }) => id)).toEqual([liveInvite.id, foreign.id])
     })
   })
 })

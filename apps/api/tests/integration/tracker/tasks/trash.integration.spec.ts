@@ -73,7 +73,7 @@ describe('the task trash on PostgreSQL', () => {
   test('a deleted task leaves the board, is in the trash, and comes back to the same place', async () => {
     const { team, second } = await createScene()
 
-    const deleted = await api
+    const deleteResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().task(second.number).root)
 
@@ -85,7 +85,7 @@ describe('the task trash on PostgreSQL', () => {
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().restoreTask(second.number))
 
-    expect(deleted.status).toBe(204)
+    expect(deleteResponse.status).toBe(204)
     expect(hidden).toEqual(['WEB-1', 'WEB-3'])
     expect(trash).toMatchObject([{ key: 'WEB-2', subtaskCount: 0 }])
     expect(restored.status).toBe(200)
@@ -225,7 +225,7 @@ describe('the task trash on PostgreSQL', () => {
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().statuses(source?.id))
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(
         `${API_ROUTES.workspace(team.slug).project().statuses(source?.id)}?moveTo=${target?.id}`,
@@ -237,7 +237,7 @@ describe('the task trash on PostgreSQL', () => {
     })
 
     expect(refused.status).toBe(400)
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(row?.statusId).toBe(target?.id)
     expect(row?.deletedAt).not.toBeNull()
   })

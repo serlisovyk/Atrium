@@ -118,9 +118,9 @@ function matchesField(
   if (!isRow(condition)) return actual === condition
 
   if (Array.isArray(condition.path)) {
-    const found = readJsonPath(actual, condition.path)
+    const jsonValue = readJsonPath(actual, condition.path)
 
-    return matchesOperator(row, found, 'equals', condition.equals)
+    return matchesOperator(row, jsonValue, 'equals', condition.equals)
   }
 
   const names = Object.keys(condition)

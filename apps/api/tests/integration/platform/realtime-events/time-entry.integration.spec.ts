@@ -19,15 +19,16 @@ import {
 
 const { MEMBER } = WORKSPACE_ROLE
 
-const h = createRealtimeHarness('@realtime-time-entry-events-integration.test')
+const harness = createRealtimeHarness('@realtime-time-entry-events-integration.test')
 
-const { connect, joinProject, createProject, createScene, createTask, addMember } = h
+const { connect, joinProject, createProject, createScene, createTask, addMember } =
+  harness
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 async function createSceneWithTask() {
   const scene = await createScene()
@@ -36,7 +37,7 @@ async function createSceneWithTask() {
 }
 
 async function addEntry(scene: Scene, number: number) {
-  const response = await h.api
+  const response = await harness.api
     .as(scene.team.owner)
     .post(routesOf(scene).task(number).timeEntries(), {
       date: '2026-12-11',
@@ -56,7 +57,7 @@ describe('time entry events', () => {
       timeEntryEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).task(task.number).timeEntries(), {
         date: '2026-12-11',
@@ -84,7 +85,7 @@ describe('time entry events', () => {
       timeEntryEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).task(task.number).timeEntries(entry.id), {
         minutes: 45,
@@ -109,7 +110,7 @@ describe('time entry events', () => {
       timeEntryDeletedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .delete(routesOf(scene).task(task.number).timeEntries(entry.id))
       .set(TAB_ID_HEADER, TAB_ID)
@@ -149,27 +150,27 @@ describe('time entry events', () => {
 
     const entries = routesOf(scene).task(task.number).timeEntries
 
-    const same = await h.api
+    const same = await harness.api
       .as(scene.team.owner)
       .patch(entries(entry.id), { minutes: 30, date: '2026-12-11' })
 
-    const foreignEdit = await h.api
+    const foreignEdit = await harness.api
       .as(member)
       .patch(entries(entry.id), { minutes: 1 })
 
-    const foreignDelete = await h.api.as(member).delete(entries(entry.id))
+    const foreignDelete = await harness.api.as(member).delete(entries(entry.id))
 
-    const empty = await h.api.as(scene.team.owner).post(entries(), {
+    const empty = await harness.api.as(scene.team.owner).post(entries(), {
       date: '2026-12-11',
       minutes: 0,
     })
 
-    const missing = await h.api
+    const missing = await harness.api
       .as(scene.team.owner)
       .delete(entries(crypto.randomUUID()))
 
     expect(
-      [same, foreignEdit, foreignDelete, empty, missing].map((r) => r.status),
+      [same, foreignEdit, foreignDelete, empty, missing].map(({ status }) => status),
     ).toEqual([200, 403, 403, 400, 404])
     expect(await receivesNothing(scene.projectSocket, ...ALL_EVENTS)).toBe(true)
   })

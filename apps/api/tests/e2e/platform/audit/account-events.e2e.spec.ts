@@ -134,7 +134,7 @@ describe('the audit event of a password change', () => {
 
     await api.withToken(accessToken).post(API_ROUTES.account.password, validChange())
 
-    const stored = JSON.stringify(db.auditEvents)
+    const serializedAuditEvents = JSON.stringify(db.auditEvents)
 
     const secrets = [
       REGISTRATION.password,
@@ -144,7 +144,7 @@ describe('the audit event of a password change', () => {
       db.users.find(({ id }) => id === user.id)?.passwordHash ?? '',
     ]
 
-    for (const secret of secrets) expect(stored).not.toContain(secret)
+    for (const secret of secrets) expect(serializedAuditEvents).not.toContain(secret)
   })
 })
 
@@ -196,9 +196,9 @@ describe('the audit event of logging out everywhere', () => {
 
     await api.withToken(accessToken).post(API_ROUTES.account.logoutAll)
 
-    const stored = JSON.stringify(db.auditEvents)
+    const serializedAuditEvents = JSON.stringify(db.auditEvents)
 
-    expect(stored).not.toContain(accessToken)
-    expect(stored).not.toContain(refreshToken)
+    expect(serializedAuditEvents).not.toContain(accessToken)
+    expect(serializedAuditEvents).not.toContain(refreshToken)
   })
 })

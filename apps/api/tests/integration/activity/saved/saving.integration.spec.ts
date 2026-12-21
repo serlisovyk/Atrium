@@ -89,11 +89,13 @@ describe('saving a task, on PostgreSQL', () => {
 
     await api.as(team.owner).put(API_ROUTES.saved.task(task.id))
 
-    const removed = await api.as(team.owner).delete(API_ROUTES.saved.task(task.id))
+    const removeResponse = await api
+      .as(team.owner)
+      .delete(API_ROUTES.saved.task(task.id))
 
     const again = await api.as(team.owner).delete(API_ROUTES.saved.task(task.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(again.status).toBe(204)
     expect(await listSavedAs(api, team.owner)).toEqual([])
   })
@@ -223,7 +225,7 @@ describe('saving a project, on PostgreSQL', () => {
 
     await api.as(team.owner).put(API_ROUTES.saved.project(project.id))
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.saved.project(project.id))
 
@@ -231,7 +233,7 @@ describe('saving a project, on PostgreSQL', () => {
       .as(team.owner)
       .delete(API_ROUTES.saved.project(project.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(again.status).toBe(204)
     expect(await listSavedAs(api, team.owner)).toEqual([])
   })

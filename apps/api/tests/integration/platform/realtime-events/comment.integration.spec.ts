@@ -19,15 +19,16 @@ import {
 
 const { MEMBER } = WORKSPACE_ROLE
 
-const h = createRealtimeHarness('@realtime-comment-events-integration.test')
+const harness = createRealtimeHarness('@realtime-comment-events-integration.test')
 
-const { connect, joinProject, createProject, createScene, createTask, addMember } = h
+const { connect, joinProject, createProject, createScene, createTask, addMember } =
+  harness
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 async function createSceneWithTask() {
   const scene = await createScene()
@@ -36,7 +37,7 @@ async function createSceneWithTask() {
 }
 
 async function addComment(scene: Scene, number: number, body = 'Hello') {
-  const response = await h.api
+  const response = await harness.api
     .as(scene.team.owner)
     .post(routesOf(scene).task(number).comments(), { body })
 
@@ -53,7 +54,7 @@ describe('comment events', () => {
       taskCommentEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).task(task.number).comments(), { body: 'Hello' })
       .set(TAB_ID_HEADER, TAB_ID)
@@ -80,7 +81,7 @@ describe('comment events', () => {
       taskCommentEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).task(task.number).comments(comment.id), {
         body: 'Hello again',
@@ -106,7 +107,7 @@ describe('comment events', () => {
       taskCommentDeletedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .delete(routesOf(scene).task(task.number).comments(comment.id))
       .set(TAB_ID_HEADER, TAB_ID)
@@ -146,26 +147,26 @@ describe('comment events', () => {
 
     const comments = routesOf(scene).task(task.number).comments
 
-    const same = await h.api
+    const same = await harness.api
       .as(scene.team.owner)
       .patch(comments(comment.id), { body: 'Same' })
 
-    const foreignEdit = await h.api
+    const foreignEdit = await harness.api
       .as(member)
       .patch(comments(comment.id), { body: 'Mine now' })
 
-    const foreignDelete = await h.api.as(member).delete(comments(comment.id))
+    const foreignDelete = await harness.api.as(member).delete(comments(comment.id))
 
-    const empty = await h.api.as(scene.team.owner).post(comments(), {
+    const empty = await harness.api.as(scene.team.owner).post(comments(), {
       body: '  ',
     })
 
-    const missing = await h.api
+    const missing = await harness.api
       .as(scene.team.owner)
       .delete(comments(crypto.randomUUID()))
 
     expect(
-      [same, foreignEdit, foreignDelete, empty, missing].map((r) => r.status),
+      [same, foreignEdit, foreignDelete, empty, missing].map(({ status }) => status),
     ).toEqual([200, 403, 403, 400, 404])
     expect(await receivesNothing(scene.projectSocket, ...ALL_EVENTS)).toBe(true)
   })

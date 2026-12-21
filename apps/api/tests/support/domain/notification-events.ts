@@ -66,9 +66,14 @@ export function createNotificationEventsHarness(
     }
   }
 
-  function comment(scene: Scene, as: Session, number: number, body = 'Looks good') {
+  function comment(
+    scene: Scene,
+    actor: Session,
+    number: number,
+    body = 'Looks good',
+  ) {
     return getApi()
-      .as(as)
+      .as(actor)
       .post(
         API_ROUTES.workspace(scene.team.slug).project().task(number).comments(),
         {

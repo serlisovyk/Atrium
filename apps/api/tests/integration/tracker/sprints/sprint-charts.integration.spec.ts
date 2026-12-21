@@ -58,11 +58,11 @@ async function statusIdOf(team: Team, category: string) {
     .as(team.owner)
     .get(API_ROUTES.workspace(team.slug).project().statuses())
 
-  const found = (statuses.body.statuses as { id: string; category: string }[]).find(
-    (status) => status.category === category,
-  )
+  const matchingStatus = (
+    statuses.body.statuses as { id: string; category: string }[]
+  ).find((status) => status.category === category)
 
-  return found?.id ?? ''
+  return matchingStatus?.id ?? ''
 }
 
 beforeAll(async () => {

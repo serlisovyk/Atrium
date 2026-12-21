@@ -37,7 +37,7 @@ async function seedProject(team: Team, key: string) {
   const tasks: { id: string; number: number }[] = []
 
   for (let index = 0; index < TASK_COUNT; index += 1) {
-    const created = await createTask(
+    const createdTask = await createTask(
       api,
       team,
       team.owner,
@@ -45,7 +45,7 @@ async function seedProject(team: Team, key: string) {
       key,
     )
 
-    tasks.push(created)
+    tasks.push(createdTask)
   }
 
   return { id, key, tasks }
@@ -209,13 +209,13 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
     const flagOf = (response: { body: unknown }) =>
       taskResponseSchema.parse(response.body).task.isSaved
 
-    const created = await api.as(team.owner).post(route.tasks(), {
+    const createResponse = await api.as(team.owner).post(route.tasks(), {
       title: 'New',
     })
 
     await api.as(team.owner).put(API_ROUTES.saved.task(saved?.id ?? ''))
 
-    const updated = await api
+    const updateResponse = await api
       .as(team.owner)
       .patch(route.tasks(saved?.number ?? 0), { title: 'Renamed' })
 
@@ -223,7 +223,7 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
       where: { project: { key, workspaceId: team.id } },
     })
 
-    const moved = await api
+    const moveResponse = await api
       .as(team.owner)
       .post(route.task(saved?.number ?? 0).move, {
         statusId: statuses.at(-1)?.id,
@@ -235,9 +235,9 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
       .as(team.owner)
       .post(route.restoreTask(saved?.number ?? 0))
 
-    expect(flagOf(created)).toBe(false)
-    expect(flagOf(updated)).toBe(true)
-    expect(flagOf(moved)).toBe(true)
+    expect(flagOf(createResponse)).toBe(false)
+    expect(flagOf(updateResponse)).toBe(true)
+    expect(flagOf(moveResponse)).toBe(true)
     expect(flagOf(restored)).toBe(true)
   })
 
@@ -251,25 +251,27 @@ describe('isSaved in the answers that change a task or a project, on PostgreSQL'
     const flagOf = (response: { body: unknown }) =>
       projectResponseSchema.parse(response.body).project.isSaved
 
-    const created = await api.as(team.owner).post(workspace.projects, {
+    const createResponse = await api.as(team.owner).post(workspace.projects, {
       name: 'Other',
       key: 'BBB',
     })
 
     await api.as(team.owner).put(API_ROUTES.saved.project(id))
 
-    const updated = await api
+    const updateResponse = await api
       .as(team.owner)
       .patch(workspace.project(key).root, { name: 'Renamed' })
 
-    const archived = await api.as(team.owner).post(workspace.project(key).archive)
+    const archiveResponse = await api
+      .as(team.owner)
+      .post(workspace.project(key).archive)
 
     const again = await api.as(team.owner).post(workspace.project(key).archive)
 
     const restored = await api.as(team.owner).post(workspace.project(key).restore)
 
-    expect(flagOf(created)).toBe(false)
-    expect([updated, archived, again, restored].map(flagOf)).toEqual([
+    expect(flagOf(createResponse)).toBe(false)
+    expect([updateResponse, archiveResponse, again, restored].map(flagOf)).toEqual([
       true,
       true,
       true,

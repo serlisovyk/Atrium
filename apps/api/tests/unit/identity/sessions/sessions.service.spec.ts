@@ -68,13 +68,16 @@ describe('SessionsService', () => {
       const owen = addUser('Owen')
       const olga = addUser('Olga')
       addToken(owen.id, -1)
-      const live = addToken(owen.id, 1)
+      const liveToken = addToken(owen.id, 1)
       const foreign = addToken(olga.id, 24)
 
       const count = await service.removeExpired()
 
       expect(count).toBe(1)
-      expect(db.refreshTokens.map(({ id }) => id)).toEqual([live.id, foreign.id])
+      expect(db.refreshTokens.map(({ id }) => id)).toEqual([
+        liveToken.id,
+        foreign.id,
+      ])
     })
 
     test('returns zero when nothing has expired', async () => {

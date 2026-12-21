@@ -44,7 +44,7 @@ describe('the history of the tasks of a deleted status', () => {
         `${API_ROUTES.workspace().project().statuses(unstarted?.id)}?moveTo=${done?.id}`,
       )
 
-    const moved = {
+    const statusChangedEvent = {
       type: 'status_changed',
       actorId: users[ADMIN].id,
       before: { statusId: unstarted?.id, category: 'unstarted' },
@@ -52,8 +52,8 @@ describe('the history of the tasks of a deleted status', () => {
     }
 
     expect(response.status).toBe(204)
-    expect(taskEventsOf(parent.id)).toEqual([moved])
-    expect(taskEventsOf(subtask.id)).toEqual([moved])
+    expect(taskEventsOf(parent.id)).toEqual([statusChangedEvent])
+    expect(taskEventsOf(subtask.id)).toEqual([statusChangedEvent])
     expect(db.taskEvents).toHaveLength(2)
   })
 

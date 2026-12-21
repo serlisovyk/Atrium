@@ -25,16 +25,16 @@ function errorOf(response: request.Response) {
 }
 
 function seed(isEnabled = true) {
-  const seeded = seedSprintProject(isEnabled)
+  const sprintProject = seedSprintProject(isEnabled)
 
-  const [todo, doing, done] = addStatuses(seeded.project.id, [
+  const [todo, doing, done] = addStatuses(sprintProject.project.id, [
     'unstarted',
     'started',
     'done',
   ])
 
   return {
-    ...seeded,
+    ...sprintProject,
     todoId: todo?.id ?? '',
     doingId: doing?.id ?? '',
     doneId: done?.id ?? '',
@@ -211,11 +211,14 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/start', () => 
 
 describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () => {
   function seedActive() {
-    const seeded = seed()
+    const sprintProject = seed()
 
-    const sprint = addSprint(seeded.project, { state: 'active', startPoints: 13 })
+    const sprint = addSprint(sprintProject.project, {
+      state: 'active',
+      startPoints: 13,
+    })
 
-    const { project, users, todoId, doingId, doneId } = seeded
+    const { project, users, todoId, doingId, doneId } = sprintProject
 
     const finished = addTask(project, doneId, users[OWNER].id, {
       sprintId: sprint.id,
@@ -230,7 +233,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/sprints/:id/complete', () 
       parentId: open.id,
     })
 
-    return { ...seeded, sprint, finished, open, subtask }
+    return { ...sprintProject, sprint, finished, open, subtask }
   }
 
   test('fixes the points of the done tasks and completes the sprint', async () => {

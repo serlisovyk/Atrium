@@ -127,11 +127,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
   })
 
   test('answers 409 TASK_LINKS_LIMIT when the task of the path holds the most links', async () => {
-    const seeded = seedLinkedTasks()
+    const linkedTasks = seedLinkedTasks()
 
-    fillLinks(seeded, seeded.first.id, TASK_LINKS_MAX)
+    fillLinks(linkedTasks, linkedTasks.first.id, TASK_LINKS_MAX)
 
-    const response = await linkTasks(api, seeded.users[OWNER].id, {
+    const response = await linkTasks(api, linkedTasks.users[OWNER].id, {
       type: 'blocks',
       taskKey: 'WEB-2',
     })
@@ -142,11 +142,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
   })
 
   test('answers 409 TASK_LINKS_LIMIT when the linked task holds the most links', async () => {
-    const seeded = seedLinkedTasks()
+    const linkedTasks = seedLinkedTasks()
 
-    fillLinks(seeded, seeded.second.id, TASK_LINKS_MAX)
+    fillLinks(linkedTasks, linkedTasks.second.id, TASK_LINKS_MAX)
 
-    const response = await linkTasks(api, seeded.users[OWNER].id, {
+    const response = await linkTasks(api, linkedTasks.users[OWNER].id, {
       type: 'blocks',
       taskKey: 'WEB-2',
     })
@@ -157,11 +157,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/links', () =
   })
 
   test('takes the last link under the limit', async () => {
-    const seeded = seedLinkedTasks()
+    const linkedTasks = seedLinkedTasks()
 
-    fillLinks(seeded, seeded.first.id, TASK_LINKS_MAX - 1)
+    fillLinks(linkedTasks, linkedTasks.first.id, TASK_LINKS_MAX - 1)
 
-    const response = await linkTasks(api, seeded.users[OWNER].id, {
+    const response = await linkTasks(api, linkedTasks.users[OWNER].id, {
       type: 'blocks',
       taskKey: 'WEB-2',
     })

@@ -24,25 +24,25 @@ vi.hoisted(() => {
 
 const SERVER_DISCONNECT = 'io server disconnect'
 
-const h = createRealtimeHarness(EMAIL_DOMAIN)
+const harness = createRealtimeHarness(EMAIL_DOMAIN)
 
-const { registerUser, connect } = h
+const { registerUser, connect } = harness
 
 let admin: { id: string; token: string }
 
 beforeAll(async () => {
-  await h.start()
+  await harness.start()
   admin = await registerAdmin()
 })
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 async function registerAdmin() {
   await resetRedisRateLimits()
 
-  const response = await h.api.anonymous.post(API_ROUTES.auth.register, {
+  const response = await harness.api.anonymous.post(API_ROUTES.auth.register, {
     email: `admin${EMAIL_DOMAIN}`,
     name: 'Server Admin',
     password: PASSWORD,
@@ -56,7 +56,7 @@ async function registerAdmin() {
 async function openSockets() {
   const user = await registerUser()
   const bystander = await registerUser()
-  const first = await connect(user, h.secondApp)
+  const first = await connect(user, harness.secondApp)
 
   return {
     user,
@@ -70,15 +70,15 @@ describe('a ban', () => {
   test('closes the sockets of the banned user on every instance and tells them why', async () => {
     const { user, first, sockets, bystanderSocket } = await openSockets()
     const ended = next(first, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
-    const closed = Promise.all(sockets.map(whenClosed))
+    const closeReasons = Promise.all(sockets.map(whenClosed))
 
-    const response = await h.api
+    const response = await harness.api
       .as(admin)
       .post(API_ROUTES.admin.banUser(user.id), { reason: 'Spam' })
 
     expect(response.status).toBe(200)
     expect(await ended).toEqual({ reason: SOCKET_DISCONNECT_REASON.SESSION_REVOKED })
-    expect(await closed).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
+    expect(await closeReasons).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
     expect(bystanderSocket.connected).toBe(true)
   })
 
@@ -86,15 +86,15 @@ describe('a ban', () => {
     const { user, sockets } = await openSockets()
     const adminSocket = await connect(admin)
 
-    const missing = await h.api
+    const missing = await harness.api
       .as(admin)
       .post(API_ROUTES.admin.banUser(crypto.randomUUID()), { reason: 'Spam' })
 
-    const itself = await h.api
+    const itself = await harness.api
       .as(admin)
       .post(API_ROUTES.admin.banUser(admin.id), { reason: 'Spam' })
 
-    const notAdmin = await h.api
+    const notAdmin = await harness.api
       .as(user)
       .post(API_ROUTES.admin.banUser(user.id), { reason: 'Spam' })
 
@@ -107,19 +107,19 @@ describe('a ban', () => {
 describe('logging out everywhere', () => {
   test('closes every socket of the user and no other', async () => {
     const { user, sockets, bystanderSocket } = await openSockets()
-    const closed = Promise.all(sockets.map(whenClosed))
+    const closeReasons = Promise.all(sockets.map(whenClosed))
 
-    const response = await h.api.as(user).post(API_ROUTES.account.logoutAll)
+    const response = await harness.api.as(user).post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(204)
-    expect(await closed).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
+    expect(await closeReasons).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
     expect(bystanderSocket.connected).toBe(true)
   })
 
   test('closes nothing without a token', async () => {
     const { sockets } = await openSockets()
 
-    const response = await h.api.anonymous.post(API_ROUTES.account.logoutAll)
+    const response = await harness.api.anonymous.post(API_ROUTES.account.logoutAll)
 
     expect(response.status).toBe(401)
     expect(sockets.every((socket) => socket.connected)).toBe(true)
@@ -128,7 +128,7 @@ describe('logging out everywhere', () => {
 
 describe('a password change', () => {
   function change(token: string, currentPassword: string) {
-    return h.api.withToken(token).post(API_ROUTES.account.password, {
+    return harness.api.withToken(token).post(API_ROUTES.account.password, {
       currentPassword,
       newPassword: NEW_PASSWORD,
     })
@@ -136,12 +136,12 @@ describe('a password change', () => {
 
   test('closes the sockets of the user, the caller included: it reconnects after a refresh', async () => {
     const { user, sockets, bystanderSocket } = await openSockets()
-    const closed = Promise.all(sockets.map(whenClosed))
+    const closeReasons = Promise.all(sockets.map(whenClosed))
 
     const response = await change(user.token, PASSWORD)
 
     expect(response.status).toBe(204)
-    expect(await closed).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
+    expect(await closeReasons).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
     expect(bystanderSocket.connected).toBe(true)
   })
 
@@ -158,13 +158,15 @@ describe('a password change', () => {
 
 describe('a password reset by link', () => {
   async function makeToken(userId: string) {
-    const response = await h.api.as(admin).post(API_ROUTES.admin.resetLink(userId))
+    const response = await harness.api
+      .as(admin)
+      .post(API_ROUTES.admin.resetLink(userId))
 
     return passwordResetLinkResponseSchema.parse(response.body).token
   }
 
   function reset(token: string) {
-    return h.api.anonymous.post(API_ROUTES.passwordReset(token), {
+    return harness.api.anonymous.post(API_ROUTES.passwordReset(token), {
       password: NEW_PASSWORD,
     })
   }
@@ -172,12 +174,12 @@ describe('a password reset by link', () => {
   test('closes every socket of the user and no other', async () => {
     const { user, sockets, bystanderSocket } = await openSockets()
     const token = await makeToken(user.id)
-    const closed = Promise.all(sockets.map(whenClosed))
+    const closeReasons = Promise.all(sockets.map(whenClosed))
 
     const response = await reset(token)
 
     expect(response.status).toBe(204)
-    expect(await closed).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
+    expect(await closeReasons).toEqual([SERVER_DISCONNECT, SERVER_DISCONNECT])
     expect(bystanderSocket.connected).toBe(true)
   })
 

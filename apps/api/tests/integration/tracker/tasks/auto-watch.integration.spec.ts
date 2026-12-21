@@ -48,21 +48,23 @@ function assign(team: Team, number: number, assignee: Session) {
     })
 }
 
-function comment(team: Team, number: number, as: Session) {
+function comment(team: Team, number: number, actor: Session) {
   return api
-    .as(as)
+    .as(actor)
     .post(API_ROUTES.workspace(team.slug).project().task(number).comments(), {
       body: 'Looks good',
     })
 }
 
-function watch(team: Team, number: number, as: Session) {
-  return api.as(as).put(API_ROUTES.workspace(team.slug).project().task(number).watch)
+function watch(team: Team, number: number, actor: Session) {
+  return api
+    .as(actor)
+    .put(API_ROUTES.workspace(team.slug).project().task(number).watch)
 }
 
-function unwatch(team: Team, number: number, as: Session) {
+function unwatch(team: Team, number: number, actor: Session) {
   return api
-    .as(as)
+    .as(actor)
     .delete(API_ROUTES.workspace(team.slug).project().task(number).watch)
 }
 

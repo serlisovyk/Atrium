@@ -117,13 +117,13 @@ describe('members on PostgreSQL', () => {
     const team = await createTeam()
     const member = await addMember(team, MEMBER)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).members(member.id))
     const after = await api.as(member).get(API_ROUTES.workspace(team.slug).members())
     const account = await prisma.db.user.findUnique({ where: { id: member.id } })
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(after.status).toBe(404)
     expect(account).not.toBeNull()
   })

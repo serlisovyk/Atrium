@@ -22,15 +22,15 @@ let app: INestApplication
 let api: ApiClient
 
 function seed() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
   const task = addTask(
-    seeded.project,
-    seeded.statuses[0]?.id ?? '',
-    seeded.users[OWNER].id,
+    taskProject.project,
+    taskProject.statuses[0]?.id ?? '',
+    taskProject.users[OWNER].id,
   )
 
-  return { ...seeded, task }
+  return { ...taskProject, task }
 }
 
 function update(userId: string, body: object, number = 1) {
@@ -76,10 +76,10 @@ describe('the points of a task', () => {
   test.each([0, 4, 14, -1, 2.5, '5'])('rejects %j points', async (points) => {
     const { users } = seed()
 
-    const created = await create(users[OWNER].id, { title: 'Bad', points })
+    const createResponse = await create(users[OWNER].id, { title: 'Bad', points })
     const changed = await update(users[OWNER].id, { points })
 
-    expect(created.status).toBe(400)
+    expect(createResponse.status).toBe(400)
     expect(changed.status).toBe(400)
     expect(errorCodeOf(changed)).toBe('VALIDATION_FAILED')
   })
@@ -153,16 +153,16 @@ describe('the points of a task', () => {
 
 describe('the points of a subtask', () => {
   function seedWithSubtask(subtaskChanges = {}) {
-    const seeded = seed()
+    const taskProject = seed()
 
     const subtask = addTask(
-      seeded.project,
-      seeded.statuses[0]?.id ?? '',
-      seeded.users[OWNER].id,
-      { parentId: seeded.task.id, ...subtaskChanges },
+      taskProject.project,
+      taskProject.statuses[0]?.id ?? '',
+      taskProject.users[OWNER].id,
+      { parentId: taskProject.task.id, ...subtaskChanges },
     )
 
-    return { ...seeded, subtask }
+    return { ...taskProject, subtask }
   }
 
   test('refuses points for a new subtask with 422', async () => {

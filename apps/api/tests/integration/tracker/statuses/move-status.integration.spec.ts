@@ -121,9 +121,9 @@ describe('moving a status on PostgreSQL', () => {
   test('renumbers a project whose neighbours share a rank', async () => {
     const team = await createTeam()
 
-    const created = await postProject(api, team.owner, team)
+    const createResponse = await postProject(api, team.owner, team)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
 
     await prisma.db.status.updateMany({
       where: { projectId: project.id },
@@ -163,9 +163,9 @@ describe('moving a status on PostgreSQL', () => {
   test('renumbers in the same number of queries whatever the number of statuses', async () => {
     const team = await createTeam()
 
-    const created = await postProject(api, team.owner, team)
+    const createResponse = await postProject(api, team.owner, team)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
 
     async function measureMove() {
       await prisma.db.status.updateMany({

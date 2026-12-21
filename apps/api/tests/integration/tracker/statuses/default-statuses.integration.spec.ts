@@ -82,9 +82,9 @@ describe('the statuses of a project on PostgreSQL', () => {
   test('the rank column sorts in byte order, upper case before lower case', async () => {
     const team = await createTeam()
 
-    const created = await postProject(api, team.owner, team)
+    const createResponse = await postProject(api, team.owner, team)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
 
     await prisma.db.status.deleteMany({ where: { projectId: project.id } })
 
@@ -110,9 +110,9 @@ describe('the statuses of a project on PostgreSQL', () => {
   test('two equal ranks are ordered by the id', async () => {
     const team = await createTeam()
 
-    const created = await postProject(api, team.owner, team)
+    const createResponse = await postProject(api, team.owner, team)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
 
     await prisma.db.status.deleteMany({ where: { projectId: project.id } })
 
@@ -203,10 +203,10 @@ describe('the statuses of a project on PostgreSQL', () => {
     const team = await createTeam()
     const otherTeam = await createTeam()
 
-    const created = await postProject(api, team.owner, team)
+    const createResponse = await postProject(api, team.owner, team)
     const otherCreated = await postProject(api, otherTeam.owner, otherTeam)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
     const { project: otherProject } = projectResponseSchema.parse(otherCreated.body)
 
     await prisma.db.project.delete({ where: { id: project.id } })

@@ -159,9 +159,9 @@ describe('the time entries of a task on PostgreSQL', () => {
       date: '2026-12-10',
     })
 
-    const removed = await api.as(member).delete(path)
+    const removeResponse = await api.as(member).delete(path)
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await prisma.db.timeEntry.count({ where: { id: entry.id } })).toBe(0)
   })
 
@@ -225,7 +225,7 @@ describe('the time entries of a task on PostgreSQL', () => {
     const own = await log(team, team.owner, task.number, 10)
     const inSubtask = await log(team, team.owner, subtask.number, 10)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().task(task.number).root)
 
@@ -237,7 +237,7 @@ describe('the time entries of a task on PostgreSQL', () => {
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().trash(task.number))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(kept).toBe(2)
     expect(purged.status).toBe(204)
     expect(
@@ -278,7 +278,7 @@ describe('the time entries of a task on PostgreSQL', () => {
 
     const route = API_ROUTES.workspace(team.slug).project().task(task.number)
 
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(route.timeEntries(), { date: DAY, minutes: 5 })
     const changed = await api
@@ -286,6 +286,8 @@ describe('the time entries of a task on PostgreSQL', () => {
       .patch(route.timeEntries(entry.id), { minutes: 5 })
     const listed = await api.as(team.owner).get(route.timeEntries())
 
-    expect([created.status, changed.status, listed.status]).toEqual([409, 409, 200])
+    expect([createResponse.status, changed.status, listed.status]).toEqual([
+      409, 409, 200,
+    ])
   })
 })

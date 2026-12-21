@@ -18,16 +18,16 @@ let app: INestApplication
 let api: ApiClient
 
 function seed() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  seeded.project.sprintsEnabled = true
+  taskProject.project.sprintsEnabled = true
 
-  const statusId = seeded.statuses[1]?.id ?? ''
+  const statusId = taskProject.statuses[1]?.id ?? ''
 
-  const planned = addSprint(seeded.project)
-  const active = addSprint(seeded.project, { state: 'active' })
+  const planned = addSprint(taskProject.project)
+  const active = addSprint(taskProject.project, { state: 'active' })
 
-  const { project, users } = seeded
+  const { project, users } = taskProject
 
   const inPlanned = addTask(project, statusId, users[OWNER].id, {
     sprintId: planned.id,
@@ -41,7 +41,7 @@ function seed() {
   })
   const loose = addTask(project, statusId, users[OWNER].id)
 
-  return { ...seeded, planned, active, inPlanned, inActive, subOfActive, loose }
+  return { ...taskProject, planned, active, inPlanned, inActive, subOfActive, loose }
 }
 
 async function listNumbers(userId: string, query: string) {

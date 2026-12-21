@@ -64,7 +64,7 @@ describe('the task templates of a project on PostgreSQL', () => {
     const bug = await addLabel(team, 'bug')
     const ui = await addLabel(team, 'ui')
 
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
@@ -73,9 +73,9 @@ describe('the task templates of a project on PostgreSQL', () => {
         labelIds: [ui.id, bug.id],
       })
 
-    const { template } = taskTemplateResponseSchema.parse(created.body)
+    const { template } = taskTemplateResponseSchema.parse(createResponse.body)
 
-    expect(created.status).toBe(201)
+    expect(createResponse.status).toBe(201)
     expect(template.labelIds).toEqual([bug.id, ui.id].toSorted())
 
     const changed = await api
@@ -93,11 +93,11 @@ describe('the task templates of a project on PostgreSQL', () => {
       priority: 'high',
     })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().taskTemplates(template.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await listTemplates(team)).toEqual([])
     expect(
       await prisma.db.label.count({ where: { project: { workspaceId: team.id } } }),
@@ -142,11 +142,11 @@ describe('the task templates of a project on PostgreSQL', () => {
         labelIds: [bug.id, ui.id],
       })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().labels(bug.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect((await listTemplates(team))[0]?.labelIds).toEqual([ui.id])
   })
 
@@ -164,13 +164,13 @@ describe('the task templates of a project on PostgreSQL', () => {
         labelIds: [bug.id],
       })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().root, {
         key: PROJECT_KEY,
       })
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(
       await prisma.db.taskTemplate.count({
         where: { project: { workspaceId: team.id } },
@@ -188,7 +188,7 @@ describe('the task templates of a project on PostgreSQL', () => {
 
     const bug = await addLabel(team, 'bug')
 
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().taskTemplates(), {
         name: 'Bug',
@@ -198,7 +198,7 @@ describe('the task templates of a project on PostgreSQL', () => {
         labelIds: [bug.id],
       })
 
-    const { template } = taskTemplateResponseSchema.parse(created.body)
+    const { template } = taskTemplateResponseSchema.parse(createResponse.body)
 
     const made = await api
       .as(team.owner)

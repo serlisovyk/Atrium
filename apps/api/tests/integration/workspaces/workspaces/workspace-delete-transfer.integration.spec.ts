@@ -75,12 +75,12 @@ describe('delete a workspace on PostgreSQL', () => {
       .as(team.owner)
       .get(API_ROUTES.workspace(team.slug).root)
     const adminOpen = await api.as(admin).get(API_ROUTES.workspace(team.slug).root)
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspaces, { name: NAME, slug: team.slug })
 
     expect([ownerOpen.status, adminOpen.status]).toEqual([404, 404])
-    expect(created.status).toBe(201)
+    expect(createResponse.status).toBe(201)
   })
 
   test('forgets the last opened workspace of a member', async () => {

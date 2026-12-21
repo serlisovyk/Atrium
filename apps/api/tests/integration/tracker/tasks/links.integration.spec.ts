@@ -76,12 +76,12 @@ describe('the links between tasks on PostgreSQL', () => {
   test('a link shows on both tasks, with the right side', async () => {
     const { team } = await createScene()
 
-    const created = await link(team, 1, 'blocks', 'WEB-2')
+    const createResponse = await link(team, 1, 'blocks', 'WEB-2')
 
-    expect(created.status).toBe(201)
-    expect(taskLinksResponseSchema.parse(created.body).links.blocks).toMatchObject([
-      { key: 'WEB-2', title: 'Two', statusCategory: 'backlog' },
-    ])
+    expect(createResponse.status).toBe(201)
+    expect(
+      taskLinksResponseSchema.parse(createResponse.body).links.blocks,
+    ).toMatchObject([{ key: 'WEB-2', title: 'Two', statusCategory: 'backlog' }])
 
     const blocked = await api
       .as(team.owner)
@@ -232,17 +232,18 @@ describe('the links between tasks on PostgreSQL', () => {
   test('deleting a task for good deletes its links and removing one is in the history of both', async () => {
     const { team, tasks } = await createScene()
 
-    const created = await link(team, 1, 'blocks', 'WEB-2')
+    const createResponse = await link(team, 1, 'blocks', 'WEB-2')
 
     await link(team, 3, 'duplicates', 'WEB-2')
 
-    const { id } = taskLinksResponseSchema.parse(created.body).links.blocks[0] ?? {}
+    const { id } =
+      taskLinksResponseSchema.parse(createResponse.body).links.blocks[0] ?? {}
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().task(1).links(id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
 
     const feed = await api
       .as(team.owner)

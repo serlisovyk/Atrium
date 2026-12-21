@@ -78,14 +78,17 @@ describe('disconnectUser', () => {
     const otherSocket = await connect(other.token)
 
     const ended = next(first, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
-    const closed = Promise.all([whenClosed(first), whenClosed(second)])
+    const closeReasons = Promise.all([whenClosed(first), whenClosed(second)])
 
     app.get(RealtimeService).disconnectUser(user.id)
 
     expect(await ended).toEqual({
       reason: SOCKET_DISCONNECT_REASON.SESSION_REVOKED,
     })
-    expect(await closed).toEqual(['io server disconnect', 'io server disconnect'])
+    expect(await closeReasons).toEqual([
+      'io server disconnect',
+      'io server disconnect',
+    ])
     expect(otherSocket.connected).toBe(true)
   })
 
@@ -93,11 +96,11 @@ describe('disconnectUser', () => {
     const user = await registerUser()
     const socket = await connect(user.token, secondApp)
 
-    const closed = whenClosed(socket)
+    const closeReason = whenClosed(socket)
 
     app.get(RealtimeService).disconnectUser(user.id)
 
-    expect(await closed).toBe('io server disconnect')
+    expect(await closeReason).toBe('io server disconnect')
   })
 })
 

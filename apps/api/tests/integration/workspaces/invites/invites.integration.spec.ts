@@ -55,14 +55,14 @@ describe('invites on PostgreSQL', () => {
       .post(API_ROUTES.workspace(team.slug).invites(), { role: MEMBER })
 
     const { invite, token } = createInviteResponseSchema.parse(response.body)
-    const stored = await prisma.db.invite.findUniqueOrThrow({
+    const storedInvite = await prisma.db.invite.findUniqueOrThrow({
       where: { id: invite.id },
     })
 
     expect(response.status).toBe(201)
-    expect(stored.tokenHash).toBe(hashToken(token))
-    expect(JSON.stringify(stored)).not.toContain(token)
-    expect(stored).toMatchObject({
+    expect(storedInvite.tokenHash).toBe(hashToken(token))
+    expect(JSON.stringify(storedInvite)).not.toContain(token)
+    expect(storedInvite).toMatchObject({
       workspaceId: team.id,
       createdById: team.owner.id,
       role: MEMBER,
@@ -84,15 +84,14 @@ describe('invites on PostgreSQL', () => {
       })
 
     const { invite } = createInviteResponseSchema.parse(response.body)
-    const stored = await prisma.db.invite.findUniqueOrThrow({
+    const storedInvite = await prisma.db.invite.findUniqueOrThrow({
       where: { id: invite.id },
     })
 
-    expect(stored.maxUses).toBeNull()
-    expect(stored.expiresAt.getTime() - stored.createdAt.getTime()).toBeCloseTo(
-      30 * MS_PER_DAY,
-      -4,
-    )
+    expect(storedInvite.maxUses).toBeNull()
+    expect(
+      storedInvite.expiresAt.getTime() - storedInvite.createdAt.getTime(),
+    ).toBeCloseTo(30 * MS_PER_DAY, -4)
   })
 
   test('lets an admin invite as member and guest, and refuses admin without a row', async () => {
@@ -123,7 +122,7 @@ describe('invites on PostgreSQL', () => {
 
   test('lets a member and a guest do nothing', async () => {
     const team = await createTeam()
-    const created = createInviteResponseSchema.parse(
+    const createdInvite = createInviteResponseSchema.parse(
       (
         await api
           .as(team.owner)
@@ -142,13 +141,13 @@ describe('invites on PostgreSQL', () => {
         .get(API_ROUTES.workspace(team.slug).invites())
       const revoke = await api
         .as(session)
-        .delete(API_ROUTES.workspace(team.slug).invites(created.invite.id))
+        .delete(API_ROUTES.workspace(team.slug).invites(createdInvite.invite.id))
 
       expect([create.status, list.status, revoke.status]).toEqual([403, 403, 403])
     }
 
     expect(await prisma.db.invite.count({ where: { workspaceId: team.id } })).toBe(1)
-    expect(await listedIds(team.owner, team)).toEqual([created.invite.id])
+    expect(await listedIds(team.owner, team)).toEqual([createdInvite.invite.id])
   })
 
   test('lists only the active invites: not revoked, not expired, not used up', async () => {
@@ -241,13 +240,13 @@ describe('invites on PostgreSQL', () => {
     const again = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).invites(revoked.invite.id))
-    const stored = await prisma.db.invite.findUniqueOrThrow({
+    const storedInvite = await prisma.db.invite.findUniqueOrThrow({
       where: { id: revoked.invite.id },
     })
 
     expect(response.status).toBe(204)
     expect(again.status).toBe(404)
-    expect(stored.revokedAt).toBeInstanceOf(Date)
+    expect(storedInvite.revokedAt).toBeInstanceOf(Date)
     expect(await listedIds(team.owner, team)).toEqual([kept.invite.id])
   })
 

@@ -23,11 +23,16 @@ let app: INestApplication
 let api: ApiClient
 
 function seedBlocked() {
-  const seeded = seedLinkedTasks()
+  const linkedTasks = seedLinkedTasks()
 
-  addTaskLink(seeded.first.id, seeded.second.id, 'blocks', seeded.users[OWNER].id)
+  addTaskLink(
+    linkedTasks.first.id,
+    linkedTasks.second.id,
+    'blocks',
+    linkedTasks.users[OWNER].id,
+  )
 
-  return seeded
+  return linkedTasks
 }
 
 beforeAll(async () => {

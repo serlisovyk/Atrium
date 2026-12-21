@@ -42,15 +42,15 @@ function report(userId: string, id: string, query = '', key = PROJECT_KEY) {
 }
 
 function seedActiveSprint() {
-  const seeded = seedReportProject()
+  const reportProject = seedReportProject()
 
-  const sprint = addSprint(seeded.project, {
+  const sprint = addSprint(reportProject.project, {
     state: 'active',
     startDate: new Date('2026-12-14'),
     endDate: new Date('2026-12-18'),
   })
 
-  return { ...seeded, sprint }
+  return { ...reportProject, sprint }
 }
 
 beforeAll(async () => {

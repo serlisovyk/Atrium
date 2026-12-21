@@ -60,7 +60,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
 
     await postProject(api, team.owner, team)
 
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().statuses(), {
         name: 'QA',
@@ -68,7 +68,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
         color: 'pink',
       })
 
-    const { status } = statusResponseSchema.parse(created.body)
+    const { status } = statusResponseSchema.parse(createResponse.body)
 
     const renamed = await api
       .as(team.owner)
@@ -76,7 +76,7 @@ describe('changing the statuses of a project on PostgreSQL', () => {
         name: 'Testing',
       })
 
-    expect(created.status).toBe(201)
+    expect(createResponse.status).toBe(201)
     expect(renamed.status).toBe(200)
     expect(
       (
@@ -88,11 +88,11 @@ describe('changing the statuses of a project on PostgreSQL', () => {
       ).at(-1),
     ).toBe('Testing')
 
-    const deleted = await api
+    const deleteResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().statuses(status.id))
 
-    expect(deleted.status).toBe(204)
+    expect(deleteResponse.status).toBe(204)
     expect(
       await statusNamesOf(
         api,
@@ -156,9 +156,9 @@ describe('changing the statuses of a project on PostgreSQL', () => {
   test('answers 409 PROJECT_ARCHIVED to every write on an archived project', async () => {
     const team = await createTeam()
 
-    const created = await postProject(api, team.owner, team)
+    const createResponse = await postProject(api, team.owner, team)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
 
     const [first] = await statusesOf(
       api,

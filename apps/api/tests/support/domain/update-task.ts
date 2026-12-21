@@ -15,14 +15,14 @@ export function updateTask(
 }
 
 export function seedTask(changes = {}) {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
   const task = addTask(
-    seeded.project,
-    seeded.statuses[0]?.id ?? '',
-    seeded.users[OWNER].id,
+    taskProject.project,
+    taskProject.statuses[0]?.id ?? '',
+    taskProject.users[OWNER].id,
     changes,
   )
 
-  return { ...seeded, task }
+  return { ...taskProject, task }
 }

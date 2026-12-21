@@ -49,27 +49,27 @@ describe('the search on PostgreSQL', () => {
     test('finds a comment by a word of its body and leads to its task', async () => {
       const { comments, commentKeys } = await find(api, team, team.owner, 'oauth')
 
-      const found = comments.find(({ task }) => task.key === 'WEB-1')
+      const matchingComment = comments.find(({ task }) => task.key === 'WEB-1')
 
       expect(commentKeys).toEqual(
         expect.arrayContaining(['WEB-1', 'API-1', 'HID-1']),
       )
-      expect(found).toMatchObject({
+      expect(matchingComment).toMatchObject({
         author: { id: team.owner.id, name: USER_NAME },
         task: { number: 1, key: 'WEB-1', title: 'Fix login form validation' },
         project: { key: PROJECT_KEY, name: 'Website' },
         isArchived: false,
       })
-      expect(found && Date.parse(found.createdAt)).not.toBeNaN()
+      expect(matchingComment && Date.parse(matchingComment.createdAt)).not.toBeNaN()
     })
 
     test('shows the found word marked in the fragment of the body', async () => {
       const { comments } = await find(api, team, team.owner, 'oauth')
 
-      const found = comments.find(({ task }) => task.key === 'WEB-1')
+      const matchingComment = comments.find(({ task }) => task.key === 'WEB-1')
 
-      expect(found && commentMatchesOf(found)).toEqual(['OAuth'])
-      expect(found && commentTextOf(found)).toBe(
+      expect(matchingComment && commentMatchesOf(matchingComment)).toEqual(['OAuth'])
+      expect(matchingComment && commentTextOf(matchingComment)).toBe(
         'We decided to use OAuth for the login form',
       )
     })

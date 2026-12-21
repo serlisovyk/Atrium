@@ -252,9 +252,9 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/statuses/:id', () => {
   test('answers 409 PROJECT_ARCHIVED, and deletes nothing', async () => {
     const { teamId, users } = seedProject(['backlog', 'started', 'done'])
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const [status] = addStatuses(archived.id, ['backlog', 'started', 'done'])
+    const [status] = addStatuses(archivedProject.id, ['backlog', 'started', 'done'])
 
     const response = await api.as(users[OWNER].id).delete(
       API_ROUTES.workspace()

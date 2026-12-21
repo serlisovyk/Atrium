@@ -77,13 +77,13 @@ async function seedTask(
     steps: Step[]
   },
 ) {
-  const created = await api
+  const createResponse = await api
     .as(team.owner)
     .post(API_ROUTES.workspace(team.slug).project().tasks(), {
       title: `Task ${task.createdAt}`,
     })
 
-  const { id } = taskResponseSchema.parse(created.body).task
+  const { id } = taskResponseSchema.parse(createResponse.body).task
 
   await prisma.db.taskEvent.deleteMany({ where: { taskId: id } })
 

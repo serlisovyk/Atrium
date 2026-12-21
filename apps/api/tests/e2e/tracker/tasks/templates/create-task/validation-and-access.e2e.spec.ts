@@ -81,13 +81,13 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/task-templates/:id/tasks',
   test('leaves a label that was deleted off the task', async () => {
     const { users, label, template } = seedBugTemplate()
 
-    const deleted = await api
+    const deleteResponse = await api
       .as(users[OWNER].id)
       .delete(API_ROUTES.workspace().project().labels(label.id))
 
     const response = await createFromTemplate(api, users[OWNER].id, template.id)
 
-    expect(deleted.status).toBe(204)
+    expect(deleteResponse.status).toBe(204)
     expect(response.status).toBe(201)
     expect(taskResponseSchema.parse(response.body).task.labelIds).toEqual([])
     expect(db.taskTemplateLabels).toHaveLength(0)

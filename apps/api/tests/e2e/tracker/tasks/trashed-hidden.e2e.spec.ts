@@ -26,17 +26,17 @@ let app: INestApplication
 let api: ApiClient
 
 function seedTrashed() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const [backlog = '', , , done = ''] = seeded.statuses.map(({ id }) => id)
+  const [backlog = '', , , done = ''] = taskProject.statuses.map(({ id }) => id)
 
-  const ownerId = seeded.users[OWNER].id
+  const ownerId = taskProject.users[OWNER].id
 
-  const live = addTask(seeded.project, backlog, ownerId)
+  const liveTask = addTask(taskProject.project, backlog, ownerId)
 
-  const trashed = addTask(seeded.project, backlog, ownerId, TRASHED)
+  const trashed = addTask(taskProject.project, backlog, ownerId, TRASHED)
 
-  return { ...seeded, ownerId, backlog, done, live, trashed }
+  return { ...taskProject, ownerId, backlog, done, liveTask, trashed }
 }
 
 beforeAll(async () => {
@@ -98,7 +98,7 @@ describe('a task in the trash', () => {
   })
 
   test('is not in the list, and the total does not count it', async () => {
-    const { ownerId, live } = seedTrashed()
+    const { ownerId, liveTask } = seedTrashed()
 
     const response = await api
       .as(ownerId)
@@ -106,7 +106,7 @@ describe('a task in the trash', () => {
 
     const { tasks, total } = tasksResponseSchema.parse(response.body)
 
-    expect(tasks.map(({ id }) => id)).toEqual([live.id])
+    expect(tasks.map(({ id }) => id)).toEqual([liveTask.id])
     expect(total).toBe(1)
   })
 
@@ -123,7 +123,7 @@ describe('a task in the trash', () => {
   })
 
   test('is not on the board', async () => {
-    const { ownerId, live } = seedTrashed()
+    const { ownerId, liveTask } = seedTrashed()
 
     const response = await api
       .as(ownerId)
@@ -131,36 +131,36 @@ describe('a task in the trash', () => {
 
     const { tasks } = boardResponseSchema.parse(response.body)
 
-    expect(tasks.map(({ id }) => id)).toEqual([live.id])
+    expect(tasks.map(({ id }) => id)).toEqual([liveTask.id])
   })
 
   test('is not among the tasks assigned to someone', async () => {
-    const { ownerId, live, trashed } = seedTrashed()
+    const { ownerId, liveTask, trashed } = seedTrashed()
 
-    live.assigneeId = ownerId
+    liveTask.assigneeId = ownerId
     trashed.assigneeId = ownerId
 
     const response = await api.as(ownerId).get(API_ROUTES.workspace().myTasks)
 
     const { tasks } = myTasksResponseSchema.parse(response.body)
 
-    expect(tasks.map(({ task }) => task.id)).toEqual([live.id])
+    expect(tasks.map(({ task }) => task.id)).toEqual([liveTask.id])
   })
 
   test('is not counted in the progress of its parent, and its time is not summed in', async () => {
-    const { ownerId, project, backlog, done, live, trashed } = seedTrashed()
+    const { ownerId, project, backlog, done, liveTask, trashed } = seedTrashed()
 
-    const doneSubtask = addTask(project, done, ownerId, { parentId: live.id })
+    const doneSubtask = addTask(project, done, ownerId, { parentId: liveTask.id })
 
-    addTask(project, backlog, ownerId, { parentId: live.id, ...TRASHED })
+    addTask(project, backlog, ownerId, { parentId: liveTask.id, ...TRASHED })
 
-    addTimeEntry(live.id, ownerId, { minutes: 10 })
+    addTimeEntry(liveTask.id, ownerId, { minutes: 10 })
     addTimeEntry(doneSubtask.id, ownerId, { minutes: 20 })
     addTimeEntry(trashed.id, ownerId, { minutes: 40 })
 
     const response = await api
       .as(ownerId)
-      .get(API_ROUTES.workspace().project().tasks(live.number))
+      .get(API_ROUTES.workspace().project().tasks(liveTask.number))
 
     const { task } = taskResponseSchema.parse(response.body)
 
@@ -195,9 +195,9 @@ describe('a task in the trash', () => {
   })
 
   test('has its time left out of the time report of the project', async () => {
-    const { ownerId, live, trashed } = seedTrashed()
+    const { ownerId, liveTask, trashed } = seedTrashed()
 
-    addTimeEntry(live.id, ownerId, { minutes: 15, date: new Date('2026-12-10') })
+    addTimeEntry(liveTask.id, ownerId, { minutes: 15, date: new Date('2026-12-10') })
     addTimeEntry(trashed.id, ownerId, { minutes: 45, date: new Date('2026-12-10') })
 
     const response = await api
@@ -209,17 +209,17 @@ describe('a task in the trash', () => {
     const report = readTimeReport(response)
 
     expect(report.spentMinutes).toBe(15)
-    expect(report.tasks.map(({ number }) => number)).toEqual([live.number])
+    expect(report.tasks.map(({ number }) => number)).toEqual([liveTask.number])
   })
 
   test('has its links hidden from the other task, and does not block it', async () => {
-    const { ownerId, live, trashed } = seedTrashed()
+    const { ownerId, liveTask, trashed } = seedTrashed()
 
-    addTaskLink(trashed.id, live.id, 'blocks', ownerId)
+    addTaskLink(trashed.id, liveTask.id, 'blocks', ownerId)
 
     const response = await api
       .as(ownerId)
-      .get(API_ROUTES.workspace().project().tasks(live.number))
+      .get(API_ROUTES.workspace().project().tasks(liveTask.number))
 
     const { task, links } = taskDetailResponseSchema.parse(response.body)
 
@@ -228,11 +228,11 @@ describe('a task in the trash', () => {
   })
 
   test('cannot be the target of a new link', async () => {
-    const { ownerId, live, trashed } = seedTrashed()
+    const { ownerId, liveTask, trashed } = seedTrashed()
 
     const response = await api
       .as(ownerId)
-      .post(API_ROUTES.workspace().project().task(live.number).links(), {
+      .post(API_ROUTES.workspace().project().task(liveTask.number).links(), {
         type: 'relates',
         taskKey: `WEB-${trashed.number}`,
       })

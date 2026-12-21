@@ -65,13 +65,13 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
   })
 
   test('puts the task back where it stood on the board', async () => {
-    const { users, trash, live } = seedTrash()
+    const { users, trash, addLiveTask } = seedTrash()
 
-    const first = live()
+    const first = addLiveTask()
 
     const middle = trash()
 
-    const last = live()
+    const last = addLiveTask()
 
     await restore(users[OWNER].id, middle.number)
 
@@ -132,11 +132,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
   })
 
   test('brings back the links of the task', async () => {
-    const { users, trash, live } = seedTrash()
+    const { users, trash, addLiveTask } = seedTrash()
 
     const blocker = trash()
 
-    const blocked = live()
+    const blocked = addLiveTask()
 
     addTaskLink(blocker.id, blocked.id, 'blocks', users[OWNER].id)
 
@@ -153,9 +153,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
   })
 
   test('brings a subtask back into the progress of its parent', async () => {
-    const { users, trash, live } = seedTrash()
+    const { users, trash, addLiveTask } = seedTrash()
 
-    const parent = live()
+    const parent = addLiveTask()
 
     const child = trash({ parentId: parent.id })
 
@@ -220,9 +220,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
   })
 
   test('answers 404 for a task that is not in the trash, and for a number the project does not have', async () => {
-    const { users, live } = seedTrash()
+    const { users, addLiveTask } = seedTrash()
 
-    const task = live()
+    const task = addLiveTask()
 
     const active = await restore(users[OWNER].id, task.number)
 
@@ -287,11 +287,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
   test('answers 409 PROJECT_ARCHIVED, and restores nothing', async () => {
     const { teamId, users } = seedTrash()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    const [status] = addStatuses(archived.id, ['backlog'])
+    const [status] = addStatuses(archivedProject.id, ['backlog'])
 
-    const task = addTask(archived, status?.id ?? '', users[OWNER].id, {
+    const task = addTask(archivedProject, status?.id ?? '', users[OWNER].id, {
       deletedAt: TRASHED_AT,
     })
 

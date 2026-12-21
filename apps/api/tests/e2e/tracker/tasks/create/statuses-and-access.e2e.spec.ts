@@ -197,9 +197,9 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
   test('answers 409 PROJECT_ARCHIVED, and stores nothing', async () => {
     const { teamId, users } = seedTaskProject()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    addStatuses(archived.id, ['backlog', 'done'])
+    addStatuses(archivedProject.id, ['backlog', 'done'])
 
     const response = await createTask(
       api,
@@ -211,7 +211,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')
     expect(db.tasks).toHaveLength(0)
-    expect(archived.taskCounter).toBe(0)
+    expect(archivedProject.taskCounter).toBe(0)
   })
 
   test('answers 401 without a token', async () => {

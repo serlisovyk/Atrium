@@ -68,14 +68,14 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key', () => {
 
     await remove(team[OWNER].id)
 
-    const created = await api
+    const createResponse = await api
       .as(team[OWNER].id)
       .post(API_ROUTES.workspace().projects, {
         name: 'Website again',
         key: PROJECT_KEY,
       })
 
-    expect(created.status).toBe(201)
+    expect(createResponse.status).toBe(201)
     expect(db.projects).toHaveLength(1)
   })
 

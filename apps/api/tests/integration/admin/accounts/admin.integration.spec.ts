@@ -168,7 +168,7 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
     const admin = await registerAdmin()
     const owner = await register(uniqueEmail('owner'))
 
-    const created = await api
+    const createResponse = await api
       .withToken(owner.accessToken)
       .post(API_ROUTES.workspaces, {
         name: 'Private team',
@@ -177,7 +177,7 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
 
     const workspace = await api
       .withToken(admin.accessToken)
-      .get(API_ROUTES.workspace(created.body.workspace.slug).root)
+      .get(API_ROUTES.workspace(createResponse.body.workspace.slug).root)
     const list = await getUsers(admin.accessToken)
 
     expect(workspace.status).toBe(404)
@@ -238,13 +238,13 @@ describe('ban and unban on PostgreSQL', () => {
     const response = await banUser(admin.accessToken, victim.id, 'Spam in chats')
     const list = await getUsers(admin.accessToken)
 
-    const stored = await prisma.db.user.findUniqueOrThrow({
+    const storedUser = await prisma.db.user.findUniqueOrThrow({
       where: { id: victim.id },
     })
 
     expect(response.status).toBe(200)
-    expect(stored.bannedAt).toBeInstanceOf(Date)
-    expect(stored.banReason).toBe('Spam in chats')
+    expect(storedUser.bannedAt).toBeInstanceOf(Date)
+    expect(storedUser.banReason).toBe('Spam in chats')
     expect(
       adminUsersResponseSchema
         .parse(list.body)
@@ -293,7 +293,7 @@ describe('ban and unban on PostgreSQL', () => {
 
     const login = await logIn(victim.email)
     const oldCookie = await refreshWith(victim.cookies[0] ?? '')
-    const stored = await prisma.db.user.findUniqueOrThrow({
+    const storedUser = await prisma.db.user.findUniqueOrThrow({
       where: { id: victim.user.id },
     })
 
@@ -301,7 +301,7 @@ describe('ban and unban on PostgreSQL', () => {
     expect(response.body.user).toMatchObject({ bannedAt: null, banReason: null })
     expect(login.status).toBe(200)
     expect(oldCookie.status).toBe(401)
-    expect(stored.banReason).toBeNull()
+    expect(storedUser.banReason).toBeNull()
   })
 
   test('bans an account again with the new reason', async () => {
@@ -320,7 +320,7 @@ describe('ban and unban on PostgreSQL', () => {
 
     const response = await banUser(admin.accessToken, admin.user.id)
 
-    const stored = await prisma.db.user.findUniqueOrThrow({
+    const storedUser = await prisma.db.user.findUniqueOrThrow({
       where: { id: admin.user.id },
     })
     const sessions = await prisma.db.refreshToken.count({
@@ -329,7 +329,7 @@ describe('ban and unban on PostgreSQL', () => {
 
     expect(response.status).toBe(400)
     expect(errorCodeOf(response)).toBe('CANNOT_BAN_SELF')
-    expect(stored.bannedAt).toBeNull()
+    expect(storedUser.bannedAt).toBeNull()
     expect(sessions).toBe(1)
   })
 
@@ -352,11 +352,11 @@ describe('ban and unban on PostgreSQL', () => {
 
     const response = await banUser(attacker.accessToken, victim.id)
 
-    const stored = await prisma.db.user.findUniqueOrThrow({
+    const storedUser = await prisma.db.user.findUniqueOrThrow({
       where: { id: victim.id },
     })
 
     expect(response.status).toBe(404)
-    expect(stored.bannedAt).toBeNull()
+    expect(storedUser.bannedAt).toBeNull()
   })
 })

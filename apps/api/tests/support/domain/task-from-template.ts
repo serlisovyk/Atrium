@@ -11,11 +11,11 @@ import { seedTaskProject } from '@tests/support/seed/tasks'
 export const TITLE = { title: 'Login fails' }
 
 export function seedBugTemplate() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const label = addLabel(seeded.project.id, 'bug')
+  const label = addLabel(taskProject.project.id, 'bug')
 
-  const template = addTaskTemplate(seeded.project.id, 'Bug', {
+  const template = addTaskTemplate(taskProject.project.id, 'Bug', {
     titlePrefix: 'Bug:',
     description: 'Steps to reproduce',
     priority: 'high',
@@ -25,7 +25,7 @@ export function seedBugTemplate() {
 
   addTaskTemplateLabel(template.id, label.id)
 
-  return { ...seeded, label, template }
+  return { ...taskProject, label, template }
 }
 
 export function createFromTemplate(

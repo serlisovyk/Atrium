@@ -16,14 +16,14 @@ let app: INestApplication
 let api: ApiClient
 
 function seed() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const ids = seeded.statuses.map(({ id }) => id)
+  const ids = taskProject.statuses.map(({ id }) => id)
 
   const add = (statusId: string, changes: Parameters<typeof addTask>[3] = {}) =>
-    addTask(seeded.project, statusId, seeded.users[OWNER].id, changes)
+    addTask(taskProject.project, statusId, taskProject.users[OWNER].id, changes)
 
-  return { ...seeded, ids, add, userId: seeded.users[OWNER].id }
+  return { ...taskProject, ids, add, userId: taskProject.users[OWNER].id }
 }
 
 function get(

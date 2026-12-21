@@ -18,15 +18,20 @@ let app: INestApplication
 let api: ApiClient
 
 function seed() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const [statusId = ''] = seeded.statuses.map(({ id }) => id)
+  const [statusId = ''] = taskProject.statuses.map(({ id }) => id)
 
-  const otherProject = addProject(seeded.teamId, 'OTH')
+  const otherProject = addProject(taskProject.teamId, 'OTH')
 
   const [otherStatus] = addStatuses(otherProject.id, ['backlog', 'done'])
 
-  return { ...seeded, statusId, otherProject, otherStatusId: otherStatus?.id ?? '' }
+  return {
+    ...taskProject,
+    statusId,
+    otherProject,
+    otherStatusId: otherStatus?.id ?? '',
+  }
 }
 
 function cleared(actorId: string, assigneeId: string) {

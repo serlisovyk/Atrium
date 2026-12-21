@@ -87,11 +87,11 @@ describe('saved items when access is lost, on PostgreSQL', () => {
     await saveBoth(member, otherProject)
     await saveBoth(colleague, project)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await countOf(member)).toBe(2)
     expect(await countOf(colleague)).toBe(2)
     expect(
@@ -142,13 +142,13 @@ describe('saved items when access is lost, on PostgreSQL', () => {
     await saveBoth(guest, second)
     await saveBoth(otherGuest, first)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project(first.key).guests(guest.id))
 
     const kept = await listSavedAs(api, guest)
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(kept).toHaveLength(2)
     expect(
       kept.map((item) =>

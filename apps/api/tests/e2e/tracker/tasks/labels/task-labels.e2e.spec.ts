@@ -292,9 +292,9 @@ describe('the labels of a task', () => {
   test('answers 409 PROJECT_ARCHIVED for an archived project, and changes nothing', async () => {
     const { teamId, users, bug } = seedLabelledTask()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    addTask(archived, db.statuses[0]?.id ?? '', users[OWNER].id)
+    addTask(archivedProject, db.statuses[0]?.id ?? '', users[OWNER].id)
 
     const response = await api
       .as(users[OWNER].id)

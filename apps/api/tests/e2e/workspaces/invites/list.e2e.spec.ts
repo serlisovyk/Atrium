@@ -184,7 +184,7 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
 
   test('answers no token and no hash', async () => {
     const { teamId, users: team } = seedTeam()
-    const stored = storeInvite(teamId, { createdById: team[OWNER].id })
+    const storedInvite = storeInvite(teamId, { createdById: team[OWNER].id })
 
     const response = await api
       .as(team[OWNER].id)
@@ -199,7 +199,7 @@ describe('GET /api/v1/workspaces/:slug/invites', () => {
       'role',
       'usedCount',
     ])
-    expect(response.text).not.toContain(stored.tokenHash)
+    expect(response.text).not.toContain(storedInvite.tokenHash)
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {

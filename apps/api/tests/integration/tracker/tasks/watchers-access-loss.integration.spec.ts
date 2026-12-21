@@ -47,17 +47,17 @@ async function joinWorkspace(team: Team, { id }: Session) {
   })
 }
 
-async function watchTask(team: Team, as: Session, seeded: Seeded) {
+async function watchTask(team: Team, actor: Session, seeded: Seeded) {
   const url = API_ROUTES.workspace(team.slug)
     .project(seeded.key)
     .task(seeded.number).watch
 
-  await api.as(as).put(url)
+  await api.as(actor).put(url)
 }
 
-async function unwatch(team: Team, as: Session, seeded: Seeded) {
+async function unwatch(team: Team, actor: Session, seeded: Seeded) {
   await api
-    .as(as)
+    .as(actor)
     .delete(
       API_ROUTES.workspace(team.slug).project(seeded.key).task(seeded.number).watch,
     )
@@ -98,11 +98,11 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     await watchTask(otherTeam, member, other)
     await watchTask(team, colleague, watched)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).members(member.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await rowsOf(member)).toBe(1)
     expect(await rowsOf(colleague)).toBe(1)
   })
@@ -112,14 +112,14 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
 
     const otherTeam = await createTeam('Other')
 
-    const seeded = await seedProject(team, 'AAA')
+    const project = await seedProject(team, 'AAA')
 
     const other = await seedProject(otherTeam, 'BBB')
 
     const member = await addMember(team, MEMBER)
 
     await joinWorkspace(otherTeam, member)
-    await watchTask(team, member, seeded)
+    await watchTask(team, member, project)
     await watchTask(otherTeam, member, other)
 
     const left = await api
@@ -150,11 +150,11 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
     await watchTask(team, guest, second)
     await watchTask(team, otherGuest, first)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project(first.key).guests(guest.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await rowsOf(guest)).toBe(1)
     expect(await rowsOf(otherGuest)).toBe(1)
   })
@@ -192,11 +192,11 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
   test('keeps the rows of a member whose role changes without losing projects', async () => {
     const team = await createTeam('Team')
 
-    const seeded = await seedProject(team, 'AAA')
+    const project = await seedProject(team, 'AAA')
 
     const member = await addMember(team, MEMBER)
 
-    await watchTask(team, member, seeded)
+    await watchTask(team, member, project)
     await api
       .as(team.owner)
       .patch(API_ROUTES.workspace(team.slug).members(member.id), { role: 'admin' })
@@ -207,11 +207,11 @@ describe('task watch rows when access is lost, on PostgreSQL', () => {
   test('starts a person who was removed and came back as if they had never touched the task', async () => {
     const team = await createTeam('Team')
 
-    const seeded = await seedProject(team, 'AAA')
+    const project = await seedProject(team, 'AAA')
 
     const member = await addMember(team, MEMBER)
 
-    await unwatch(team, member, seeded)
+    await unwatch(team, member, project)
     await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).members(member.id))

@@ -55,14 +55,16 @@ describe('creating a project on PostgreSQL', () => {
 
     const { project } = projectResponseSchema.parse(response.body)
 
-    const stored = await prisma.db.project.findUnique({ where: { id: project.id } })
+    const storedProject = await prisma.db.project.findUnique({
+      where: { id: project.id },
+    })
 
     const events = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id, type: AUDIT_EVENT_TYPE.PROJECT_CREATED },
     })
 
     expect(response.status).toBe(201)
-    expect(stored).toMatchObject({
+    expect(storedProject).toMatchObject({
       workspaceId: team.id,
       name: 'Website',
       key: PROJECT_KEY,
@@ -177,11 +179,11 @@ describe('reading projects on PostgreSQL', () => {
   test('lists archived projects too', async () => {
     const team = await createTeam()
 
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).projects, WEBSITE)
 
-    const { project } = projectResponseSchema.parse(created.body)
+    const { project } = projectResponseSchema.parse(createResponse.body)
 
     await prisma.db.project.update({
       where: { id: project.id },

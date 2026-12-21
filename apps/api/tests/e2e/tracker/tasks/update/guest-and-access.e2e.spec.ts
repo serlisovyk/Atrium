@@ -163,9 +163,9 @@ describe('PATCH a task, access and isolation', () => {
   test('answers 409 PROJECT_ARCHIVED, even for a number the project does not have', async () => {
     const { teamId, users } = seedTask()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    addStatuses(archived.id, ['backlog', 'done'])
+    addStatuses(archivedProject.id, ['backlog', 'done'])
 
     const response = await updateTask(
       api,

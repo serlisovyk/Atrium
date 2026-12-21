@@ -29,9 +29,9 @@ function countRows() {
 }
 
 async function seedWorld() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const { project, statuses, teamId, users } = seeded
+  const { project, statuses, teamId, users } = taskProject
 
   const ownerId = users[WORKSPACE_ROLE.OWNER].id
 
@@ -83,7 +83,16 @@ async function seedWorld() {
     data: { userId: memberId, projectId: project.id },
   })
 
-  return { ...seeded, ownerId, memberId, statusId, task, subtask, neighbour, label }
+  return {
+    ...taskProject,
+    ownerId,
+    memberId,
+    statusId,
+    task,
+    subtask,
+    neighbour,
+    label,
+  }
 }
 
 describe('fake Prisma deletes', () => {

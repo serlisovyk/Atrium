@@ -88,9 +88,9 @@ describe('the handshake', () => {
     const realtime = app.get(RealtimeService)
 
     const received = receive(socket)
-    realtime.toUser(user.id, EVENT, { n: 1 })
+    realtime.toUser(user.id, EVENT, { count: 1 })
 
-    await expect(received).resolves.toEqual({ n: 1 })
+    await expect(received).resolves.toEqual({ count: 1 })
     expect(await receivesNothing(otherSocket)).toBe(true)
   })
 
@@ -159,10 +159,10 @@ describe('the expiry of the access token', () => {
     const socket = await connect(signFor(user, 1))
 
     const ended = next(socket, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
-    const closed = whenClosed(socket)
+    const closeReason = whenClosed(socket)
 
     expect(await ended).toEqual({ reason: SOCKET_DISCONNECT_REASON.TOKEN_EXPIRED })
-    expect(await closed).toBe('io server disconnect')
+    expect(await closeReason).toBe('io server disconnect')
   })
 
   test('ends at once the socket of a token without an expiry', async () => {
@@ -177,10 +177,10 @@ describe('the expiry of the access token', () => {
     const socket = await openSocket({ token })
 
     const ended = next(socket, SOCKET_EVENT.SESSION_ENDED, sessionEndedEventSchema)
-    const closed = whenClosed(socket)
+    const closeReason = whenClosed(socket)
 
     expect(await ended).toEqual({ reason: SOCKET_DISCONNECT_REASON.TOKEN_EXPIRED })
-    expect(await closed).toBe('io server disconnect')
+    expect(await closeReason).toBe('io server disconnect')
   })
 
   test('leaves a socket with a token that is still valid', async () => {

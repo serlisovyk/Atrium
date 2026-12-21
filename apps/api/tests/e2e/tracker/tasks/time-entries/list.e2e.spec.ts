@@ -83,11 +83,11 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
   test('cuts the entries into pages and counts them all', async () => {
     const { users, task } = seedCommentedTask()
 
-    const created = Date.UTC(2026, 11, 11, 10)
+    const createdAt = Date.UTC(2026, 11, 11, 10)
 
     const entries = Array.from({ length: 5 }, (_value, index) =>
       addTimeEntry(task.id, users[MEMBER].id, {
-        createdAt: new Date(created + index * MINUTE_MS),
+        createdAt: new Date(createdAt + index * MINUTE_MS),
       }),
     )
 
@@ -143,21 +143,21 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
   test('puts the newest day first, then the newest record', async () => {
     const { users, task } = seedCommentedTask()
 
-    const created = Date.UTC(2026, 11, 11, 10)
+    const createdAt = Date.UTC(2026, 11, 11, 10)
 
     const oldDay = addTimeEntry(task.id, users[MEMBER].id, {
       date: new Date('2026-12-09'),
-      createdAt: new Date(created + 5 * MINUTE_MS),
+      createdAt: new Date(createdAt + 5 * MINUTE_MS),
     })
 
     const earlier = addTimeEntry(task.id, users[MEMBER].id, {
       date: new Date('2026-12-11'),
-      createdAt: new Date(created),
+      createdAt: new Date(createdAt),
     })
 
     const later = addTimeEntry(task.id, users[MEMBER].id, {
       date: new Date('2026-12-11'),
-      createdAt: new Date(created + MINUTE_MS),
+      createdAt: new Date(createdAt + MINUTE_MS),
     })
 
     const response = await list(users[OWNER].id)

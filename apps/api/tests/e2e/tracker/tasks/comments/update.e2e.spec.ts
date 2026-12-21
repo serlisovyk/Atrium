@@ -34,14 +34,14 @@ function edit(
 function seedComment(
   author: typeof OWNER | typeof ADMIN | typeof MEMBER | typeof GUEST,
 ) {
-  const seeded = seedCommentedTask()
+  const commentedTask = seedCommentedTask()
 
-  const comment = addComment(seeded.task.id, seeded.users[author].id, {
+  const comment = addComment(commentedTask.task.id, commentedTask.users[author].id, {
     body: 'Original',
     createdAt: CREATED_AT,
   })
 
-  return { ...seeded, comment }
+  return { ...commentedTask, comment }
 }
 
 beforeAll(async () => {

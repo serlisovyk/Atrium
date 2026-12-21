@@ -15,18 +15,18 @@ let app: INestApplication
 let api: ApiClient
 
 function seed(changes = {}) {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  addProjectGuest(seeded.project, seeded.users[GUEST].id)
+  addProjectGuest(taskProject.project, taskProject.users[GUEST].id)
 
   const task = addTask(
-    seeded.project,
-    seeded.statuses[1]?.id ?? '',
-    seeded.users[OWNER].id,
+    taskProject.project,
+    taskProject.statuses[1]?.id ?? '',
+    taskProject.users[OWNER].id,
     changes,
   )
 
-  return { ...seeded, task }
+  return { ...taskProject, task }
 }
 
 function update(userId: string, body: object, number = 1) {

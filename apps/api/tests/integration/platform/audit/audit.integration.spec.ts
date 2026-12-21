@@ -142,13 +142,13 @@ describe('the audit log on PostgreSQL', () => {
       reason: 'Spam',
     })
 
-    const stored = await prisma.db.auditEvent.findMany({
+    const storedAuditEvents = await prisma.db.auditEvent.findMany({
       where: { targetId: ada.id },
     })
 
     const response = await getAudit(admin.token)
 
-    for (const text of [JSON.stringify(stored), response.text]) {
+    for (const text of [JSON.stringify(storedAuditEvents), response.text]) {
       for (const secret of [PASSWORD, NEW_PASSWORD, ada.token]) {
         expect(text).not.toContain(secret)
       }

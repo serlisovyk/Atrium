@@ -34,16 +34,16 @@ function unlink(userId: string, linkId: string, number = 1) {
 }
 
 function seedLinked() {
-  const seeded = seedLinkedTasks()
+  const linkedTasks = seedLinkedTasks()
 
-  const stored = addTaskLink(
-    seeded.first.id,
-    seeded.second.id,
+  const storedLink = addTaskLink(
+    linkedTasks.first.id,
+    linkedTasks.second.id,
     'blocks',
-    seeded.users[OWNER].id,
+    linkedTasks.users[OWNER].id,
   )
 
-  return { ...seeded, stored }
+  return { ...linkedTasks, storedLink }
 }
 
 beforeAll(async () => {
@@ -56,27 +56,27 @@ beforeEach(resetFakePrisma)
 
 describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/links/:linkId', () => {
   test.each([OWNER, ADMIN, MEMBER])('lets a %s remove a link', async (role) => {
-    const { users, stored } = seedLinked()
+    const { users, storedLink } = seedLinked()
 
-    const response = await unlink(users[role].id, stored.id)
+    const response = await unlink(users[role].id, storedLink.id)
 
     expect(response.status).toBe(204)
     expect(db.taskLinks).toHaveLength(0)
   })
 
   test('lets the other task of the link remove it too', async () => {
-    const { users, stored } = seedLinked()
+    const { users, storedLink } = seedLinked()
 
-    const response = await unlink(users[OWNER].id, stored.id, 2)
+    const response = await unlink(users[OWNER].id, storedLink.id, 2)
 
     expect(response.status).toBe(204)
     expect(db.taskLinks).toHaveLength(0)
   })
 
   test('records the removal in the history of both tasks', async () => {
-    const { users, first, second, stored } = seedLinked()
+    const { users, first, second, storedLink } = seedLinked()
 
-    await unlink(users[OWNER].id, stored.id)
+    await unlink(users[OWNER].id, storedLink.id)
 
     expect(taskEventsOf(first.id)).toEqual([
       {
@@ -97,13 +97,13 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/links/:lin
   })
 
   test('refreshes both tasks for the watchers', async () => {
-    const { users, project, first, second, stored } = seedLinked()
+    const { users, project, first, second, storedLink } = seedLinked()
 
     const toProject = vi
       .spyOn(app.get(RealtimeService), 'publishToProject')
       .mockImplementation(() => undefined)
 
-    await unlink(users[OWNER].id, stored.id)
+    await unlink(users[OWNER].id, storedLink.id)
 
     expect(toProject.mock.calls.map(([id, event]) => [id, event])).toEqual([
       [project.id, SOCKET_EVENT.TASK_UPDATED],
@@ -123,27 +123,27 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/links/:lin
   })
 
   test('answers 404 to a link of other tasks', async () => {
-    const { users, project, backlog, stored } = seedLinked()
+    const { users, project, backlog, storedLink } = seedLinked()
 
     addTask(project, backlog, users[OWNER].id)
 
-    const response = await unlink(users[OWNER].id, stored.id, 3)
+    const response = await unlink(users[OWNER].id, storedLink.id, 3)
 
     expect(response.status).toBe(404)
     expect(db.taskLinks).toHaveLength(1)
   })
 
   test('answers 404 to someone outside the workspace', async () => {
-    const { stored } = seedLinked()
+    const { storedLink } = seedLinked()
 
-    const response = await unlink(addUser('Eve').id, stored.id)
+    const response = await unlink(addUser('Eve').id, storedLink.id)
 
     expect(response.status).toBe(404)
     expect(db.taskLinks).toHaveLength(1)
   })
 
   test('answers 404 when the other task is in a project the caller does not see', async () => {
-    const { users, teamId, project, first, stored } = seedLinked()
+    const { users, teamId, project, first, storedLink } = seedLinked()
 
     const other = addProject(teamId, 'API')
 
@@ -161,7 +161,7 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/links/:lin
 
     expect(response.status).toBe(404)
     expect(db.taskLinks).toHaveLength(2)
-    expect(stored.id).not.toBe(hiddenLink.id)
+    expect(storedLink.id).not.toBe(hiddenLink.id)
   })
 
   test('answers 400 to a malformed link id', async () => {
@@ -173,44 +173,44 @@ describe('DELETE /api/v1/workspaces/:slug/projects/:key/tasks/:number/links/:lin
   })
 
   test('answers 401 without a token', async () => {
-    const { stored } = seedLinked()
+    const { storedLink } = seedLinked()
 
     const response = await api.anonymous.delete(
-      API_ROUTES.workspace().project().task().links(stored.id),
+      API_ROUTES.workspace().project().task().links(storedLink.id),
     )
 
     expect(response.status).toBe(401)
   })
 
   test('answers 409 when the project is archived', async () => {
-    const { users, project, stored } = seedLinked()
+    const { users, project, storedLink } = seedLinked()
 
     project.archivedAt = new Date()
 
-    const response = await unlink(users[OWNER].id, stored.id)
+    const response = await unlink(users[OWNER].id, storedLink.id)
 
     expect(response.status).toBe(409)
     expect(db.taskLinks).toHaveLength(1)
   })
 
   test('lets a guest remove a link of their own task inside their project', async () => {
-    const { users, project, first, stored } = seedLinked()
+    const { users, project, first, storedLink } = seedLinked()
 
     addProjectGuest(project, users[GUEST].id)
 
     first.assigneeId = users[GUEST].id
 
-    const response = await unlink(users[GUEST].id, stored.id)
+    const response = await unlink(users[GUEST].id, storedLink.id)
 
     expect(response.status).toBe(204)
   })
 
   test('keeps a guest from removing a link of a task that is not theirs', async () => {
-    const { users, project, stored } = seedLinked()
+    const { users, project, storedLink } = seedLinked()
 
     addProjectGuest(project, users[GUEST].id)
 
-    const response = await unlink(users[GUEST].id, stored.id)
+    const response = await unlink(users[GUEST].id, storedLink.id)
 
     expect(response.status).toBe(403)
     expect(db.taskLinks).toHaveLength(1)

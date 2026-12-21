@@ -43,9 +43,9 @@ async function createScene() {
   }
 }
 
-async function open(team: Team, number: number, as: Session) {
+async function open(team: Team, number: number, actor: Session) {
   const response = await api
-    .as(as)
+    .as(actor)
     .get(API_ROUTES.workspace(team.slug).project().task(number).root)
 
   const { isWatching, watcherCount } = taskDetailResponseSchema.parse(
@@ -138,7 +138,7 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
       return { isWatching, watcherCount }
     }
 
-    const updated = await api
+    const updateResponse = await api
       .as(bob)
       .patch(API_ROUTES.workspace(team.slug).project().task(task.number).root, {
         title: 'Renamed',
@@ -148,7 +148,7 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
       where: { project: { key: PROJECT_KEY, workspaceId: team.id } },
     })
 
-    const moved = await api
+    const moveResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().task(task.number).move, {
         statusId: statuses.at(-1)?.id,
@@ -162,8 +162,8 @@ describe('isWatching and watcherCount in the task responses, on PostgreSQL', () 
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().restoreTask(task.number))
 
-    expect(flagsOf(updated)).toEqual({ isWatching: true, watcherCount: 2 })
-    expect(flagsOf(moved)).toEqual({ isWatching: true, watcherCount: 2 })
+    expect(flagsOf(updateResponse)).toEqual({ isWatching: true, watcherCount: 2 })
+    expect(flagsOf(moveResponse)).toEqual({ isWatching: true, watcherCount: 2 })
     expect(flagsOf(restored)).toEqual({ isWatching: true, watcherCount: 2 })
   })
 

@@ -75,10 +75,12 @@ describe('workspace isolation on PostgreSQL', () => {
         slug: `hijacked-${uniqueSuffix()}`,
       })
 
-    const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
+    const storedWorkspace = await prisma.db.workspace.findUnique({
+      where: { id: team.id },
+    })
 
     expect(response.status).toBe(404)
-    expect(stored).toMatchObject({ name: 'Team', slug: team.slug })
+    expect(storedWorkspace).toMatchObject({ name: 'Team', slug: team.slug })
   })
 
   test('does not remember a foreign workspace as the last opened one', async () => {
@@ -186,13 +188,15 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
         .as(grace)
         .patch(API_ROUTES.workspace(team.slug).root, { name: 'Crew', slug })
 
-      const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
+      const storedWorkspace = await prisma.db.workspace.findUnique({
+        where: { id: team.id },
+      })
       const oldSlug = await api.as(ada).get(API_ROUTES.workspace(team.slug).root)
       const newSlug = await api.as(ada).get(API_ROUTES.workspace(slug).root)
 
       expect(response.status).toBe(200)
       expect(response.body.workspace).toMatchObject({ name: 'Crew', slug, role })
-      expect(stored).toMatchObject({ name: 'Crew', slug })
+      expect(storedWorkspace).toMatchObject({ name: 'Crew', slug })
       expect(oldSlug.status).toBe(404)
       expect(newSlug.status).toBe(200)
     },
@@ -210,11 +214,13 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
         .as(grace)
         .patch(API_ROUTES.workspace(team.slug).root, { name: 'Hijacked' })
 
-      const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
+      const storedWorkspace = await prisma.db.workspace.findUnique({
+        where: { id: team.id },
+      })
 
       expect(response.status).toBe(403)
       expect(errorCodeOf(response)).toBe('FORBIDDEN')
-      expect(stored?.name).toBe('Team')
+      expect(storedWorkspace?.name).toBe('Team')
     },
   )
 
@@ -229,11 +235,13 @@ describe('PATCH /api/v1/workspaces/:slug on PostgreSQL', () => {
       slug: other.slug,
     })
 
-    const stored = await prisma.db.workspace.findUnique({ where: { id: team.id } })
+    const storedWorkspace = await prisma.db.workspace.findUnique({
+      where: { id: team.id },
+    })
 
     expect(response.status).toBe(409)
     expect(response.body.error.details).toEqual({ slug: 'SLUG_TAKEN' })
-    expect(stored).toMatchObject({ name: 'Team', slug: team.slug })
+    expect(storedWorkspace).toMatchObject({ name: 'Team', slug: team.slug })
   })
 
   test('accepts the current slug of the workspace', async () => {

@@ -291,9 +291,9 @@ describe('ProjectAccessService', () => {
 
     test('is true for an archived project: reading is allowed', async () => {
       const { teamId, users } = seedProjects()
-      const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+      const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-      expect(await service.canSee(users.member.id, archived.id)).toBe(true)
+      expect(await service.canSee(users.member.id, archivedProject.id)).toBe(true)
     })
   })
 })

@@ -16,15 +16,15 @@ import {
   routesOf,
 } from '@tests/support/realtime/harness'
 
-const h = createRealtimeHarness('@realtime-task-events-integration.test')
+const harness = createRealtimeHarness('@realtime-task-events-integration.test')
 
-const { connect, joinProject, createProject, createScene, createTask } = h
+const { connect, joinProject, createProject, createScene, createTask } = harness
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 describe('task events', () => {
   test('an edit reaches the project room with the tab that made it', async () => {
@@ -36,7 +36,7 @@ describe('task events', () => {
       taskChangedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).tasks(task.number), { title: 'Renamed' })
       .set(TAB_ID_HEADER, TAB_ID)
@@ -59,7 +59,7 @@ describe('task events', () => {
         SOCKET_EVENT.TASK_UPDATED,
         taskChangedEventSchema,
       )
-      const call = h.api
+      const call = harness.api
         .as(scene.team.owner)
         .patch(routesOf(scene).tasks(task.number))
 
@@ -79,7 +79,7 @@ describe('task events', () => {
     const foreign = await createScene()
     const task = await createTask(scene)
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).tasks(task.number), { title: 'Quiet' })
 
@@ -91,7 +91,7 @@ describe('task events', () => {
 
   test('a created task reaches the room, and the second instance delivers it too', async () => {
     const scene = await createScene()
-    const other = await connect(scene.team.owner, h.secondApp)
+    const other = await connect(scene.team.owner, harness.secondApp)
     await joinProject(other, scene.projectId)
     const received = next(
       scene.projectSocket,
@@ -120,7 +120,7 @@ describe('task events', () => {
       taskMovedEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).task(second.number).move, {
         statusId: first.statusId,
@@ -147,7 +147,7 @@ describe('task events', () => {
       taskDeletedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .delete(routesOf(scene).tasks(parent.number))
 
@@ -162,7 +162,7 @@ describe('task events', () => {
     const scene = await createScene()
     const task = await createTask(scene)
 
-    await h.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
+    await harness.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
 
     const received = next(
       scene.projectSocket,
@@ -170,7 +170,7 @@ describe('task events', () => {
       taskChangedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).restoreTask(task.number))
       .set(TAB_ID_HEADER, TAB_ID)
@@ -188,7 +188,9 @@ describe('task events', () => {
     const second = await createTask(scene)
 
     for (const task of [first, second]) {
-      await h.api.as(scene.team.owner).delete(routesOf(scene).tasks(task.number))
+      await harness.api
+        .as(scene.team.owner)
+        .delete(routesOf(scene).tasks(task.number))
     }
 
     const afterOne = next(
@@ -197,7 +199,9 @@ describe('task events', () => {
       trashChangedEventSchema,
     )
 
-    await h.api.as(scene.team.owner).delete(routesOf(scene).trash(first.number))
+    await harness.api
+      .as(scene.team.owner)
+      .delete(routesOf(scene).trash(first.number))
 
     const afterAll = next(
       scene.projectSocket,
@@ -205,7 +209,7 @@ describe('task events', () => {
       trashChangedEventSchema,
     )
 
-    await h.api.as(scene.team.owner).delete(routesOf(scene).trash())
+    await harness.api.as(scene.team.owner).delete(routesOf(scene).trash())
 
     expect((await afterOne).projectId).toBe(scene.projectId)
     expect((await afterAll).projectId).toBe(scene.projectId)
@@ -231,7 +235,7 @@ describe('task events', () => {
   test('a failed request sends nothing', async () => {
     const scene = await createScene()
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .patch(routesOf(scene).tasks(999), { title: 'Nope' })
 

@@ -48,17 +48,17 @@ export function addTaskTimer(
 }
 
 export function seedReportProject(isSprintsEnabled = true) {
-  const seeded = seedSprintProject(isSprintsEnabled)
+  const sprintProject = seedSprintProject(isSprintsEnabled)
 
-  const [status] = addStatuses(seeded.project.id, ['started'])
+  const [status] = addStatuses(sprintProject.project.id, ['started'])
 
   const statusId = status?.id ?? ''
 
-  const owner = seeded.users[WORKSPACE_ROLE.OWNER].id
+  const owner = sprintProject.users[WORKSPACE_ROLE.OWNER].id
 
   function addReportTask(changes: Parameters<typeof addTask>[3] = {}) {
-    return addTask(seeded.project, statusId, owner, changes)
+    return addTask(sprintProject.project, statusId, owner, changes)
   }
 
-  return { ...seeded, addReportTask }
+  return { ...sprintProject, addReportTask }
 }

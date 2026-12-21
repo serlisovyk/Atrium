@@ -32,7 +32,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
   test.each([OWNER, ADMIN, MEMBER])('opens a project for a %s', async (role) => {
     const { teamId, users: team } = seedTeam()
 
-    const stored = addProject(teamId, PROJECT_KEY, {
+    const storedProject = addProject(teamId, PROJECT_KEY, {
       name: 'Website',
       description: 'The public site',
     })
@@ -43,7 +43,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
 
     expect(response.status).toBe(200)
     expect(project).toMatchObject({
-      id: stored.id,
+      id: storedProject.id,
       name: 'Website',
       key: PROJECT_KEY,
       description: 'The public site',
@@ -88,7 +88,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
 
     const added = await open(team[GUEST].id)
 
-    const archived = await open(
+    const archiveResponse = await open(
       team[GUEST].id,
       API_ROUTES.workspace().project('OLD').root,
     )
@@ -99,7 +99,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key', () => {
     )
 
     expect(added.status).toBe(200)
-    expect(archived.status).toBe(200)
+    expect(archiveResponse.status).toBe(200)
     expect(other.status).toBe(404)
   })
 

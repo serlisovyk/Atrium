@@ -14,15 +14,15 @@ import {
   TAB_ID,
 } from '@tests/support/realtime/harness'
 
-const h = createRealtimeHarness('@realtime-project-events-integration.test')
+const harness = createRealtimeHarness('@realtime-project-events-integration.test')
 
-const { connect, joinProject, createProject, createScene } = h
+const { connect, joinProject, createProject, createScene } = harness
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 describe('project events', () => {
   test('created, renamed, archived, restored and deleted projects reach the workspace room only', async () => {
@@ -31,14 +31,14 @@ describe('project events', () => {
     await joinProject(outsider, scene.projectId)
     const { team } = scene
 
-    const created = next(
+    const whenCreated = next(
       scene.workspaceSocket,
       SOCKET_EVENT.PROJECT_CREATED,
       projectEventSchema,
     )
     const project = await createProject(team, 'NEW')
 
-    expect((await created).project.key).toBe('NEW')
+    expect((await whenCreated).project.key).toBe('NEW')
 
     const routes = API_ROUTES.workspace(team.slug).project('NEW')
 
@@ -51,7 +51,7 @@ describe('project events', () => {
     for (const [event, method, path, body] of steps) {
       const received = next(scene.workspaceSocket, event, projectEventSchema)
 
-      await h.api.as(team.owner)[method](path, body).set(TAB_ID_HEADER, TAB_ID)
+      await harness.api.as(team.owner)[method](path, body).set(TAB_ID_HEADER, TAB_ID)
 
       const payload = await received
 
@@ -59,29 +59,29 @@ describe('project events', () => {
       expect(payload.originId).toBe(TAB_ID)
     }
 
-    const deleted = next(
+    const whenDeleted = next(
       scene.workspaceSocket,
       SOCKET_EVENT.PROJECT_DELETED,
       projectDeletedEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project('NEW').root, {
         key: 'NEW',
       })
 
-    expect((await deleted).projectId).toBe(project.id)
+    expect((await whenDeleted).projectId).toBe(project.id)
     expect(await receivesNothing(outsider, ...ALL_EVENTS)).toBe(true)
   })
 
   test('archiving an archived project sends nothing', async () => {
     const scene = await createScene()
     const url = API_ROUTES.workspace(scene.team.slug).project(scene.key).archive
-    await h.api.as(scene.team.owner).post(url)
+    await harness.api.as(scene.team.owner).post(url)
     const quiet = receivesNothing(scene.workspaceSocket, ...ALL_EVENTS)
 
-    await h.api.as(scene.team.owner).post(url)
+    await harness.api.as(scene.team.owner).post(url)
 
     expect(await quiet).toBe(true)
   })

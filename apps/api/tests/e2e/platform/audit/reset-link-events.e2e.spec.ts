@@ -61,10 +61,10 @@ describe('the audit event of a reset link', () => {
   test('holds neither the token nor its hash', async () => {
     const token = await makeToken()
 
-    const stored = JSON.stringify(db.auditEvents)
+    const serializedAuditEvents = JSON.stringify(db.auditEvents)
 
-    expect(stored).not.toContain(token)
-    expect(stored).not.toContain(hashToken(token))
+    expect(serializedAuditEvents).not.toContain(token)
+    expect(serializedAuditEvents).not.toContain(hashToken(token))
   })
 
   test('is written once for every link made', async () => {
@@ -193,13 +193,13 @@ describe('the audit event of a password reset by a link', () => {
       password: NEW_PASSWORD,
     })
 
-    const stored = JSON.stringify(db.auditEvents)
+    const serializedAuditEvents = JSON.stringify(db.auditEvents)
 
     const passwordHash = db.users.find(({ id }) => id === ADA_ID)?.passwordHash ?? ''
 
-    expect(stored).not.toContain(NEW_PASSWORD)
-    expect(stored).not.toContain(passwordHash)
-    expect(stored).not.toContain(token)
-    expect(stored).not.toContain(hashToken(token))
+    expect(serializedAuditEvents).not.toContain(NEW_PASSWORD)
+    expect(serializedAuditEvents).not.toContain(passwordHash)
+    expect(serializedAuditEvents).not.toContain(token)
+    expect(serializedAuditEvents).not.toContain(hashToken(token))
   })
 })

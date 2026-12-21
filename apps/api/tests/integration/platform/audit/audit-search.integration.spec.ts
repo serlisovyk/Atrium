@@ -106,13 +106,17 @@ describe('the search of the workspace log on PostgreSQL', () => {
     await addEvent(team.id, team.owner.id, `Quarterly-${needle}`)
     await addEvent(team.id, team.owner.id, 'something else')
 
-    const found = await findDetails(
+    const matchingDetails = await findDetails(
       team.owner,
       API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=QUARTERLY-${needle}`,
     )
 
-    expect(found).toEqual({ marks: [`Quarterly-${needle}`], total: 1, status: 200 })
+    expect(matchingDetails).toEqual({
+      marks: [`Quarterly-${needle}`],
+      total: 1,
+      status: 200,
+    })
   })
 
   test('finds the events whose actor or target has the text in the name or the email', async () => {
@@ -177,7 +181,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
 
     const text = encodeURIComponent(`'; DROP TABLE audit_events; --`)
 
-    const found = await findDetails(
+    const matchingDetails = await findDetails(
       team.owner,
       API_ROUTES.workspace(team.slug).audit,
       `?searchTerm=${text}`,
@@ -189,7 +193,7 @@ describe('the search of the workspace log on PostgreSQL', () => {
       '',
     )
 
-    expect(found).toEqual({ marks: [], total: 0, status: 200 })
+    expect(matchingDetails).toEqual({ marks: [], total: 0, status: 200 })
     expect(all.marks).toContain('one')
   })
 

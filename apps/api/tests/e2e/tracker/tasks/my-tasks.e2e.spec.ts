@@ -237,7 +237,7 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
         ...changes,
       }).id
 
-    const closed = add(done, { closedAt: daysAgo(1) })
+    const closedTask = add(done, { closedAt: daysAgo(1) })
     const noDeadline = add(started, { priority: 'urgent' })
     const later = add(started, { dueDate: new Date('2026-12-20') })
     const sooner = add(started, { dueDate: new Date('2026-12-12') })
@@ -261,7 +261,7 @@ describe('GET /api/v1/workspaces/:slug/my-tasks', () => {
       noDeadline,
       planned,
       parked,
-      closed,
+      closedTask,
     ])
   })
 

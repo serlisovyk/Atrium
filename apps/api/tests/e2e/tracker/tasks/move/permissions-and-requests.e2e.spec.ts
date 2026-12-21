@@ -73,11 +73,13 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/move', () =>
 
       project.archivedAt = new Date()
 
-      const found = await moveTask(api, users[OWNER].id, 3, { statusId: started })
+      const existingResponse = await moveTask(api, users[OWNER].id, 3, {
+        statusId: started,
+      })
       const missing = await moveTask(api, users[OWNER].id, 99, { statusId: started })
 
-      expect([found.status, missing.status]).toEqual([409, 409])
-      expect(errorCodeOf(found)).toBe(ERROR_CODE.PROJECT_ARCHIVED)
+      expect([existingResponse.status, missing.status]).toEqual([409, 409])
+      expect(errorCodeOf(existingResponse)).toBe(ERROR_CODE.PROJECT_ARCHIVED)
       expect(columnOf(started)).toEqual([1, 5])
     })
   })

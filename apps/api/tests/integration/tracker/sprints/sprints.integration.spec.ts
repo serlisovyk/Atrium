@@ -28,14 +28,14 @@ const { createTeam, deleteTestData } = createIntegrationHelpers(
 )
 
 async function createSprintProject(team: Team) {
-  const created = await api
+  const createResponse = await api
     .as(team.owner)
     .post(API_ROUTES.workspace(team.slug).projects, {
       name: 'Website',
       key: PROJECT_KEY,
     })
 
-  expect(created.status).toBe(201)
+  expect(createResponse.status).toBe(201)
 
   const enabled = await api
     .as(team.owner)
@@ -146,15 +146,17 @@ describe('the sprints of a project on PostgreSQL', () => {
       data: { sprintId: sprint.id },
     })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().sprints(sprint.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
 
-    const stored = await prisma.db.task.findUniqueOrThrow({ where: { id: task.id } })
+    const storedTask = await prisma.db.task.findUniqueOrThrow({
+      where: { id: task.id },
+    })
 
-    expect(stored.sprintId).toBeNull()
+    expect(storedTask.sprintId).toBeNull()
 
     const feed = await api
       .as(team.owner)
@@ -254,13 +256,16 @@ describe('starting and completing sprints on PostgreSQL', () => {
       completedPoints: 5,
     })
 
-    const stored = await prisma.db.task.findMany({
+    const storedTasks = await prisma.db.task.findMany({
       where: { id: { in: [finished.id, open.id] } },
       orderBy: { number: 'asc' },
       select: { sprintId: true },
     })
 
-    expect(stored.map(({ sprintId }) => sprintId)).toEqual([first.id, second.id])
+    expect(storedTasks.map(({ sprintId }) => sprintId)).toEqual([
+      first.id,
+      second.id,
+    ])
 
     const next = await api
       .as(team.owner)

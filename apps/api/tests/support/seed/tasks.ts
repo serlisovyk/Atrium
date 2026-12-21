@@ -128,15 +128,15 @@ export function taskEventsOf(taskId: string) {
 }
 
 export function seedCommentedTask() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
   const task = addTask(
-    seeded.project,
-    seeded.statuses[0]?.id ?? '',
-    seeded.users[WORKSPACE_ROLE.OWNER].id,
+    taskProject.project,
+    taskProject.statuses[0]?.id ?? '',
+    taskProject.users[WORKSPACE_ROLE.OWNER].id,
   )
 
-  return { ...seeded, task }
+  return { ...taskProject, task }
 }
 
 export function seedTaskProject() {
@@ -156,17 +156,17 @@ export function seedTaskProject() {
 }
 
 export function seedLinkedTasks() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const [backlog = '', , , done = ''] = seeded.statuses.map(({ id }) => id)
+  const [backlog = '', , , done = ''] = taskProject.statuses.map(({ id }) => id)
 
-  const ownerId = seeded.users[WORKSPACE_ROLE.OWNER].id
+  const ownerId = taskProject.users[WORKSPACE_ROLE.OWNER].id
 
-  const first = addTask(seeded.project, backlog, ownerId)
+  const first = addTask(taskProject.project, backlog, ownerId)
 
-  const second = addTask(seeded.project, backlog, ownerId)
+  const second = addTask(taskProject.project, backlog, ownerId)
 
-  return { ...seeded, backlog, done, first, second }
+  return { ...taskProject, backlog, done, first, second }
 }
 
 export function trashedIds() {
@@ -176,21 +176,21 @@ export function trashedIds() {
 export const TRASHED_AT = new Date('2026-12-15T10:00:00.000Z')
 
 export function seedTrash() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const statusId = seeded.statuses[0]?.id ?? ''
+  const statusId = taskProject.statuses[0]?.id ?? ''
 
-  const ownerId = seeded.users[WORKSPACE_ROLE.OWNER].id
+  const ownerId = taskProject.users[WORKSPACE_ROLE.OWNER].id
 
   const trash = (changes: Parameters<typeof addTask>[3] = {}) =>
-    addTask(seeded.project, statusId, ownerId, {
+    addTask(taskProject.project, statusId, ownerId, {
       deletedAt: TRASHED_AT,
       deletedById: ownerId,
       ...changes,
     })
 
-  const live = (changes: Parameters<typeof addTask>[3] = {}) =>
-    addTask(seeded.project, statusId, ownerId, changes)
+  const addLiveTask = (changes: Parameters<typeof addTask>[3] = {}) =>
+    addTask(taskProject.project, statusId, ownerId, changes)
 
-  return { ...seeded, statusId, ownerId, trash, live }
+  return { ...taskProject, statusId, ownerId, trash, addLiveTask }
 }

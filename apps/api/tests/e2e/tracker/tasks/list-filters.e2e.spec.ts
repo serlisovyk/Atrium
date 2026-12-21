@@ -20,16 +20,16 @@ let app: INestApplication
 let api: ApiClient
 
 function seed() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const [backlog, unstarted, started, done, canceled] = seeded.statuses.map(
+  const [backlog, unstarted, started, done, canceled] = taskProject.statuses.map(
     ({ id }) => id,
   ) as [string, string, string, string, string]
 
   const add = (statusId: string, changes: Parameters<typeof addTask>[3] = {}) =>
-    addTask(seeded.project, statusId, seeded.users[OWNER].id, changes)
+    addTask(taskProject.project, statusId, taskProject.users[OWNER].id, changes)
 
-  return { ...seeded, backlog, unstarted, started, done, canceled, add }
+  return { ...taskProject, backlog, unstarted, started, done, canceled, add }
 }
 
 async function numbers(userId: string, query: string) {

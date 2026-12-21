@@ -199,8 +199,8 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/labels/:id', () => {
   test('answers 409 PROJECT_ARCHIVED for an archived project', async () => {
     const { teamId, users } = seedLabel()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
-    const label = addLabel(archived.id, 'old')
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const label = addLabel(archivedProject.id, 'old')
 
     const response = await api
       .as(users[OWNER].id)

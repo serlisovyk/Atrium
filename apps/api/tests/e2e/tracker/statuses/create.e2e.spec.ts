@@ -126,11 +126,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
 
     const { status } = statusResponseSchema.parse(response.body)
 
-    const stored = db.statuses.find(({ id }) => id === status.id)
+    const storedStatus = db.statuses.find(({ id }) => id === status.id)
 
     expect(status.id).not.toBe(UNKNOWN_ID)
-    expect(stored).toMatchObject({ projectId })
-    expect(stored?.rank).not.toBe('A')
+    expect(storedStatus).toMatchObject({ projectId })
+    expect(storedStatus?.rank).not.toBe('A')
   })
 
   test.each([MEMBER, GUEST])('answers 403 FORBIDDEN to a %s', async (actor) => {
@@ -197,11 +197,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/statuses', () => {
   test('answers 409 PROJECT_ARCHIVED for an archived project, and stores nothing', async () => {
     const { teamId, users } = seedProject()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
     const response = await api
       .as(users[OWNER].id)
-      .post(API_ROUTES.workspace().project(archived.key).statuses(), QA)
+      .post(API_ROUTES.workspace().project(archivedProject.key).statuses(), QA)
 
     expect(response.status).toBe(409)
     expect(errorCodeOf(response)).toBe('PROJECT_ARCHIVED')

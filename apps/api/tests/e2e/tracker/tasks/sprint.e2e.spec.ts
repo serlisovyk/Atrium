@@ -20,14 +20,14 @@ let app: INestApplication
 let api: ApiClient
 
 function seed(isEnabled = true) {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  seeded.project.sprintsEnabled = isEnabled
+  taskProject.project.sprintsEnabled = isEnabled
 
-  const statusId = seeded.statuses[0]?.id ?? ''
-  const task = addTask(seeded.project, statusId, seeded.users[OWNER].id)
+  const statusId = taskProject.statuses[0]?.id ?? ''
+  const task = addTask(taskProject.project, statusId, taskProject.users[OWNER].id)
 
-  return { ...seeded, statusId, task }
+  return { ...taskProject, statusId, task }
 }
 
 function update(userId: string, body: object, number = 1) {
@@ -148,14 +148,14 @@ describe('the sprint of a task', () => {
     const sprint = addSprint(project)
 
     const changed = await update(users[OWNER].id, { sprintId: sprint.id })
-    const created = await create(users[OWNER].id, {
+    const createResponse = await create(users[OWNER].id, {
       title: 'No',
       sprintId: sprint.id,
     })
 
     expect(changed.status).toBe(409)
     expect(bodyOf(changed).code).toBe('SPRINTS_DISABLED')
-    expect(created.status).toBe(409)
+    expect(createResponse.status).toBe(409)
   })
 
   test('lets a task leave its sprint while sprints are switched off', async () => {
@@ -192,22 +192,26 @@ describe('the sprint of a task', () => {
 
       task.sprintId = sprint.id
 
-      const created = await create(users[OWNER].id, {
+      const createResponse = await create(users[OWNER].id, {
         title: 'Child',
         parentId: task.id,
       })
 
-      expect(taskResponseSchema.parse(created.body).task.sprintId).toBe(sprint.id)
+      expect(taskResponseSchema.parse(createResponse.body).task.sprintId).toBe(
+        sprint.id,
+      )
 
       const loose = addTask(project, statusId, users[OWNER].id)
 
-      const moved = await update(
+      const moveResponse = await update(
         users[OWNER].id,
         { parentId: task.id },
         loose.number,
       )
 
-      expect(taskResponseSchema.parse(moved.body).task.sprintId).toBe(sprint.id)
+      expect(taskResponseSchema.parse(moveResponse.body).task.sprintId).toBe(
+        sprint.id,
+      )
     })
 
     test('refuses a sprint sent for a subtask, 422 NOT_FOR_SUBTASK', async () => {
@@ -223,7 +227,7 @@ describe('the sprint of a task', () => {
         { sprintId: sprint.id },
         child.number,
       )
-      const created = await create(users[OWNER].id, {
+      const createResponse = await create(users[OWNER].id, {
         title: 'Child',
         parentId: task.id,
         sprintId: sprint.id,
@@ -231,7 +235,7 @@ describe('the sprint of a task', () => {
 
       expect(changed.status).toBe(422)
       expect(bodyOf(changed).code).toBe('NOT_FOR_SUBTASK')
-      expect(created.status).toBe(422)
+      expect(createResponse.status).toBe(422)
     })
 
     test('changing the sprint of a parent moves its subtasks with an event each', async () => {

@@ -87,12 +87,14 @@ describe('ProjectsService', () => {
       const workspace = addWorkspace(TEAM_SLUG)
       const otherWorkspace = addWorkspace('other')
       const web = addProject(workspace.id, PROJECT_KEY)
-      const archived = addProject(workspace.id, 'OLD', { archivedAt: new Date() })
+      const archivedProject = addProject(workspace.id, 'OLD', {
+        archivedAt: new Date(),
+      })
       addProject(otherWorkspace.id, 'APP')
 
       const projectIds = await service.findIds(workspace.id)
 
-      expect(projectIds.toSorted()).toEqual([web.id, archived.id].toSorted())
+      expect(projectIds.toSorted()).toEqual([web.id, archivedProject.id].toSorted())
     })
 
     test('returns an empty list for a workspace without projects', async () => {

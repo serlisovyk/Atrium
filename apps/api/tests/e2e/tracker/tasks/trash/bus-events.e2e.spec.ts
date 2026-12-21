@@ -40,9 +40,9 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('trash events on the bus', () => {
   test('a restored task is announced with its restored subtasks and its parent', async () => {
-    const { users, project, trash, live } = seedTrash()
+    const { users, project, trash, addLiveTask } = seedTrash()
 
-    const parent = live()
+    const parent = addLiveTask()
 
     const task = trash({ parentId: parent.id })
 
@@ -65,9 +65,9 @@ describe('trash events on the bus', () => {
   })
 
   test('announces nothing when the task is not in the trash', async () => {
-    const { users, live } = seedTrash()
+    const { users, addLiveTask } = seedTrash()
 
-    const task = live()
+    const task = addLiveTask()
 
     const response = await api
       .as(users[OWNER].id)

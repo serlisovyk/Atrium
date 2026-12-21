@@ -283,11 +283,11 @@ describe('invite links on PostgreSQL', () => {
     const team = await createTeam()
     const link = await createLink(team, { role: MEMBER })
 
-    const stored = await prisma.db.invite.findUniqueOrThrow({
+    const storedInvite = await prisma.db.invite.findUniqueOrThrow({
       where: { id: link.id },
     })
 
-    expect(stored.tokenHash).toBe(hashToken(link.token))
-    expect(stored.tokenHash).not.toBe(link.token)
+    expect(storedInvite.tokenHash).toBe(hashToken(link.token))
+    expect(storedInvite.tokenHash).not.toBe(link.token)
   })
 })

@@ -31,20 +31,20 @@ export function columnOf(statusId: string) {
 }
 
 export function seedColumns() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const [backlog, unstarted, started, done] = seeded.statuses
+  const [backlog, unstarted, started, done] = taskProject.statuses
 
-  const creatorId = seeded.users[OWNER].id
+  const creatorId = taskProject.users[OWNER].id
 
-  const web1 = addTask(seeded.project, started?.id ?? '', creatorId)
-  const web2 = addTask(seeded.project, unstarted?.id ?? '', creatorId)
-  const web3 = addTask(seeded.project, unstarted?.id ?? '', creatorId)
-  const web4 = addTask(seeded.project, unstarted?.id ?? '', creatorId)
-  const web5 = addTask(seeded.project, started?.id ?? '', creatorId)
+  const web1 = addTask(taskProject.project, started?.id ?? '', creatorId)
+  const web2 = addTask(taskProject.project, unstarted?.id ?? '', creatorId)
+  const web3 = addTask(taskProject.project, unstarted?.id ?? '', creatorId)
+  const web4 = addTask(taskProject.project, unstarted?.id ?? '', creatorId)
+  const web5 = addTask(taskProject.project, started?.id ?? '', creatorId)
 
   return {
-    ...seeded,
+    ...taskProject,
     backlog: backlog?.id ?? '',
     unstarted: unstarted?.id ?? '',
     started: started?.id ?? '',

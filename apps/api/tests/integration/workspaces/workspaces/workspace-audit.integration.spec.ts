@@ -169,18 +169,18 @@ describe('the workspace audit log on PostgreSQL', () => {
       name: 'Gone',
     })
 
-    const stored = await prisma.db.auditEvent.findMany({
+    const storedAuditEvents = await prisma.db.auditEvent.findMany({
       where: { workspaceId: team.id },
       orderBy: { id: 'asc' },
     })
 
     const read = await api.as(team.owner).get(API_ROUTES.workspace(team.slug).audit)
 
-    expect(stored.map(({ type }) => type)).toEqual([
+    expect(storedAuditEvents.map(({ type }) => type)).toEqual([
       AUDIT_EVENT_TYPE.WORKSPACE_CREATED,
       AUDIT_EVENT_TYPE.WORKSPACE_DELETED,
     ])
-    expect(stored[1]?.details).toEqual({ name: 'Gone', slug: team.slug })
+    expect(storedAuditEvents[1]?.details).toEqual({ name: 'Gone', slug: team.slug })
     expect(read.status).toBe(404)
   })
 })

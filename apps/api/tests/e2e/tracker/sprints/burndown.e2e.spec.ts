@@ -37,17 +37,17 @@ function lineOf(response: request.Response) {
 }
 
 function seed() {
-  const seeded = seedSprintProject()
+  const sprintProject = seedSprintProject()
 
-  const [todo, done] = addStatuses(seeded.project.id, ['started', 'done'])
+  const [todo, done] = addStatuses(sprintProject.project.id, ['started', 'done'])
 
-  return { ...seeded, todoId: todo?.id ?? '', doneId: done?.id ?? '' }
+  return { ...sprintProject, todoId: todo?.id ?? '', doneId: done?.id ?? '' }
 }
 
 function seedCompletedSprint() {
-  const seeded = seed()
+  const sprintProject = seed()
 
-  const { users, project, todoId, doneId } = seeded
+  const { users, project, todoId, doneId } = sprintProject
 
   const owner = users[OWNER].id
 
@@ -104,7 +104,7 @@ function seedCompletedSprint() {
     new Date('2026-12-04T16:59:59.800Z'),
   )
 
-  return { ...seeded, sprint }
+  return { ...sprintProject, sprint }
 }
 
 beforeAll(async () => {

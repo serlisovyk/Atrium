@@ -53,9 +53,9 @@ async function readAllPages(userId: string, limit: number) {
 }
 
 function seedMixedFeed(count: number) {
-  const seeded = seedCommentedTask()
+  const commentedTask = seedCommentedTask()
 
-  const { users, task } = seeded
+  const { users, task } = commentedTask
 
   for (let minute = 0; minute < count; minute += 1) {
     if (minute % 2 === 0) {
@@ -68,7 +68,7 @@ function seedMixedFeed(count: number) {
     }
   }
 
-  return seeded
+  return commentedTask
 }
 
 beforeAll(async () => {

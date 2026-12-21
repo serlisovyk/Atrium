@@ -73,11 +73,11 @@ describe('what takes the guest rows away on PostgreSQL', () => {
     await createProject(api, team, PROJECT_KEY)
     await postGuest(api, team, PROJECT_KEY, guest)
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).members(guest.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await countGuestRows(prisma, guest.id)).toBe(0)
     expect(
       (await api.as(guest).get(API_ROUTES.workspace(team.slug).project().root))

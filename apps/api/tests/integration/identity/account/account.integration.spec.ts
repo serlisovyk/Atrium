@@ -114,7 +114,7 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
       newPassword: NEW_PASSWORD,
     })
 
-    const stored = await prisma.db.user.findUnique({ where: { email } })
+    const storedUser = await prisma.db.user.findUnique({ where: { email } })
     const withNew = await api.anonymous.post(API_ROUTES.auth.login, {
       email,
       password: NEW_PASSWORD,
@@ -124,8 +124,8 @@ describe('POST /api/v1/account/password on PostgreSQL', () => {
       password: PASSWORD,
     })
 
-    expect(stored?.passwordHash).toMatch(/^\$argon2id\$/)
-    expect(stored?.passwordHash).not.toContain(NEW_PASSWORD)
+    expect(storedUser?.passwordHash).toMatch(/^\$argon2id\$/)
+    expect(storedUser?.passwordHash).not.toContain(NEW_PASSWORD)
     expect(withNew.status).toBe(200)
     expect(withOld.status).toBe(401)
   })
@@ -249,7 +249,9 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
       reduceMotion: true,
     })
 
-    const stored = await prisma.db.user.findUnique({ where: { id: device.userId } })
+    const storedUser = await prisma.db.user.findUnique({
+      where: { id: device.userId },
+    })
 
     const login = await api.anonymous.post(API_ROUTES.auth.login, {
       email,
@@ -270,7 +272,7 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
 
     expect(response.status).toBe(200)
     expect(response.body.user).toMatchObject(expected)
-    expect(stored).toMatchObject(expected)
+    expect(storedUser).toMatchObject(expected)
     expect(login.body.user).toMatchObject(expected)
     expect(refresh.body.user).toMatchObject(expected)
   })
@@ -280,9 +282,11 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
 
     await patchAccount(device, { theme: 'light' })
 
-    const stored = await prisma.db.user.findUnique({ where: { id: device.userId } })
+    const storedUser = await prisma.db.user.findUnique({
+      where: { id: device.userId },
+    })
 
-    expect(stored).toMatchObject({
+    expect(storedUser).toMatchObject({
       name: USER_NAME,
       language: DEFAULT_LANGUAGE,
       theme: 'light',
@@ -301,11 +305,11 @@ describe('GET and PATCH /api/v1/account on PostgreSQL', () => {
       highContrast: true,
     })
 
-    const stored = await prisma.db.user.findUnique({
+    const storedUser = await prisma.db.user.findUnique({
       where: { id: stranger.userId },
     })
 
-    expect(stored).toMatchObject({
+    expect(storedUser).toMatchObject({
       name: USER_NAME,
       language: DEFAULT_LANGUAGE,
       theme: DEFAULT_THEME,

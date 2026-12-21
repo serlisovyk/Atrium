@@ -74,9 +74,9 @@ async function createScene() {
   return { ...scene, task }
 }
 
-async function post(team: Team, number: number, as: Session, body: string) {
+async function post(team: Team, number: number, actor: Session, body: string) {
   const response = await api
-    .as(as)
+    .as(actor)
     .post(API_ROUTES.workspace(team.slug).project().task(number).comments(), {
       body,
     })
@@ -87,12 +87,12 @@ async function post(team: Team, number: number, as: Session, body: string) {
 function edit(
   team: Team,
   number: number,
-  as: Session,
+  actor: Session,
   commentId: string,
   body: string,
 ) {
   return api
-    .as(as)
+    .as(actor)
     .patch(
       API_ROUTES.workspace(team.slug).project().task(number).comments(commentId),
       {

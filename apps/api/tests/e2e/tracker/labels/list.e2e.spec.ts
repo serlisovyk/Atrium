@@ -121,9 +121,9 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/labels', () => {
   test('lists the labels of an archived project', async () => {
     const { teamId, users } = seedProject()
 
-    const archived = addProject(teamId, 'OLD', { archivedAt: new Date() })
+    const archivedProject = addProject(teamId, 'OLD', { archivedAt: new Date() })
 
-    addLabel(archived.id, 'bug')
+    addLabel(archivedProject.id, 'bug')
 
     const response = await api
       .as(users[OWNER].id)

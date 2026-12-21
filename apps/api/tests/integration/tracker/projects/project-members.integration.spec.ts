@@ -37,9 +37,9 @@ function nameOf({ id }: Session, name: string) {
   return prisma.db.user.update({ where: { id }, data: { name } })
 }
 
-async function namesOf(team: Team, as: Session, query = '', key = PROJECT_KEY) {
+async function namesOf(team: Team, actor: Session, query = '', key = PROJECT_KEY) {
   const response = await api
-    .as(as)
+    .as(actor)
     .get(`${API_ROUTES.workspace(team.slug).project(key).members}${query}`)
 
   return projectMembersResponseSchema

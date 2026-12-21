@@ -14,18 +14,18 @@ import {
   routesOf,
 } from '@tests/support/realtime/harness'
 
-const h = createRealtimeHarness('@realtime-task-link-events-integration.test')
+const harness = createRealtimeHarness('@realtime-task-link-events-integration.test')
 
-const { connect, joinProject, createProject, createScene, createTask } = h
+const { connect, joinProject, createProject, createScene, createTask } = harness
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 async function createTaskIn(scene: Parameters<typeof createTask>[0], key: string) {
-  const response = await h.api
+  const response = await harness.api
     .as(scene.team.owner)
     .post(API_ROUTES.workspace(scene.team.slug).project(key).tasks(), {
       title: 'Blocked',
@@ -57,7 +57,7 @@ describe('task link events', () => {
       taskChangedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).task(blocker.number).links(), {
         type: 'blocks',
@@ -86,14 +86,15 @@ describe('task link events', () => {
     const blocker = await createTask(scene)
     const blocked = await createTask(scene)
 
-    const created = await h.api
+    const createResponse = await harness.api
       .as(scene.team.owner)
       .post(routesOf(scene).task(blocker.number).links(), {
         type: 'blocks',
         taskKey: blocked.key,
       })
 
-    const linkId = taskLinksResponseSchema.parse(created.body).links.blocks[0]?.id
+    const linkId = taskLinksResponseSchema.parse(createResponse.body).links.blocks[0]
+      ?.id
 
     const received = new Promise<number>((resolve) => {
       const flags: boolean[] = []
@@ -105,7 +106,7 @@ describe('task link events', () => {
       })
     })
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .delete(routesOf(scene).task(blocker.number).links(linkId))
 

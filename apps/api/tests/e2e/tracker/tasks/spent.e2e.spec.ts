@@ -20,27 +20,27 @@ let app: INestApplication
 let api: ApiClient
 
 function seedParentWithSubtask() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
-  const statusId = seeded.statuses[0]?.id ?? ''
+  const statusId = taskProject.statuses[0]?.id ?? ''
 
-  const memberId = seeded.users[MEMBER].id
+  const memberId = taskProject.users[MEMBER].id
 
-  const parent = addTask(seeded.project, statusId, memberId, {
+  const parent = addTask(taskProject.project, statusId, memberId, {
     assigneeId: memberId,
   })
 
-  const subtask = addTask(seeded.project, statusId, memberId, {
+  const subtask = addTask(taskProject.project, statusId, memberId, {
     parentId: parent.id,
   })
 
-  const lonely = addTask(seeded.project, statusId, memberId)
+  const lonely = addTask(taskProject.project, statusId, memberId)
 
   addTimeEntry(parent.id, memberId, { minutes: 90 })
   addTimeEntry(subtask.id, memberId, { minutes: 30 })
-  addTimeEntry(subtask.id, seeded.users[OWNER].id, { minutes: 15 })
+  addTimeEntry(subtask.id, taskProject.users[OWNER].id, { minutes: 15 })
 
-  return { ...seeded, parent, subtask, lonely }
+  return { ...taskProject, parent, subtask, lonely }
 }
 
 beforeAll(async () => {

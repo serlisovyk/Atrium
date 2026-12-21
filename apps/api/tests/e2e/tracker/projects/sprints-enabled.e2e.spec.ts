@@ -56,15 +56,19 @@ describe('the sprints switch of a project', () => {
   test.each([OWNER, ADMIN])('lets the %s switch it on and off', async (role) => {
     const { users } = seed()
 
-    const on = await patch(users[role].id, { sprintsEnabled: true })
+    const enableResponse = await patch(users[role].id, { sprintsEnabled: true })
 
-    expect(on.status).toBe(200)
-    expect(projectResponseSchema.parse(on.body).project.sprintsEnabled).toBe(true)
+    expect(enableResponse.status).toBe(200)
+    expect(
+      projectResponseSchema.parse(enableResponse.body).project.sprintsEnabled,
+    ).toBe(true)
     expect(db.projects[0]?.sprintsEnabled).toBe(true)
 
-    const off = await patch(users[role].id, { sprintsEnabled: false })
+    const disableResponse = await patch(users[role].id, { sprintsEnabled: false })
 
-    expect(projectResponseSchema.parse(off.body).project.sprintsEnabled).toBe(false)
+    expect(
+      projectResponseSchema.parse(disableResponse.body).project.sprintsEnabled,
+    ).toBe(false)
   })
 
   test('changes only the switch and keeps the name', async () => {

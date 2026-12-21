@@ -17,7 +17,7 @@ import {
   type Scene,
 } from '@tests/support/realtime/harness'
 
-const h = createRealtimeHarness('@realtime-revoke-integration.test')
+const harness = createRealtimeHarness('@realtime-revoke-integration.test')
 
 const {
   registerUser,
@@ -28,19 +28,19 @@ const {
   createProject,
   createScene,
   createTask,
-} = h
+} = harness
 
-beforeAll(h.start)
+beforeAll(harness.start)
 
-afterEach(h.disconnectAll)
+afterEach(harness.disconnectAll)
 
-afterAll(h.stop)
+afterAll(harness.stop)
 
 describe('access revoked', () => {
   async function addMemberWithSockets(
     scene: Scene,
     role: 'member' | 'guest',
-    target = h.app,
+    target = harness.app,
   ) {
     const member = await addMember(scene.team, role)
     const personal = await connect(member, target)
@@ -58,14 +58,14 @@ describe('access revoked', () => {
   test('a removed member leaves the workspace and project rooms on every instance and is told', async () => {
     const scene = await createScene()
     const { member, personal, workspaceSocket, projectSocket } =
-      await addMemberWithSockets(scene, 'member', h.secondApp)
+      await addMemberWithSockets(scene, 'member', harness.secondApp)
     const revoked = next(
       personal,
       SOCKET_EVENT.ACCESS_REVOKED,
       accessRevokedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 
@@ -94,7 +94,7 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(member)
       .delete(API_ROUTES.workspace(scene.team.slug).members('me'))
 
@@ -113,7 +113,7 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .patch(API_ROUTES.workspace(scene.team.slug).members(member.id), {
         role: WORKSPACE_ROLE.GUEST,
@@ -140,7 +140,7 @@ describe('access revoked', () => {
       receivesNothing(workspaceSocket, SOCKET_EVENT.ACCESS_REVOKED),
     ])
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .patch(API_ROUTES.workspace(scene.team.slug).members(member.id), {
         role: WORKSPACE_ROLE.ADMIN,
@@ -165,7 +165,7 @@ describe('access revoked', () => {
     const guest = await addMember(scene.team, WORKSPACE_ROLE.GUEST)
 
     for (const key of [scene.key, 'OTH']) {
-      await h.api
+      await harness.api
         .as(scene.team.owner)
         .post(API_ROUTES.workspace(scene.team.slug).project(key).guests(), {
           userId: guest.id,
@@ -185,7 +185,7 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .delete(
         API_ROUTES.workspace(scene.team.slug).project(scene.key).guests(guest.id),
@@ -205,7 +205,7 @@ describe('access revoked', () => {
     )
 
     await createTask(scene)
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .post(API_ROUTES.workspace(scene.team.slug).project('OTH').tasks(), {
         title: 'Other',
@@ -225,7 +225,7 @@ describe('access revoked', () => {
       projectResyncEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 
@@ -241,7 +241,7 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .delete(API_ROUTES.workspace(scene.team.slug).project(scene.key).root, {
         key: scene.key,
@@ -268,7 +268,7 @@ describe('access revoked', () => {
       accessRevokedEventSchema,
     )
 
-    const response = await h.api
+    const response = await harness.api
       .as(scene.team.owner)
       .delete(API_ROUTES.workspace(scene.team.slug).root, { name: 'Team' })
 
@@ -287,7 +287,7 @@ describe('access revoked', () => {
       SOCKET_EVENT.ACCESS_REVOKED,
     )
 
-    await h.api
+    await harness.api
       .as(scene.team.owner)
       .delete(API_ROUTES.workspace(scene.team.slug).members(member.id))
 

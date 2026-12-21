@@ -69,11 +69,11 @@ describe('the labels of a project on PostgreSQL', () => {
     expect(renamed.status).toBe(200)
     expect(await labelNamesOf(api, team)).toEqual(['api', 'Defect', 'Design'])
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().labels(label.id))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await labelNamesOf(api, team)).toEqual(['api', 'Design'])
   })
 

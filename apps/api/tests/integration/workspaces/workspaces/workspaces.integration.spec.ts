@@ -47,17 +47,17 @@ describe('POST /api/v1/workspaces on PostgreSQL', () => {
     const response = await api.as(ada).post(API_ROUTES.workspaces, { name })
 
     const { workspace } = workspaceResponseSchema.parse(response.body)
-    const stored = await prisma.db.workspace.findUnique({
+    const storedWorkspace = await prisma.db.workspace.findUnique({
       where: { id: workspace.id },
       include: { memberships: true },
     })
 
     expect(response.status).toBe(201)
     expect(workspace.slug).toMatch(/^mii-prostir-[0-9a-f]{8}$/)
-    expect(stored?.name).toBe(name)
-    expect(stored?.slug).toBe(workspace.slug)
-    expect(stored?.memberships).toHaveLength(1)
-    expect(stored?.memberships[0]).toMatchObject({
+    expect(storedWorkspace?.name).toBe(name)
+    expect(storedWorkspace?.slug).toBe(workspace.slug)
+    expect(storedWorkspace?.memberships).toHaveLength(1)
+    expect(storedWorkspace?.memberships[0]).toMatchObject({
       userId: ada.id,
       role: 'owner',
     })

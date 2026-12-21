@@ -224,11 +224,13 @@ describe('a stop of the server is part of the change that causes it', () => {
     const demoted = await api
       .as(users[OWNER].id)
       .patch(API_ROUTES.workspace().members(users[MEMBER].id), { role: GUEST })
-    const removed = await api
+    const removeResponse = await api
       .as(users[OWNER].id)
       .delete(API_ROUTES.workspace().project().guests(users[GUEST].id))
 
-    expect([left.status, demoted.status, removed.status]).toEqual([500, 500, 500])
+    expect([left.status, demoted.status, removeResponse.status]).toEqual([
+      500, 500, 500,
+    ])
     expect(db.taskTimers).toHaveLength(2)
     expect(db.projectGuests).toHaveLength(1)
     expect(

@@ -106,14 +106,14 @@ describe('the labels of a project on PostgreSQL', () => {
     const bug = await addLabel(api, team, 'bug')
     const design = await addLabel(api, team, 'design')
 
-    const created = await api
+    const createResponse = await api
       .as(team.owner)
       .post(API_ROUTES.workspace(team.slug).project().tasks(), {
         title: 'Fresh',
         labelIds: [design.id, bug.id, bug.id],
       })
 
-    const { task } = taskResponseSchema.parse(created.body)
+    const { task } = taskResponseSchema.parse(createResponse.body)
 
     const open = await api
       .as(team.owner)
@@ -124,7 +124,7 @@ describe('the labels of a project on PostgreSQL', () => {
 
     const expected = [bug.id, design.id].toSorted()
 
-    expect(created.status).toBe(201)
+    expect(createResponse.status).toBe(201)
     expect(task.labelIds).toEqual(expected)
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual(expected)
     expect(
@@ -188,7 +188,7 @@ describe('the labels of a project on PostgreSQL', () => {
 
     expect(await labelNamesOf(api, team)).toEqual(['bug', 'design'])
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().labels(bug.id))
 
@@ -196,7 +196,7 @@ describe('the labels of a project on PostgreSQL', () => {
       .as(team.owner)
       .get(API_ROUTES.workspace(team.slug).project().tasks(first.number))
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(taskResponseSchema.parse(open.body).task.labelIds).toEqual([design.id])
     expect(await prisma.db.taskLabel.count({ where: { labelId: bug.id } })).toBe(0)
   })
@@ -267,13 +267,13 @@ describe('the labels of a project on PostgreSQL', () => {
       select: { id: true },
     })
 
-    const removed = await api
+    const removeResponse = await api
       .as(team.owner)
       .delete(API_ROUTES.workspace(team.slug).project().root, {
         key: PROJECT_KEY,
       })
 
-    expect(removed.status).toBe(204)
+    expect(removeResponse.status).toBe(204)
     expect(await prisma.db.label.count({ where: { projectId: project.id } })).toBe(0)
   })
 })

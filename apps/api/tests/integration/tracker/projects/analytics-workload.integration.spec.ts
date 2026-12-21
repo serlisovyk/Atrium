@@ -53,13 +53,13 @@ async function createProjectWithDoneStatus(team: Team) {
 }
 
 async function seedTask(team: Team, task: SeededTask, statusId?: string) {
-  const created = await api
+  const createResponse = await api
     .as(team.owner)
     .post(API_ROUTES.workspace(team.slug).project().tasks(), {
       title: 'Task',
     })
 
-  const { id } = taskResponseSchema.parse(created.body).task
+  const { id } = taskResponseSchema.parse(createResponse.body).task
 
   await prisma.db.task.update({
     where: { id },

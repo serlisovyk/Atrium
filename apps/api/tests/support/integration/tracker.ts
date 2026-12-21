@@ -24,12 +24,12 @@ export async function createProject(
 export async function createTask(
   api: ApiClient,
   team: Team,
-  as: Session,
+  actor: Session,
   body: object = {},
   key = PROJECT_KEY,
 ) {
   const response = await api
-    .as(as)
+    .as(actor)
     .post(API_ROUTES.workspace(team.slug).project(key).tasks(), {
       title: 'Fix the login',
       ...body,

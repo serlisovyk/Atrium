@@ -123,13 +123,13 @@ export function createModel(name: ModelName) {
       )
     }),
     aggregate: vi.fn(({ where, _sum = {} }: Args) => {
-      const found = find(where)
+      const matchingRows = find(where)
 
       return Promise.resolve({
         _sum: Object.fromEntries(
           Object.keys(_sum).map((field) => [
             field,
-            found.length === 0 ? null : sumOf(found, field),
+            matchingRows.length === 0 ? null : sumOf(matchingRows, field),
           ]),
         ),
       })
@@ -150,11 +150,11 @@ export function createModel(name: ModelName) {
       return Promise.resolve(read(row, select))
     }),
     updateMany: vi.fn(({ where, data = {} }: Args) => {
-      const found = find(where)
+      const matchingRows = find(where)
 
-      for (const row of found) applyData(row, data)
+      for (const row of matchingRows) applyData(row, data)
 
-      return Promise.resolve({ count: found.length })
+      return Promise.resolve({ count: matchingRows.length })
     }),
     delete: vi.fn(({ where }: Args) =>
       settle(() => {
@@ -169,11 +169,11 @@ export function createModel(name: ModelName) {
     ),
     deleteMany: vi.fn(({ where }: Args) =>
       settle(() => {
-        const found = find(where)
+        const matchingRows = find(where)
 
-        deleteRows(name, found)
+        deleteRows(name, matchingRows)
 
-        return { count: found.length }
+        return { count: matchingRows.length }
       }),
     ),
     fields: Object.fromEntries(

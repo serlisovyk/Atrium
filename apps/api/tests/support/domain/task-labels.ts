@@ -8,19 +8,19 @@ import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
 const { OWNER } = WORKSPACE_ROLE
 
 export function seedLabelledTask() {
-  const seeded = seedTaskProject()
+  const taskProject = seedTaskProject()
 
   const task = addTask(
-    seeded.project,
-    seeded.statuses[0]?.id ?? '',
-    seeded.users[OWNER].id,
+    taskProject.project,
+    taskProject.statuses[0]?.id ?? '',
+    taskProject.users[OWNER].id,
   )
 
-  const bug = addLabel(seeded.project.id, 'bug')
-  const design = addLabel(seeded.project.id, 'design')
-  const docs = addLabel(seeded.project.id, 'docs')
+  const bug = addLabel(taskProject.project.id, 'bug')
+  const design = addLabel(taskProject.project.id, 'design')
+  const docs = addLabel(taskProject.project.id, 'docs')
 
-  return { ...seeded, task, bug, design, docs }
+  return { ...taskProject, task, bug, design, docs }
 }
 
 export function updateTask(
