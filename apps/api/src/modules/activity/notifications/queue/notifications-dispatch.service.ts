@@ -17,6 +17,7 @@ import type {
   TaskNotification,
   TaskStatusChangedJobData,
 } from '../notifications.types'
+import { NotificationPreferencesService } from '../preferences'
 
 @Injectable()
 export class NotificationsDispatchService {
@@ -25,6 +26,7 @@ export class NotificationsDispatchService {
     private readonly tasksReadService: TasksReadService,
     private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly taskWatchersService: TaskWatchersService,
+    private readonly notificationPreferencesService: NotificationPreferencesService,
   ) {}
 
   notifyTaskAssigned(job: TaskAssignedJobData): Promise<void> {
@@ -70,7 +72,8 @@ export class NotificationsDispatchService {
   async notifyProjectGuestAdded(job: ProjectGuestAddedJobData): Promise<void> {
     const { workspaceId, projectId, actorId, userId } = job
 
-    const recipientIds = await this.findViewers(
+    const recipientIds = await this.findRecipients(
+      NOTIFICATION_TYPE.PROJECT_GUEST_ADDED,
       workspaceId,
       projectId,
       toCandidateIds([userId], actorId),
@@ -92,8 +95,14 @@ export class NotificationsDispatchService {
 
     const editorIds = await this.workspaceAccessService.findEditorIds(workspaceId)
 
+    const recipientIds =
+      await this.notificationPreferencesService.findEnabledUserIds(
+        NOTIFICATION_TYPE.INVITE_ACCEPTED,
+        toCandidateIds(editorIds, userId),
+      )
+
     await this.notificationsService.publish(
-      toCandidateIds(editorIds, userId).map((recipientId) => ({
+      recipientIds.map((recipientId) => ({
         userId: recipientId,
         type: NOTIFICATION_TYPE.INVITE_ACCEPTED,
         actorId: userId,
@@ -119,7 +128,8 @@ export class NotificationsDispatchService {
 
     const candidateIds = await findCandidates()
 
-    const recipientIds = await this.findViewers(
+    const recipientIds = await this.findRecipients(
+      type,
       project.workspaceId,
       projectId,
       toCandidateIds(candidateIds, actorId),
@@ -136,6 +146,17 @@ export class NotificationsDispatchService {
     }))
 
     await this.notificationsService.publish(notifications)
+  }
+
+  private async findRecipients(
+    type: NotificationType,
+    workspaceId: string,
+    projectId: string,
+    candidateIds: string[],
+  ): Promise<string[]> {
+    const viewerIds = await this.findViewers(workspaceId, projectId, candidateIds)
+
+    return this.notificationPreferencesService.findEnabledUserIds(type, viewerIds)
   }
 
   private async findViewers(
