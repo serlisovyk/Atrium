@@ -3,8 +3,9 @@ import type { Task, TaskPriority } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   createTaskToolSchema,
-  getTaskToolSchema,
   listTasksToolSchema,
+  moveTaskToolSchema,
+  taskToolSchema,
   updateTaskToolSchema,
 } from './tasks.schema'
 import type {
@@ -25,11 +26,13 @@ import type {
 
 export type ListTasksToolInput = z.infer<typeof listTasksToolSchema>
 
-export type GetTaskToolInput = z.infer<typeof getTaskToolSchema>
+export type TaskToolInput = z.infer<typeof taskToolSchema>
 
 export type CreateTaskToolInput = z.infer<typeof createTaskToolSchema>
 
 export type UpdateTaskToolInput = z.infer<typeof updateTaskToolSchema>
+
+export type MoveTaskToolInput = z.infer<typeof moveTaskToolSchema>
 
 export type TaskRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_SELECT>>
 

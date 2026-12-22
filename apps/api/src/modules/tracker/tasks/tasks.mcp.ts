@@ -9,28 +9,35 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
+import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksService } from './tasks.service'
 import {
   TasksCreateTool,
+  TasksDeleteTool,
   TasksGetTool,
   TasksListTool,
+  TasksMoveTool,
   TasksUpdateTool,
 } from './tasks.tools'
 import { parseTaskKey, toFilterValues, toTaskSummary } from './tasks.utils'
 import { OTHER_PROJECT_TASK_MESSAGE } from './tasks.constants'
 import type {
   CreateTaskToolInput,
-  GetTaskToolInput,
   ListTasksToolInput,
+  MoveTaskToolInput,
+  TaskToolInput,
   UpdateTaskToolInput,
 } from './tasks.types'
+import { TaskTrashService } from './trash'
 
 @Injectable()
 export class TasksMcp {
   constructor(
     private readonly tasksService: TasksService,
     private readonly tasksReadService: TasksReadService,
+    private readonly tasksMoveService: TasksMoveService,
+    private readonly taskTrashService: TaskTrashService,
     private readonly statusesService: StatusesService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly workspaceAccessService: WorkspaceAccessService,
@@ -65,7 +72,7 @@ export class TasksMcp {
   }
 
   @TasksGetTool()
-  async getTask(input: GetTaskToolInput, mcpContext: McpContext) {
+  async getTask(input: TaskToolInput, mcpContext: McpContext) {
     const { slug, task } = input
     const { projectKey, number } = parseTaskKey(task)
     const userId = getMcpUserId(mcpContext)
@@ -134,6 +141,42 @@ export class TasksMcp {
       assigneeId,
       parentId,
     })
+  }
+
+  @TasksMoveTool()
+  async moveTask(input: MoveTaskToolInput, mcpContext: McpContext) {
+    const { slug, task, status, after, before } = input
+    const { projectKey, number } = parseTaskKey(task)
+    const userId = getMcpUserId(mcpContext)
+
+    const context = await this.workspaceAccessService.resolveMember(userId, slug)
+
+    const projectId = await this.findProjectId(context, userId, projectKey)
+
+    const { id: statusId } = await this.statusesService.findByName(projectId, status)
+
+    const aboveId = await this.findSiblingId(projectId, projectKey, after)
+
+    const belowId = await this.findSiblingId(projectId, projectKey, before)
+
+    return this.tasksMoveService.move(context, userId, projectKey, number, {
+      statusId,
+      beforeId: aboveId ?? null,
+      afterId: belowId ?? null,
+    })
+  }
+
+  @TasksDeleteTool()
+  async deleteTask(input: TaskToolInput, mcpContext: McpContext) {
+    const { slug, task } = input
+    const { projectKey, number } = parseTaskKey(task)
+    const userId = getMcpUserId(mcpContext)
+
+    const context = await this.workspaceAccessService.resolveMember(userId, slug, [
+      ...NON_GUEST_ROLES,
+    ])
+
+    await this.taskTrashService.trash(context, userId, projectKey, number)
   }
 
   private async findProjectId(

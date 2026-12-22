@@ -27,7 +27,7 @@ export const taskKeyToolSchema = z
   .transform(normalizeTaskKey)
   .refine((key) => taskKeySchema.safeParse(key).success, WRONG_TASK_KEY_MESSAGE)
 
-export const getTaskToolSchema = projectToolSchema.pick({ slug: true }).extend({
+export const taskToolSchema = projectToolSchema.pick({ slug: true }).extend({
   task: taskKeyToolSchema.describe(
     'The task, named by the key of its project and its number, such as WEB-12.',
   ),
@@ -78,6 +78,18 @@ export const listTasksToolSchema = projectToolSchema
     DEADLINE_NEEDS_TODAY_MESSAGE,
   )
 
+export const moveTaskToolSchema = taskToolSchema.extend({
+  status: createStatusRequestSchema.shape.name.describe(
+    'The name of the status of the target column, in any letter case.',
+  ),
+  after: taskKeyToolSchema
+    .optional()
+    .describe('A task of the target column to put this one right after.'),
+  before: taskKeyToolSchema
+    .optional()
+    .describe('A task of the target column to put this one right before.'),
+})
+
 const assigneeToolSchema = emailSchema.describe(
   'The email of the assignee, a member of the workspace who sees the project.',
 )
@@ -110,7 +122,7 @@ export const createTaskToolSchema = projectToolSchema.extend({
   parent: parentToolSchema.optional(),
 })
 
-export const updateTaskToolSchema = getTaskToolSchema
+export const updateTaskToolSchema = taskToolSchema
   .extend({
     title: updateTaskRequestSchema.shape.title.describe('The new title.'),
     description: updateTaskRequestSchema.shape.description.describe(

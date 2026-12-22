@@ -2,8 +2,9 @@ import { Tool } from '@nestjs/mcp'
 import { ACCESS_TOKEN_SCOPE } from '@atrium/shared'
 import {
   createTaskToolSchema,
-  getTaskToolSchema,
   listTasksToolSchema,
+  moveTaskToolSchema,
+  taskToolSchema,
   updateTaskToolSchema,
 } from './tasks.schema'
 
@@ -23,7 +24,7 @@ export function TasksGetTool() {
     name: 'get-task',
     description:
       'Read one task, such as WEB-12: all its fields with the description, its links and its first 100 subtasks. The history and the comments are not included. list-statuses names its statusId, list-members its assigneeId. Read a task before changing its description: update-task needs its updatedAt.',
-    inputSchema: getTaskToolSchema,
+    inputSchema: taskToolSchema,
     scopes: [ACCESS_TOKEN_SCOPE.TASKS_READ],
     annotations: { readOnlyHint: true },
   })
@@ -47,5 +48,26 @@ export function TasksUpdateTool() {
       'Change the fields of a task, such as WEB-12. Send only what changes. To change the description, read the task with get-task first. To change the status, use move-task. A guest cannot use it.',
     inputSchema: updateTaskToolSchema,
     scopes: [ACCESS_TOKEN_SCOPE.TASKS_WRITE],
+  })
+}
+
+export function TasksMoveTool() {
+  return Tool({
+    name: 'move-task',
+    description:
+      'Move a task, such as WEB-12, to the column of a status named by status: right after the task named in after or right before the one in before, at the end of the column without both. A guest moves only tasks assigned to them.',
+    inputSchema: moveTaskToolSchema,
+    scopes: [ACCESS_TOKEN_SCOPE.TASKS_WRITE],
+  })
+}
+
+export function TasksDeleteTool() {
+  return Tool({
+    name: 'delete-task',
+    description:
+      'Move a task and its subtasks to the trash of the project and stop their timers. They can be restored in the web app for 30 days, not through these tools. An owner or an admin deletes any task, a member only one they created.',
+    inputSchema: taskToolSchema,
+    scopes: [ACCESS_TOKEN_SCOPE.TASKS_WRITE],
+    annotations: { destructiveHint: true },
   })
 }
