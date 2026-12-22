@@ -23,6 +23,7 @@ export function addProject(
     name: `Project ${key}`,
     key,
     description: '',
+    iconFileId: null,
     archivedAt: null,
     sprintsEnabled: false,
     taskCounter: 0,

@@ -23,6 +23,7 @@ const PROJECT = {
   description: '',
   archivedAt: null,
   sprintsEnabled: false,
+  iconUrl: null,
   createdAt: '2026-12-07T10:00:00.000Z',
   updatedAt: '2026-12-07T10:00:00.000Z',
 }

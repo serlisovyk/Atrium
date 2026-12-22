@@ -3,6 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter'
 import {
   AUDIT_EVENT_TYPE,
   type AuditEventType,
+  type Project,
   type ProjectResponse,
 } from '@atrium/shared'
 import { AuditService } from '@modules/platform/audit'
@@ -13,8 +14,11 @@ import { PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { ProjectsService } from './projects.service'
 import { ProjectsRepository } from './projects.repository'
-import { toProject } from './projects.utils'
-import type { ProjectChangedPayload, ProjectRow } from './projects.types'
+import type {
+  ProjectChangedPayload,
+  ProjectRow,
+  ProjectWithIconRow,
+} from './projects.types'
 import { ProjectAccessService } from './access'
 
 @Injectable()
@@ -36,7 +40,7 @@ export class ProjectsArchiveService {
   ): Promise<ProjectResponse> {
     const project = await this.projectAccessService.findVisible(context, userId, key)
 
-    if (project.archivedAt) return this.present(userId, project)
+    if (project.archivedAt) return this.presentFound(userId, project)
 
     const { row, closed } = await this.prisma.runTransaction(async () => {
       const archivedProject = await this.projectsRepository.updateArchivedAt(
@@ -51,11 +55,11 @@ export class ProjectsArchiveService {
       return { row: archivedProject, closed: stopped }
     })
 
-    await this.announce(PROJECT_BUS_EVENT.ARCHIVED, context, row)
+    const announced = await this.announce(PROJECT_BUS_EVENT.ARCHIVED, context, row)
 
     await this.taskTimersService.announceStops(closed)
 
-    return this.present(userId, row)
+    return this.present(userId, announced)
   }
 
   async restore(
@@ -65,7 +69,7 @@ export class ProjectsArchiveService {
   ): Promise<ProjectResponse> {
     const project = await this.projectAccessService.findVisible(context, userId, key)
 
-    if (!project.archivedAt) return this.present(userId, project)
+    if (!project.archivedAt) return this.presentFound(userId, project)
 
     const row = await this.prisma.runTransaction(async () => {
       const restoredProject = await this.projectsRepository.updateArchivedAt(
@@ -78,15 +82,26 @@ export class ProjectsArchiveService {
       return restoredProject
     })
 
-    await this.announce(PROJECT_BUS_EVENT.RESTORED, context, row)
+    const announced = await this.announce(PROJECT_BUS_EVENT.RESTORED, context, row)
 
-    return this.present(userId, row)
+    return this.present(userId, announced)
   }
 
-  private async present(userId: string, row: ProjectRow): Promise<ProjectResponse> {
-    const project = await this.projectsService.markSaved(userId, row)
+  private async presentFound(
+    userId: string,
+    row: ProjectRow,
+  ): Promise<ProjectResponse> {
+    const iconed = await this.projectsService.findIconed(row)
 
-    return { project }
+    const project = await this.projectsService.present(iconed)
+
+    return this.present(userId, project)
+  }
+
+  private async present(userId: string, project: Project): Promise<ProjectResponse> {
+    const markedProject = await this.projectsService.markSaved(userId, project)
+
+    return { project: markedProject }
   }
 
   private async record(
@@ -106,13 +121,17 @@ export class ProjectsArchiveService {
   private async announce(
     busEvent: typeof PROJECT_BUS_EVENT.ARCHIVED | typeof PROJECT_BUS_EVENT.RESTORED,
     context: WorkspaceContext,
-    row: ProjectRow,
-  ): Promise<void> {
+    row: ProjectWithIconRow,
+  ): Promise<Project> {
+    const project = await this.projectsService.present(row)
+
     const event: ProjectChangedPayload = {
       workspaceId: context.workspace.id,
-      project: toProject(row),
+      project,
     }
 
     await emitBusEvent(this.eventEmitter, busEvent, event)
+
+    return project
   }
 }

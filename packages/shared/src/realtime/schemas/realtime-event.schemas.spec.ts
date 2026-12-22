@@ -41,6 +41,7 @@ const project = {
   description: '',
   archivedAt: null,
   sprintsEnabled: false,
+  iconUrl: null,
   createdAt: DATE,
   updatedAt: DATE,
 }

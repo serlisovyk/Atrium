@@ -8,7 +8,11 @@ import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { serveAuditLog } from '@tests/support/fakes/audit-log'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { createToolCaller, textOf } from '@tests/support/http/mcp-client'
-import { giveAvatar } from '@tests/support/seed/files'
+import {
+  giveAvatar,
+  giveProjectIcon,
+  giveWorkspaceIcon,
+} from '@tests/support/seed/files'
 import { addProjectGuest } from '@tests/support/seed/projects'
 import { seedCommentedTask } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
@@ -44,6 +48,8 @@ beforeEach(() => {
   for (const { id } of [...Object.values(users), newcomer]) giveAvatar(id)
 
   addProjectGuest(project, users[GUEST].id)
+  giveWorkspaceIcon(teamId)
+  giveProjectIcon(project)
   storeInvite(teamId, { createdById: users[OWNER].id })
   db.auditEvents.push({
     id: crypto.randomUUID(),
@@ -73,11 +79,19 @@ describe('MCP tool results', () => {
     ['list-project-guests', project],
     ['add-project-guest', () => ({ ...project(), email: 'nina@example.com' })],
     ['get-workspace-audit', () => TEAM],
-  ])('%s carries no avatar link', async (name, input) => {
+    ['list-my-workspaces', () => ({})],
+    ['get-workspace', () => TEAM],
+    ['update-workspace', () => ({ ...TEAM, changes: { name: 'New' } })],
+    ['list-projects', () => TEAM],
+    ['get-project', project],
+    ['update-project', () => ({ ...project(), name: 'New' })],
+    ['archive-project', project],
+  ])('%s carries no link of a picture', async (name, input) => {
     const result = await callTool(seeded.users[OWNER].id, name, input())
 
     expect(result.isError).toBeUndefined()
     expect(textOf(result)).not.toContain('avatarUrl')
+    expect(textOf(result)).not.toContain('iconUrl')
     expect(textOf(result)).not.toContain('storage.test')
   })
 })

@@ -1,19 +1,22 @@
 import { Injectable } from '@nestjs/common'
 import type { UpdateProjectRequest } from '@atrium/shared'
+import type { IconFile } from '@modules/platform/files/icons'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { lockProject } from './projects.sql'
 import {
+  PROJECT_ICON_SELECT,
   PROJECT_LIST_SELECT,
   PROJECT_ORDER,
   PROJECT_REF_SELECT,
-  PROJECT_SELECT,
+  PROJECT_WITH_ICON_SELECT,
 } from './projects.constants'
 import type {
   NewProject,
+  ProjectIconRow,
   ProjectListRow,
   ProjectRefRow,
-  ProjectRow,
+  ProjectWithIconRow,
 } from './projects.types'
 import { toVisibleProjectsWhere } from './access'
 import {
@@ -74,6 +77,22 @@ export class ProjectsRepository {
     return projects.map(({ id }) => id)
   }
 
+  async selectIconFile(id: string): Promise<IconFile | null> {
+    const project = await this.prisma.db.project.findUnique({
+      where: { id },
+      select: PROJECT_ICON_SELECT,
+    })
+
+    return project?.iconFile ?? null
+  }
+
+  selectIconFiles(workspaceId: string, ids: string[]): Promise<ProjectIconRow[]> {
+    return this.prisma.db.project.findMany({
+      where: { workspaceId, id: { in: ids } },
+      select: PROJECT_ICON_SELECT,
+    })
+  }
+
   selectRefByKey(workspaceId: string, key: string): Promise<ProjectRefRow | null> {
     return this.prisma.db.project.findFirst({
       where: { workspaceId, key },
@@ -93,23 +112,26 @@ export class ProjectsRepository {
     return rows.map(({ key }) => key)
   }
 
-  insert(data: NewProject): Promise<ProjectRow> {
-    return this.prisma.db.project.create({ data, select: PROJECT_SELECT })
+  insert(data: NewProject): Promise<ProjectWithIconRow> {
+    return this.prisma.db.project.create({ data, select: PROJECT_WITH_ICON_SELECT })
   }
 
-  update(id: string, changes: UpdateProjectRequest): Promise<ProjectRow> {
+  update(id: string, changes: UpdateProjectRequest): Promise<ProjectWithIconRow> {
     return this.prisma.db.project.update({
       where: { id },
       data: changes,
-      select: PROJECT_SELECT,
+      select: PROJECT_WITH_ICON_SELECT,
     })
   }
 
-  updateArchivedAt(id: string, archivedAt: Date | null): Promise<ProjectRow> {
+  updateArchivedAt(
+    id: string,
+    archivedAt: Date | null,
+  ): Promise<ProjectWithIconRow> {
     return this.prisma.db.project.update({
       where: { id },
       data: { archivedAt },
-      select: PROJECT_SELECT,
+      select: PROJECT_WITH_ICON_SELECT,
     })
   }
 

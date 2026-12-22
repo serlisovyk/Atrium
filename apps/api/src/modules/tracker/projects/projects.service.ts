@@ -5,6 +5,7 @@ import {
   FIELD_ERROR_CODE,
   type CreateProjectRequest,
   type DeleteProjectRequest,
+  type Project,
   type ProjectResponse,
   type ProjectWithSaved,
   type ProjectsResponse,
@@ -12,6 +13,7 @@ import {
 } from '@atrium/shared'
 import { SavedService } from '@modules/activity/saved'
 import { AuditService } from '@modules/platform/audit'
+import { IconUrlsService } from '@modules/platform/files/icons'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import {
   WorkspaceAccessService,
@@ -22,7 +24,7 @@ import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { PROJECT_BUS_EVENT } from '@shared/constants'
 import { ProjectsSetupService } from './projects-setup.service'
 import { ProjectsRepository } from './projects.repository'
-import { toProject, toProjectListItem, toProjectWithSaved } from './projects.utils'
+import { toProject, toProjectListItem } from './projects.utils'
 import {
   KEY_TAKEN_MESSAGE,
   PROJECT_KEY_MISMATCH_MESSAGE,
@@ -31,6 +33,7 @@ import type {
   ProjectChangedPayload,
   ProjectDeletedPayload,
   ProjectRow,
+  ProjectWithIconRow,
 } from './projects.types'
 import { ProjectAccessService } from './access'
 
@@ -46,6 +49,7 @@ export class ProjectsService {
     private readonly projectsSetupService: ProjectsSetupService,
     private readonly taskTimersService: TaskTimersService,
     private readonly savedService: SavedService,
+    private readonly iconUrlsService: IconUrlsService,
   ) {}
 
   async list(context: WorkspaceContext, userId: string): Promise<ProjectsResponse> {
@@ -56,8 +60,10 @@ export class ProjectsService {
       rows.map(({ id }) => id),
     )
 
+    const views = await this.iconUrlsService.replaceFiles(rows)
+
     return {
-      projects: rows.map((row) => toProjectListItem(row, savedIds.has(row.id))),
+      projects: views.map((row) => toProjectListItem(row, savedIds.has(row.id))),
     }
   }
 
@@ -88,7 +94,11 @@ export class ProjectsService {
   ): Promise<ProjectResponse> {
     const row = await this.projectAccessService.findVisible(context, userId, key)
 
-    const markedProject = await this.markSaved(userId, row)
+    const iconed = await this.findIconed(row)
+
+    const project = await this.present(iconed)
+
+    const markedProject = await this.markSaved(userId, project)
 
     return { project: markedProject }
   }
@@ -128,7 +138,7 @@ export class ProjectsService {
         return created
       })
 
-      const project = toProject(row)
+      const project = await this.present(row)
 
       const event: ProjectChangedPayload = { workspaceId: workspace.id, project }
 
@@ -180,7 +190,7 @@ export class ProjectsService {
       return updatedProject
     })
 
-    const updated = toProject(row)
+    const updated = await this.present(row)
 
     const event: ProjectChangedPayload = {
       workspaceId: context.workspace.id,
@@ -189,7 +199,7 @@ export class ProjectsService {
 
     await emitBusEvent(this.eventEmitter, PROJECT_BUS_EVENT.UPDATED, event)
 
-    const markedProject = await this.markSaved(userId, row)
+    const markedProject = await this.markSaved(userId, updated)
 
     return { project: markedProject }
   }
@@ -240,9 +250,39 @@ export class ProjectsService {
     await emitBusEvent(this.eventEmitter, PROJECT_BUS_EVENT.DELETED, event)
   }
 
-  async markSaved(userId: string, row: ProjectRow): Promise<ProjectWithSaved> {
-    const savedIds = await this.savedService.findSavedProjectIds(userId, [row.id])
+  async findIconed(row: ProjectRow): Promise<ProjectWithIconRow> {
+    const iconFile = await this.projectsRepository.selectIconFile(row.id)
 
-    return toProjectWithSaved(row, savedIds.has(row.id))
+    return { ...row, iconFile }
+  }
+
+  async present(row: ProjectWithIconRow): Promise<Project> {
+    const view = await this.iconUrlsService.replaceFile(row)
+
+    return toProject(view)
+  }
+
+  async markSaved(userId: string, project: Project): Promise<ProjectWithSaved> {
+    const savedIds = await this.savedService.findSavedProjectIds(userId, [
+      project.id,
+    ])
+
+    const isSaved = savedIds.has(project.id)
+
+    return { ...project, isSaved }
+  }
+
+  async findIconUrls(
+    workspaceId: string,
+    projectIds: string[],
+  ): Promise<Map<string, string | null>> {
+    const rows = await this.projectsRepository.selectIconFiles(
+      workspaceId,
+      projectIds,
+    )
+
+    const views = await this.iconUrlsService.replaceFiles(rows)
+
+    return new Map(views.map(({ id, iconUrl }) => [id, iconUrl]))
   }
 }

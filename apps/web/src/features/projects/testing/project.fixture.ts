@@ -8,6 +8,7 @@ export const PROJECT: Project = {
   description: 'The public site and its blog',
   archivedAt: null,
   sprintsEnabled: false,
+  iconUrl: null,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',
 }
@@ -19,6 +20,7 @@ export const SECOND_PROJECT: Project = {
   description: '',
   archivedAt: null,
   sprintsEnabled: false,
+  iconUrl: null,
   createdAt: '2026-12-08T11:00:00.000Z',
   updatedAt: '2026-12-08T11:00:00.000Z',
 }
@@ -30,6 +32,7 @@ export const ARCHIVED_PROJECT: Project = {
   description: 'Replaced by the new one',
   archivedAt: '2026-12-08T12:00:00.000Z',
   sprintsEnabled: false,
+  iconUrl: null,
   createdAt: '2026-12-07T09:00:00.000Z',
   updatedAt: '2026-12-08T12:00:00.000Z',
 }
@@ -41,6 +44,7 @@ export const SAMPLE_PROJECT: Project = {
   description: 'A project with tasks to look around in',
   archivedAt: null,
   sprintsEnabled: false,
+  iconUrl: null,
   createdAt: '2026-12-16T10:00:00.000Z',
   updatedAt: '2026-12-16T10:00:00.000Z',
 }

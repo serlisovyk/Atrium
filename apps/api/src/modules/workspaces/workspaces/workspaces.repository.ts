@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common'
 import type { UpdateWorkspaceRequest } from '@atrium/shared'
-import { WORKSPACE_SELECT, type WorkspaceRow } from '@modules/workspaces/access'
+import type { IconFile } from '@modules/platform/files/icons'
+import {
+  WORKSPACE_SELECT,
+  WORKSPACE_WITH_ICON_SELECT,
+  type WorkspaceRow,
+  type WorkspaceWithIconRow,
+} from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { WORKSPACE_ICON_SELECT } from './workspaces.constants'
 import type { NewWorkspace } from './workspaces.types'
 
 @Injectable()
@@ -15,12 +22,21 @@ export class WorkspacesRepository {
   updateSettings(
     id: string,
     changes: UpdateWorkspaceRequest,
-  ): Promise<WorkspaceRow> {
+  ): Promise<WorkspaceWithIconRow> {
     return this.prisma.db.workspace.update({
       where: { id },
       data: changes,
-      select: WORKSPACE_SELECT,
+      select: WORKSPACE_WITH_ICON_SELECT,
     })
+  }
+
+  async selectIconFile(id: string): Promise<IconFile | null> {
+    const workspace = await this.prisma.db.workspace.findUnique({
+      where: { id },
+      select: WORKSPACE_ICON_SELECT,
+    })
+
+    return workspace?.iconFile ?? null
   }
 
   async delete(id: string): Promise<void> {

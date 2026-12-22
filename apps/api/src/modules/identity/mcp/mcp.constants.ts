@@ -8,4 +8,4 @@ export const MCP_AUTH_INFO_TTL_MS = MS_PER_HOUR
 
 export const MCP_CONTEXT_KIND = 'mcp'
 
-export const MCP_HIDDEN_RESULT_KEY = 'avatarUrl'
+export const MCP_HIDDEN_RESULT_KEYS: readonly string[] = ['avatarUrl', 'iconUrl']

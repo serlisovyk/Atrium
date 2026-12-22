@@ -4,7 +4,7 @@ import type { AuthInfo } from '@modelcontextprotocol/server'
 import { MS_PER_SECOND } from '@shared/constants'
 import {
   MCP_AUTH_INFO_TTL_MS,
-  MCP_HIDDEN_RESULT_KEY,
+  MCP_HIDDEN_RESULT_KEYS,
   MCP_PATH,
   MCP_USER_ID_KEY,
 } from './mcp.constants'
@@ -38,10 +38,10 @@ export function getMcpUserId({ authInfo }: McpContext): string {
 }
 
 function dropHidden(key: string, value: unknown): unknown {
-  return key === MCP_HIDDEN_RESULT_KEY ? undefined : value
+  return MCP_HIDDEN_RESULT_KEYS.includes(key) ? undefined : value
 }
 
-export function withoutAvatarUrls(result: unknown): unknown {
+export function withoutFileUrls(result: unknown): unknown {
   if (result === undefined) return result
 
   return JSON.parse(JSON.stringify(result, dropHidden))

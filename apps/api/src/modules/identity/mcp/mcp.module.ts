@@ -9,7 +9,7 @@ import {
 } from '@modules/identity/access-tokens'
 import { Public } from '@modules/identity/auth'
 import { getMcpConfig } from './mcp.config'
-import { McpAvatarUrlsInterceptor } from './mcp-avatar-urls.interceptor'
+import { McpFileUrlsInterceptor } from './mcp-file-urls.interceptor'
 
 const McpServerModule = NestMcpModule.forRootAsync({
   imports: [AccessTokensModule],
@@ -20,6 +20,6 @@ const McpServerModule = NestMcpModule.forRootAsync({
 
 @Module({
   imports: [McpServerModule],
-  providers: [{ provide: APP_INTERCEPTOR, useClass: McpAvatarUrlsInterceptor }],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: McpFileUrlsInterceptor }],
 })
 export class McpModule {}

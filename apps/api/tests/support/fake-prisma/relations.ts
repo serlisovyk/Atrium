@@ -19,12 +19,15 @@ const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
   },
   file: {
     avatarOf: referrer('user', 'avatarFileId'),
+    workspaceIconOf: referrer('workspace', 'iconFileId'),
+    projectIconOf: referrer('project', 'iconFileId'),
   },
   accessToken: {
     user: one('user', 'userId'),
   },
   workspace: {
     memberships: many('membership', 'workspaceId'),
+    iconFile: one('file', 'iconFileId'),
   },
   membership: {
     user: one('user', 'userId'),
@@ -39,6 +42,7 @@ const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
     workspace: one('workspace', 'workspaceId'),
     tasks: many('task', 'projectId'),
     guests: many('projectGuest', 'projectId'),
+    iconFile: one('file', 'iconFileId'),
   },
   projectGuest: {
     project: one('project', 'projectId'),

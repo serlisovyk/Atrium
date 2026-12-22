@@ -350,6 +350,7 @@ describe('GET /api/v1/workspaces', () => {
 
     expect(Object.keys(response.body.workspaces[0]).sort()).toEqual([
       'createdAt',
+      'iconUrl',
       'id',
       'name',
       'role',

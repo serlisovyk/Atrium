@@ -80,7 +80,7 @@ export class WorkspacesCreateService {
           details: { name: workspace.name, slug: workspace.slug },
         })
 
-        return toWorkspace(workspace, WORKSPACE_ROLE.OWNER)
+        return toWorkspace({ ...workspace, iconUrl: null }, WORKSPACE_ROLE.OWNER)
       })
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error

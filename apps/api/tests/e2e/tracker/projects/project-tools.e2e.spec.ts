@@ -1,7 +1,6 @@
 import type { INestApplication } from '@nestjs/common'
 import { InsufficientScopeError } from '@modelcontextprotocol/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { projectResponseSchema, projectsResponseSchema } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { seedProject } from '@tests/support/domain/guest-project'
@@ -10,6 +9,10 @@ import {
   PROJECT_TOOL_INPUT,
   PROJECT_TOOL_SCOPES,
 } from '@tests/support/domain/project-tools'
+import {
+  toolProjectResponseSchema,
+  toolProjectsResponseSchema,
+} from '@tests/support/domain/tool-answers'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { connectWithToken, textOf } from '@tests/support/http/mcp-client'
@@ -33,7 +36,7 @@ beforeEach(resetFakePrisma)
 async function listKeys(userId: string) {
   const result = await callTool(userId, 'list-projects', { slug: TEAM_SLUG })
 
-  const { projects } = projectsResponseSchema.parse(JSON.parse(textOf(result)))
+  const { projects } = toolProjectsResponseSchema.parse(JSON.parse(textOf(result)))
 
   return projects.map(({ key }) => key)
 }
@@ -89,7 +92,7 @@ describe('MCP tools of projects', () => {
       slug: TEAM_SLUG,
     })
 
-    const { projects } = projectsResponseSchema.parse(JSON.parse(textOf(result)))
+    const { projects } = toolProjectsResponseSchema.parse(JSON.parse(textOf(result)))
 
     expect(
       projects.map(({ key, name, archivedAt }) => ({
@@ -128,7 +131,7 @@ describe('MCP tools of projects', () => {
 
     const result = await callTool(users.member.id, 'get-project', PROJECT_TOOL_INPUT)
 
-    const { project: opened } = projectResponseSchema.parse(
+    const { project: opened } = toolProjectResponseSchema.parse(
       JSON.parse(textOf(result)),
     )
 
@@ -144,7 +147,7 @@ describe('MCP tools of projects', () => {
       key: 'MOB',
     })
 
-    const { project } = projectResponseSchema.parse(JSON.parse(textOf(result)))
+    const { project } = toolProjectResponseSchema.parse(JSON.parse(textOf(result)))
 
     expect(project).toMatchObject({ key: 'MOB', name: 'Mobile', description: '' })
     expect(

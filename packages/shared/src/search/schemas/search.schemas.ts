@@ -38,7 +38,7 @@ export const searchTaskSchema = taskSchema
   })
 
 export const searchProjectSchema = projectSchema
-  .pick({ id: true, key: true, name: true })
+  .pick({ id: true, key: true, name: true, iconUrl: true })
   .extend({ isArchived: z.boolean() })
 
 export const searchCommentSchema = z.object({

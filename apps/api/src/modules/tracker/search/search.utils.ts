@@ -2,6 +2,7 @@ import {
   taskKeySchema,
   type SearchComment,
   type SearchFragmentPiece,
+  type SearchProject,
   type SearchTask,
 } from '@atrium/shared'
 import type { UserSummary } from '@modules/identity/users'
@@ -12,7 +13,12 @@ import {
   SEARCH_WORD_SEPARATOR,
   SEARCH_WORDS_MAX,
 } from './search.constants'
-import type { ParsedSearch, SearchCommentRow, SearchTaskRow } from './search.types'
+import type {
+  ParsedSearch,
+  SearchCommentRow,
+  SearchProjectRow,
+  SearchTaskRow,
+} from './search.types'
 
 function toTaskKeyOf(text: string): TaskKeyParts | null {
   const key = text.toUpperCase()
@@ -69,6 +75,15 @@ export function toSearchTask(row: SearchTaskRow): SearchTask {
     isArchived,
     fragment: toFragment(headline),
   }
+}
+
+export function toSearchProject(
+  row: SearchProjectRow,
+  iconUrls: ReadonlyMap<string, string | null>,
+): SearchProject {
+  const iconUrl = iconUrls.get(row.id) ?? null
+
+  return { ...row, iconUrl }
 }
 
 function toSearchAuthor(

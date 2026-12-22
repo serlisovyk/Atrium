@@ -3,8 +3,9 @@ import { defineModels } from './define-models'
 export const workspaceModels = defineModels({
   workspace: {
     table: 'workspaces',
-    unique: [['slug']],
+    unique: [['slug'], ['iconFileId']],
     generate: ['id', 'createdAt', 'updatedAt'],
+    defaults: () => ({ iconFileId: null }),
   },
   membership: {
     table: 'memberships',

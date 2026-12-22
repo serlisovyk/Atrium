@@ -1,5 +1,5 @@
 import { AVATAR_FILE_SELECT } from '@modules/platform/files/avatars'
-import { WORKSPACE_SELECT } from '@modules/workspaces/access'
+import { WORKSPACE_WITH_ICON_SELECT } from '@modules/workspaces/access'
 
 export const OWNER_CANNOT_LEAVE_MESSAGE = 'The owner cannot leave the workspace'
 
@@ -24,7 +24,7 @@ export const MEMBER_SELECT = {
 
 export const MEMBER_WORKSPACE_SELECT = {
   role: true,
-  workspace: { select: WORKSPACE_SELECT },
+  workspace: { select: WORKSPACE_WITH_ICON_SELECT },
 } as const
 
 export const MEMBER_ORDER = [

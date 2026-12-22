@@ -15,10 +15,12 @@ import {
   type TransferWorkspaceRequest,
   type UpdateWorkspaceRequest,
   type WorkspaceResponse,
+  type WorkspaceRole,
   type WorkspacesResponse,
 } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
+import { IconUrlsService } from '@modules/platform/files/icons'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import {
   MEMBER_NOT_FOUND_MESSAGE,
@@ -51,6 +53,7 @@ export class WorkspacesService {
     private readonly projectsService: ProjectsService,
     private readonly projectGuestsService: ProjectGuestsService,
     private readonly membersService: MembersService,
+    private readonly iconUrlsService: IconUrlsService,
   ) {}
 
   async list(userId: string): Promise<WorkspacesResponse> {
@@ -63,21 +66,25 @@ export class WorkspacesService {
       ({ workspace }) => workspace.id === lastWorkspaceId,
     )
 
-    const workspaces = memberships.map(({ role, workspace }) =>
-      toWorkspace(workspace, role),
+    const toIconUrl = await this.iconUrlsService.createLookup(
+      memberships.map(({ workspace }) => workspace.iconFile),
     )
+
+    const workspaces = memberships.map(({ role, workspace }) => {
+      const { iconFile, ...row } = workspace
+
+      return toWorkspace({ ...row, iconUrl: toIconUrl(iconFile) }, role)
+    })
 
     const lastWorkspaceSlug = lastWorkspace?.workspace.slug ?? null
 
     return { workspaces, lastWorkspaceSlug }
   }
 
-  get(context: WorkspaceContext): WorkspaceResponse {
+  get(context: WorkspaceContext): Promise<WorkspaceResponse> {
     const { workspace, role } = context
 
-    const foundWorkspace = toWorkspace(workspace, role)
-
-    return { workspace: foundWorkspace }
+    return this.present(workspace, role)
   }
 
   async open(userId: string, context: WorkspaceContext): Promise<WorkspaceResponse> {
@@ -118,7 +125,9 @@ export class WorkspacesService {
         return row
       })
 
-      const updatedWorkspace = toWorkspace(updatedRow, role)
+      const view = await this.iconUrlsService.replaceFile(updatedRow)
+
+      const updatedWorkspace = toWorkspace(view, role)
 
       return { workspace: updatedWorkspace }
     } catch (error) {
@@ -206,9 +215,20 @@ export class WorkspacesService {
       })
     })
 
-    const transferredWorkspace = toWorkspace(workspace, WORKSPACE_ROLE.ADMIN)
+    return this.present(workspace, WORKSPACE_ROLE.ADMIN)
+  }
 
-    return { workspace: transferredWorkspace }
+  private async present(
+    workspace: WorkspaceRow,
+    role: WorkspaceRole,
+  ): Promise<WorkspaceResponse> {
+    const iconFile = await this.workspacesRepository.selectIconFile(workspace.id)
+
+    const view = await this.iconUrlsService.replaceFile({ ...workspace, iconFile })
+
+    const presentedWorkspace = toWorkspace(view, role)
+
+    return { workspace: presentedWorkspace }
   }
 
   private async recordChanges(

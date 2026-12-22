@@ -7,13 +7,13 @@ import {
   type Workspace,
   type WorkspaceRole,
 } from '@atrium/shared'
-import type { WorkspaceRow } from '@modules/workspaces/access'
 import {
   DEFAULT_SLUG,
   FIRST_SLUG_ATTEMPT,
   MAX_SLUG_ATTEMPTS,
   SLUG_TAKEN_MESSAGE,
 } from './workspaces.constants'
+import type { WorkspaceViewRow } from './workspaces.types'
 
 export function toSlugBase(name: string): string {
   return toSlug(name) || DEFAULT_SLUG
@@ -33,7 +33,7 @@ export function toSlugCandidates(baseSlug: string): string[] {
   )
 }
 
-export function toWorkspace(row: WorkspaceRow, role: WorkspaceRole): Workspace {
+export function toWorkspace(row: WorkspaceViewRow, role: WorkspaceRole): Workspace {
   const { createdAt, ...workspace } = row
 
   return { ...workspace, role, createdAt: createdAt.toISOString() }

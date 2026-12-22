@@ -5,12 +5,14 @@ import {
   AUDIT_EVENT_TYPE,
   auditEventsResponseSchema,
   WORKSPACE_ROLE,
-  workspaceResponseSchema,
-  workspacesResponseSchema,
 } from '@atrium/shared'
 import type { AuditEvent } from '@common/prisma/generated/client'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
+import {
+  toolWorkspaceResponseSchema,
+  toolWorkspacesResponseSchema,
+} from '@tests/support/domain/tool-answers'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { sentSqls, serveAuditLog } from '@tests/support/fakes/audit-log'
 import type { ApiClient } from '@tests/support/http/api-client'
@@ -102,7 +104,9 @@ describe('MCP tools that read workspaces', () => {
       arguments: {},
     })
 
-    const { workspaces } = workspacesResponseSchema.parse(JSON.parse(textOf(result)))
+    const { workspaces } = toolWorkspacesResponseSchema.parse(
+      JSON.parse(textOf(result)),
+    )
 
     expect(workspaces.map(({ slug, role }) => ({ slug, role }))).toEqual([
       { slug: TEAM_SLUG, role: MEMBER },
@@ -123,7 +127,9 @@ describe('MCP tools that read workspaces', () => {
       arguments: { slug: TEAM_SLUG },
     })
 
-    const { workspace } = workspaceResponseSchema.parse(JSON.parse(textOf(result)))
+    const { workspace } = toolWorkspaceResponseSchema.parse(
+      JSON.parse(textOf(result)),
+    )
 
     expect(workspace).toMatchObject({ slug: TEAM_SLUG, role: GUEST })
     expect(

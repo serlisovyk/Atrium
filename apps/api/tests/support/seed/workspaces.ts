@@ -9,6 +9,7 @@ export function addWorkspace(slug: string, name = slug) {
     id: randomUUID(),
     name,
     slug,
+    iconFileId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   }

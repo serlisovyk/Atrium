@@ -1,4 +1,5 @@
 import { WORKSPACE_ROLE } from '@atrium/shared'
+import { ICON_FILE_SELECT } from '@modules/platform/files/icons'
 
 export const MEMBER_NOT_FOUND_MESSAGE = 'Member not found'
 
@@ -26,6 +27,11 @@ export const WORKSPACE_SELECT = {
   name: true,
   slug: true,
   createdAt: true,
+} as const
+
+export const WORKSPACE_WITH_ICON_SELECT = {
+  ...WORKSPACE_SELECT,
+  iconFile: ICON_FILE_SELECT,
 } as const
 
 export const VIEWING_MEMBERSHIP_SELECT = {

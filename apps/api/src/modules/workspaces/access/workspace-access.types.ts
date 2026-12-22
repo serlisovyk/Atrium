@@ -5,10 +5,15 @@ import type {
   MEMBERSHIP_SELECT,
   VIEWING_MEMBERSHIP_SELECT,
   WORKSPACE_SELECT,
+  WORKSPACE_WITH_ICON_SELECT,
 } from './workspace-access.constants'
 
 export type WorkspaceRow = Prisma.WorkspaceGetPayload<
   SelectQuery<typeof WORKSPACE_SELECT>
+>
+
+export type WorkspaceWithIconRow = Prisma.WorkspaceGetPayload<
+  SelectQuery<typeof WORKSPACE_WITH_ICON_SELECT>
 >
 
 export type WorkspaceMembership = Prisma.MembershipGetPayload<

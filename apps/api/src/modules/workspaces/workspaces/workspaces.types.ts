@@ -1,4 +1,6 @@
 import type { z } from 'zod'
+import type { IconLink } from '@modules/platform/files/icons'
+import type { WorkspaceRow } from '@modules/workspaces/access'
 import type {
   createWorkspaceToolSchema,
   updateWorkspaceToolSchema,
@@ -24,3 +26,5 @@ export interface WorkspaceDeletedPayload {
   userIds: string[]
   projectIds: string[]
 }
+
+export interface WorkspaceViewRow extends WorkspaceRow, IconLink {}

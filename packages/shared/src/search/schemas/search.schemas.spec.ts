@@ -19,7 +19,13 @@ const TASK = {
   ],
 }
 
-const PROJECT = { id: ID, key: 'WEB', name: 'Website', isArchived: true }
+const PROJECT = {
+  id: ID,
+  key: 'WEB',
+  name: 'Website',
+  iconUrl: null,
+  isArchived: true,
+}
 
 const COMMENT = {
   id: ID,

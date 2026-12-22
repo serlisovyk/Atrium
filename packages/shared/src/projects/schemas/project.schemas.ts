@@ -33,6 +33,7 @@ export const projectSchema = z.object({
   description: z.string(),
   archivedAt: z.iso.datetime().nullable(),
   sprintsEnabled: z.boolean(),
+  iconUrl: z.url().nullable(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 })

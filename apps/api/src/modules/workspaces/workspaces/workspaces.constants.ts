@@ -1,3 +1,5 @@
+import { ICON_FILE_SELECT } from '@modules/platform/files/icons'
+
 export const SLUG_TAKEN_MESSAGE = 'Slug is already taken'
 
 export const OWNER_TRANSFER_TO_SELF_MESSAGE =
@@ -11,3 +13,5 @@ export const DEFAULT_SLUG = 'workspace'
 export const FIRST_SLUG_ATTEMPT = 1
 
 export const MAX_SLUG_ATTEMPTS = 100
+
+export const WORKSPACE_ICON_SELECT = { iconFile: ICON_FILE_SELECT } as const

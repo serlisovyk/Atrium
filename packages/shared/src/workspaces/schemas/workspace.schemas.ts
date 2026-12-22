@@ -19,6 +19,7 @@ export const workspaceSchema = z.object({
   name: z.string(),
   slug: slugSchema,
   role: workspaceRoleSchema,
+  iconUrl: z.url().nullable(),
   createdAt: z.iso.datetime(),
 })
 

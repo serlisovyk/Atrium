@@ -1,9 +1,10 @@
 import type { INestApplication } from '@nestjs/common'
 import { InsufficientScopeError } from '@modelcontextprotocol/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import { WORKSPACE_ROLE, workspaceResponseSchema } from '@atrium/shared'
+import { WORKSPACE_ROLE } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
+import { toolWorkspaceResponseSchema } from '@tests/support/domain/tool-answers'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { connectWithToken, textOf } from '@tests/support/http/mcp-client'
@@ -80,7 +81,9 @@ describe('MCP tools that change workspaces', () => {
       arguments: { name: 'Acme Labs' },
     })
 
-    const { workspace } = workspaceResponseSchema.parse(JSON.parse(textOf(result)))
+    const { workspace } = toolWorkspaceResponseSchema.parse(
+      JSON.parse(textOf(result)),
+    )
 
     expect(workspace).toMatchObject({
       name: 'Acme Labs',
@@ -125,7 +128,9 @@ describe('MCP tools that change workspaces', () => {
         arguments: { slug: TEAM_SLUG, changes: { name: 'Acme', slug: 'acme' } },
       })
 
-      const { workspace } = workspaceResponseSchema.parse(JSON.parse(textOf(result)))
+      const { workspace } = toolWorkspaceResponseSchema.parse(
+        JSON.parse(textOf(result)),
+      )
 
       expect(workspace).toMatchObject({ name: 'Acme', slug: 'acme', role })
       expect(storedWorkspaces()).toEqual([{ name: 'Acme', slug: 'acme' }])

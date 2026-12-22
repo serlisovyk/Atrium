@@ -53,6 +53,7 @@ export const SEARCH_PROJECT: SearchProject = {
   id: 'd0000000-0000-4000-8000-000000000001',
   key: 'WEB',
   name: 'Website footer',
+  iconUrl: null,
   isArchived: false,
 }
 

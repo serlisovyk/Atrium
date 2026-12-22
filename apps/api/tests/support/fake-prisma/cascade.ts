@@ -26,6 +26,8 @@ export const CASCADE: Cascade[] = [
   link('user', 'task', 'creatorId', 'Restrict'),
   link('workspace', 'user', 'lastWorkspaceId', 'SetNull'),
   link('file', 'user', 'avatarFileId', 'SetNull'),
+  link('file', 'workspace', 'iconFileId', 'SetNull'),
+  link('file', 'project', 'iconFileId', 'SetNull'),
   link('workspace', 'membership', 'workspaceId'),
   link('workspace', 'invite', 'workspaceId'),
   link('workspace', 'project', 'workspaceId'),

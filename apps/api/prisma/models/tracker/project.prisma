@@ -8,6 +8,9 @@ model Project {
   sprintCounter  Int     @default(0) @map("sprint_counter")
   sprintsEnabled Boolean @default(false) @map("sprints_enabled")
 
+  iconFileId String? @unique @map("icon_file_id") @db.Uuid
+  iconFile   File?   @relation("ProjectIcon", fields: [iconFileId], references: [id], onDelete: SetNull)
+
   archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)

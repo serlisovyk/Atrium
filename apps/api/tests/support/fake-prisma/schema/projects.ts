@@ -3,12 +3,13 @@ import { defineModels } from './define-models'
 export const projectModels = defineModels({
   project: {
     table: 'projects',
-    unique: [['workspaceId', 'key']],
+    unique: [['workspaceId', 'key'], ['iconFileId']],
     generate: ['id', 'createdAt', 'updatedAt'],
     defaults: () => ({
       description: '',
       taskCounter: 0,
       archivedAt: null,
+      iconFileId: null,
       sprintsEnabled: false,
       sprintCounter: 0,
     }),

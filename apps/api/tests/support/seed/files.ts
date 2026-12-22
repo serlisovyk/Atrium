@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { File } from '@common/prisma/generated/client'
+import type { File, Project } from '@common/prisma/generated/client'
 import { db } from '@tests/support/fake-prisma'
 
 export function addFile(fields: Partial<File> = {}) {
@@ -42,6 +42,36 @@ export function giveAvatar(userId: string) {
   const user = db.users.find(({ id }) => id === userId)
 
   if (user) user.avatarFileId = file.id
+
+  return file
+}
+
+export function addIconFile(workspaceId: string, fields: Partial<File> = {}) {
+  return addFile({
+    workspaceId,
+    purpose: 'workspace_icon',
+    key: `workspaces/${workspaceId}/${randomUUID()}`,
+    name: 'logo.png',
+    mime: 'image/webp',
+    status: 'ready',
+    ...fields,
+  })
+}
+
+export function giveWorkspaceIcon(workspaceId: string) {
+  const file = addIconFile(workspaceId)
+
+  const workspace = db.workspaces.find(({ id }) => id === workspaceId)
+
+  if (workspace) workspace.iconFileId = file.id
+
+  return file
+}
+
+export function giveProjectIcon(project: Project) {
+  const file = addIconFile(project.workspaceId, { purpose: 'project_icon' })
+
+  project.iconFileId = file.id
 
   return file
 }

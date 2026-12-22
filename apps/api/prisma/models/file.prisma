@@ -14,7 +14,9 @@ model File {
   releasedAt DateTime? @map("released_at") @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  avatarOf User? @relation("UserAvatar")
+  avatarOf        User?      @relation("UserAvatar")
+  workspaceIconOf Workspace? @relation("WorkspaceIcon")
+  projectIconOf   Project?   @relation("ProjectIcon")
 
   @@index([status, createdAt])
   @@index([workspaceId])

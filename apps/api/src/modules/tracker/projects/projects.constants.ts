@@ -1,3 +1,4 @@
+import { ICON_FILE_SELECT } from '@modules/platform/files/icons'
 import { ACTIVE_TASK } from '@modules/tracker/tasks/active'
 
 export const STATUS_SOURCE_NOT_FOUND_MESSAGE =
@@ -27,10 +28,17 @@ export const PROJECT_SELECT = {
   updatedAt: true,
 } as const
 
-export const PROJECT_LIST_SELECT = {
+export const PROJECT_WITH_ICON_SELECT = {
   ...PROJECT_SELECT,
+  iconFile: ICON_FILE_SELECT,
+} as const
+
+export const PROJECT_LIST_SELECT = {
+  ...PROJECT_WITH_ICON_SELECT,
   _count: { select: { tasks: { where: ACTIVE_TASK } } },
 } as const
+
+export const PROJECT_ICON_SELECT = { id: true, iconFile: ICON_FILE_SELECT } as const
 
 export const PROJECT_REF_SELECT = { id: true, name: true, key: true } as const
 

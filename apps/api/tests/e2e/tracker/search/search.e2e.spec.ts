@@ -98,7 +98,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
           ],
         },
       ],
-      projects: [PROJECT_ROW],
+      projects: [{ ...PROJECT_ROW, iconUrl: null }],
       comments: [
         {
           id: ID,

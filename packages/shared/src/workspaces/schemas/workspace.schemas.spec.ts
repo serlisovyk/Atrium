@@ -15,12 +15,25 @@ const WORKSPACE = {
   name: 'Мій простір',
   slug: 'mii-prostir',
   role: 'owner',
+  iconUrl: null,
   createdAt: '2026-12-05T10:00:00.000Z',
 }
 
 describe('workspaceSchema', () => {
   test('accepts a workspace with the role of the caller', () => {
     expect(workspaceSchema.parse(WORKSPACE)).toEqual(WORKSPACE)
+  })
+
+  test('carries the link of the icon', () => {
+    const iconUrl = 'http://localhost:8333/atrium/workspaces/w/a'
+
+    expect(workspaceSchema.parse({ ...WORKSPACE, iconUrl }).iconUrl).toBe(iconUrl)
+  })
+
+  test('rejects a workspace without the field of the icon', () => {
+    const workspace = { ...WORKSPACE, iconUrl: undefined }
+
+    expect(workspaceSchema.safeParse(workspace).success).toBe(false)
   })
 
   test.each(['owner', 'admin', 'member', 'guest'])('accepts the role %s', (role) => {
@@ -57,6 +70,7 @@ describe('workspaceParamsSchema', () => {
 })
 
 const RESPONSE_WORKSPACE = {
+  iconUrl: null,
   id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
   name: 'Team',
   slug: 'team',
@@ -77,6 +91,7 @@ describe('workspaceResponseSchema', () => {
 })
 
 const LIST_WORKSPACE = {
+  iconUrl: null,
   id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
   name: 'Team',
   slug: 'team',

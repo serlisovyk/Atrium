@@ -3,6 +3,9 @@ model Workspace {
   name String
   slug String @unique
 
+  iconFileId String? @unique @map("icon_file_id") @db.Uuid
+  iconFile   File?   @relation("WorkspaceIcon", fields: [iconFileId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

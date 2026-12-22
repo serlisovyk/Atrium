@@ -5,6 +5,7 @@ export const WORKSPACE: Workspace = {
   name: 'Ada Lab',
   slug: 'ada-lab',
   role: 'owner',
+  iconUrl: null,
   createdAt: '2026-12-05T10:00:00.000Z',
 }
 
@@ -13,5 +14,6 @@ export const SECOND_WORKSPACE: Workspace = {
   name: 'Study Group',
   slug: 'study-group',
   role: 'member',
+  iconUrl: null,
   createdAt: '2026-12-05T11:00:00.000Z',
 }

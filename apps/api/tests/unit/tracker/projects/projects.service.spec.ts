@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { SavedService } from '@modules/activity/saved'
 import { UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
+import { IconUrlsService } from '@modules/platform/files/icons'
 import { LabelsService } from '@modules/tracker/labels'
 import { ProjectsService } from '@modules/tracker/projects'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
@@ -27,6 +28,7 @@ beforeAll(async () => {
       ProjectsRepository,
       ProjectsSetupService,
       { provide: PrismaService, useValue: fakePrisma },
+      { provide: IconUrlsService, useValue: {} },
       { provide: AuditService, useValue: {} },
       { provide: EventEmitter2, useValue: {} },
       { provide: TaskTimersService, useValue: {} },

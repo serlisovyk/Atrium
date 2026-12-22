@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common'
 import type { SearchQuery, SearchResponse } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
+import { ProjectsService } from '@modules/tracker/projects'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { SearchRepository } from './search.repository'
-import { parseSearchQuery, toSearchComment, toSearchTask } from './search.utils'
+import {
+  parseSearchQuery,
+  toSearchComment,
+  toSearchProject,
+  toSearchTask,
+} from './search.utils'
 import { NO_SEARCH_RESULTS } from './search.constants'
 
 @Injectable()
@@ -11,6 +17,7 @@ export class SearchService {
   constructor(
     private readonly searchRepository: SearchRepository,
     private readonly usersService: UsersService,
+    private readonly projectsService: ProjectsService,
   ) {}
 
   async search(
@@ -38,9 +45,14 @@ export class SearchService {
       comments.map(({ authorId }) => authorId),
     )
 
+    const iconUrls = await this.projectsService.findIconUrls(
+      context.workspace.id,
+      projects.map(({ id }) => id),
+    )
+
     return {
       tasks: tasks.map(toSearchTask),
-      projects,
+      projects: projects.map((row) => toSearchProject(row, iconUrls)),
       comments: comments.map((row) => toSearchComment(row, authors)),
     }
   }
