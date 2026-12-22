@@ -397,13 +397,24 @@ export function stubTasksApi(
           return errorResponse(400, 'BAD_REQUEST', { labelIds: 'INVALID' })
         }
 
-        if (!canUpdate(task, Object.keys(body))) {
+        const { expectedUpdatedAt, ...changes } = body
+
+        if (!canUpdate(task, Object.keys(changes))) {
           return errorResponse(403, 'FORBIDDEN')
+        }
+
+        const isStale =
+          expectedUpdatedAt !== undefined && expectedUpdatedAt !== task.updatedAt
+
+        if (isStale) {
+          return errorResponse(409, 'TASK_EDIT_CONFLICT', {
+            task: { ...task, isSaved: false, isWatching: false, watcherCount: 0 },
+          })
         }
 
         const updated: Task = {
           ...task,
-          ...body,
+          ...changes,
           updatedAt: new Date(Date.parse(task.updatedAt) + 1000).toISOString(),
         }
 

@@ -4,8 +4,14 @@ import { useShowToast } from '@shared/toast'
 import { useWorkspace } from '@features/workspaces'
 import { useUpdateTaskMutation } from '../../queries'
 import { taskFormSchema } from '../../schemas'
-import type { SaveTaskFieldResult, TaskFieldName, TaskFormValues } from '../../types'
+import type {
+  SaveTaskFieldResult,
+  TaskFieldName,
+  TaskFormValues,
+  TaskTextBase,
+} from '../../types'
 import { toTaskFormValues, toUpdateTaskRequest } from '../../utils'
+import { getConflictTask } from '../../utils/get-conflict-task'
 import { useEstimateUnits } from '../use-estimate-units'
 
 export function useSaveTaskField(task: Task, projectKey: string) {
@@ -22,6 +28,7 @@ export function useSaveTaskField(task: Task, projectKey: string) {
   const saveField = async (
     name: TaskFieldName,
     value: string,
+    base?: TaskTextBase,
   ): Promise<SaveTaskFieldResult> => {
     const values: TaskFormValues = {
       ...toTaskFormValues(task, units),
@@ -36,19 +43,24 @@ export function useSaveTaskField(task: Task, projectKey: string) {
       return { failure: issue?.message ?? FIELD_ERROR_CODE.INVALID, isSaved: false }
     }
 
-    const request = toUpdateTaskRequest(parsed.data, task)
+    const compared = base ? { ...task, [base.field]: base.text } : task
+    const request = toUpdateTaskRequest(parsed.data, compared)
 
     if (Object.keys(request).length === 0) return { isSaved: true }
 
     try {
-      await updateTask({ number: task.number, request })
-    } catch {
+      const saved = await updateTask({ number: task.number, request, base })
+
+      return { isSaved: true, updatedAt: saved.task.updatedAt }
+    } catch (error) {
+      const conflictTask = getConflictTask(error)
+
+      if (conflictTask) return { isSaved: false, conflictTask }
+
       showToast(t('tasks.saveError'))
 
       return { isSaved: false }
     }
-
-    return { isSaved: true }
   }
 
   return { saveField }

@@ -11,9 +11,11 @@ import type {
   CreateTaskRequest,
   CreateTimeEntryRequest,
   StartTimerRequest,
+  Task,
   TaskCommentRequest,
   TaskLinksResponse,
   TasksResponse,
+  UpdateTaskRequest,
 } from '@atrium/shared'
 import { parseApiError } from '@shared/api'
 import { API_QUERY_KEYS } from '@shared/config'
@@ -26,13 +28,17 @@ import type {
   CreateTaskFromTemplateVariables,
   MoveTaskStatusVariables,
   TaskLinksContext,
+  TaskTextBase,
   UpdateCommentVariables,
   UpdateTaskVariables,
   UpdateTimeEntryVariables,
 } from '../types'
+import { getConflictTask } from '../utils/get-conflict-task'
+import { getExpectedUpdatedAt } from '../utils/get-expected-updated-at'
 import { patchTask } from '../utils/patch-task'
 import { addTaskLink, removeTaskLink } from '../utils/patch-task-links'
 import { parseTaskKey } from '../utils/parse-task-key'
+import { replaceTask } from '../utils/replace-task'
 import { toLinkRequest } from '../utils/to-link-request'
 
 export function tasksQueryOptions(slug: string, key: string) {
@@ -77,32 +83,67 @@ export function useTaskTemplatesQuery(slug: string, key: string) {
 export function useUpdateTaskMutation(slug: string, key: string) {
   const queryClient = useQueryClient()
 
+  const queryKey = API_QUERY_KEYS.projectTasks(slug, key)
+
+  const patchList = (patch: (list: TasksResponse) => TasksResponse) => {
+    queryClient.setQueryData<TasksResponse>(queryKey, (list) => list && patch(list))
+  }
+
+  const patchFields = (number: number, request: UpdateTaskRequest) => {
+    patchList((list) => ({
+      ...list,
+      tasks: patchTask(list.tasks, number, request),
+    }))
+  }
+
+  const takeTask = (task: Task) => {
+    patchList((list) => ({ ...list, tasks: replaceTask(list.tasks, task) }))
+  }
+
+  const saveText = (
+    number: number,
+    request: UpdateTaskRequest,
+    base: TaskTextBase,
+  ) => {
+    const list = queryClient.getQueryData<TasksResponse>(queryKey)
+    const task = list?.tasks.find((item) => item.number === number)
+    const expectedUpdatedAt = getExpectedUpdatedAt(task, base)
+
+    patchFields(number, request)
+
+    return tasksService.update(slug, key, number, {
+      ...request,
+      expectedUpdatedAt,
+    })
+  }
+
   const { mutateAsync: updateTask, isPending } = useMutation({
-    mutationFn: ({ number, request }: UpdateTaskVariables) => {
+    mutationFn: ({ number, request, base }: UpdateTaskVariables) => {
+      if (base) return saveText(number, request, base)
+
       return tasksService.update(slug, key, number, request)
     },
-    onMutate: async ({ number, request }) => {
-      const queryKey = API_QUERY_KEYS.projectTasks(slug, key)
-
+    onMutate: async ({ number, request, base }) => {
       await queryClient.cancelQueries({ queryKey, exact: true })
 
       const previousList = queryClient.getQueryData<TasksResponse>(queryKey)
 
-      queryClient.setQueryData<TasksResponse>(queryKey, (list) => {
-        if (!list) return list
-
-        return { ...list, tasks: patchTask(list.tasks, number, request) }
-      })
+      if (!base) patchFields(number, request)
 
       return { previousList }
     },
-    onError: (_error, _variables, context) => {
-      queryClient.setQueryData<TasksResponse>(
-        API_QUERY_KEYS.projectTasks(slug, key),
-        context?.previousList,
-      )
+    onError: (error, _variables, context) => {
+      queryClient.setQueryData<TasksResponse>(queryKey, context?.previousList)
+
+      const conflictTask = getConflictTask(error)
+
+      if (conflictTask) takeTask(conflictTask)
+
+      void queryClient.invalidateQueries({ queryKey })
     },
-    meta: { invalidates: [API_QUERY_KEYS.projectTasks(slug, key)] },
+    onSuccess: ({ task }) => takeTask(task),
+    scope: { id: `task-update.${slug}.${key}` },
+    meta: { invalidates: [queryKey] },
   })
 
   return { updateTask, isPending }

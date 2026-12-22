@@ -17,6 +17,8 @@ The "New task" button in the project header or the `C` key on a project page. On
 
 In a task that already exists every field is saved on its own, right after the change.
 
+If someone else changed the title or the description while you were editing it, your text does not silently overwrite theirs: a warning "Someone else changed this task" appears at the field, and your text stays in the field and in the draft. While the warning is on screen, that field is not saved. "Show the new version" puts their text in the field (yours comes back with "Bring my text back"), "Save my version" writes yours. A field you have not changed simply shows the new version.
+
 ## Estimate
 
 The estimate is written in hours and minutes: `1h 30m` or `1г 30хв`; both forms work in both languages. Hours only (`2h`) or minutes only (`45m`) are fine. The minutes are a multiple of 15, the largest estimate is 40 hours. The list of suggestions holds ready values from 15 minutes to 8 hours.

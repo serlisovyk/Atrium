@@ -5,6 +5,7 @@ export {
   labelIdsFormSchema,
   pointsFormSchema,
   subtaskFormSchema,
+  taskEditConflictSchema,
   taskFormSchema,
   taskLinkFormSchema,
   templateTaskFormSchema,

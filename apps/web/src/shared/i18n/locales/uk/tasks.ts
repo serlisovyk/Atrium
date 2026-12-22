@@ -13,6 +13,13 @@ export const tasks = {
   description: {
     empty: 'Опису немає',
   },
+  editConflict: {
+    message: 'Задачу змінив інший учасник',
+    showNew: 'Показати нову версію',
+    keepMine: 'Зберегти мою версію',
+    setAside: 'Ваш текст збережено в чернетці',
+    restore: 'Повернути мій текст',
+  },
   labels: {
     add: 'Додати мітку',
     none: 'Міток немає',

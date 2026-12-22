@@ -32,7 +32,10 @@ async function renderTask() {
 }
 
 describe('TaskTitle', () => {
-  beforeEach(() => stubMatchMedia(true))
+  beforeEach(() => {
+    stubMatchMedia(true)
+    localStorage.clear()
+  })
 
   test('saves the trimmed title when the focus leaves and shows it in the list behind', async () => {
     const { title, fetchMock } = await renderTask()
@@ -43,7 +46,9 @@ describe('TaskTitle', () => {
     expect(
       await screen.findByText('Draw the new footer', { selector: 'p a' }),
     ).toBeVisible()
-    expect(await patchesOf(fetchMock)).toEqual([{ title: 'Draw the new footer' }])
+    expect(await patchesOf(fetchMock)).toEqual([
+      { title: 'Draw the new footer', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+    ])
   })
 
   test('saves on Enter and does not add a line', async () => {
@@ -55,7 +60,9 @@ describe('TaskTitle', () => {
     const isDefaultKept = fireEvent.keyDown(title, { key: 'Enter' })
 
     await waitFor(async () =>
-      expect(await patchesOf(fetchMock)).toEqual([{ title: 'Draw the new footer' }]),
+      expect(await patchesOf(fetchMock)).toEqual([
+        { title: 'Draw the new footer', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+      ]),
     )
     expect(isDefaultKept).toBe(false)
     expect(title).not.toHaveFocus()
@@ -107,7 +114,7 @@ describe('TaskTitle', () => {
     await waitFor(() => expect(title).toHaveValue('Draw the footer'))
   })
 
-  test('does not take a foreign title while it has the focus, takes it after', async () => {
+  test('takes a foreign title while it has the focus and was not edited', async () => {
     const { title, replaceTask } = await renderTask()
 
     act(() => title.focus())
@@ -127,10 +134,6 @@ describe('TaskTitle', () => {
     expect(
       await screen.findByText('Renamed elsewhere', { selector: 'p a' }),
     ).toBeVisible()
-    expect(title).toHaveValue('Draw the footer')
-
-    act(() => title.blur())
-
     await waitFor(() => expect(title).toHaveValue('Renamed elsewhere'))
   })
 
@@ -141,7 +144,9 @@ describe('TaskTitle', () => {
     clickCloseButton()
 
     await waitFor(async () =>
-      expect(await patchesOf(fetchMock)).toEqual([{ title: 'Draw the new footer' }]),
+      expect(await patchesOf(fetchMock)).toEqual([
+        { title: 'Draw the new footer', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+      ]),
     )
   })
 })

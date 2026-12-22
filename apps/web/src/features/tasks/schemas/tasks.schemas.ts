@@ -3,10 +3,12 @@ import {
   FIELD_ERROR_CODE,
   createTaskRequestSchema,
   createTimeEntryRequestSchema,
+  ERROR_CODE,
   taskCommentRequestSchema,
   taskKeySchema,
   taskLinkGroupSchema,
   TASK_LABELS_MAX,
+  taskWithWatchSchema,
 } from '@atrium/shared'
 import { NO_SPRINT_VALUE, TASK_POINTS_VALUES } from '../constants'
 import { parseDuration, parseEstimate, toTaskKey } from '../utils'
@@ -79,5 +81,12 @@ export const taskLinkFormSchema = z.object({
     if (taskKeySchema.safeParse(key).success) return
 
     context.addIssue({ code: 'custom', message: FIELD_ERROR_CODE.INVALID })
+  }),
+})
+
+export const taskEditConflictSchema = z.object({
+  error: z.object({
+    code: z.literal(ERROR_CODE.TASK_EDIT_CONFLICT),
+    details: z.object({ task: taskWithWatchSchema }),
   }),
 })

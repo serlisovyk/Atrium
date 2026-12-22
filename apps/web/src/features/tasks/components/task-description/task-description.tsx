@@ -4,6 +4,8 @@ import { SegmentedSwitch } from '@atrium/ui'
 import { DraftNote } from '@shared/drafts'
 import { Markdown } from '@shared/markdown'
 import { useTaskDescription } from '../../hooks'
+import { TaskEditConflict } from '../task-edit-conflict'
+import { TaskSetAsideNote } from '../task-set-aside-note'
 import type { TaskDescriptionMode, TaskDescriptionProps } from '../../types'
 import styles from './task-description.module.css'
 
@@ -20,9 +22,15 @@ export function TaskDescription(props: TaskDescriptionProps) {
     error,
     isEditing,
     isRestored,
+    isConflicting,
+    isSetAside,
+    sectionRef,
     change,
     changeMode,
     toggle,
+    showNew,
+    keepMine,
+    restore,
     cancelEditing,
     handleBlur,
     handleKeyDown,
@@ -32,6 +40,7 @@ export function TaskDescription(props: TaskDescriptionProps) {
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={headingId}
       className={styles.description}
       onBlur={handleBlur}
@@ -73,6 +82,10 @@ export function TaskDescription(props: TaskDescriptionProps) {
       {!isEditing && !hasValue && (
         <p className={styles.empty}>{t('tasks.description.empty')}</p>
       )}
+      {isConflicting && (
+        <TaskEditConflict onShowNew={showNew} onKeepMine={keepMine} />
+      )}
+      {isSetAside && <TaskSetAsideNote onRestore={restore} />}
       {error && (
         <p id={errorId} role="alert" className={styles.error}>
           {error}

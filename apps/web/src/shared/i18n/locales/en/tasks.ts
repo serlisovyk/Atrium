@@ -16,6 +16,13 @@ export const tasks = {
   description: {
     empty: 'No description',
   },
+  editConflict: {
+    message: 'Someone else changed this task',
+    showNew: 'Show the new version',
+    keepMine: 'Save my version',
+    setAside: 'Your text is kept as a draft',
+    restore: 'Bring my text back',
+  },
   labels: {
     add: 'Add a label',
     none: 'No labels',

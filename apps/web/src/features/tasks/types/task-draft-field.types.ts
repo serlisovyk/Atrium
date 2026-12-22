@@ -1,1 +1,1 @@
-export type TaskDraftField = 'comment' | 'description'
+export type TaskDraftField = 'comment' | 'description' | 'title'

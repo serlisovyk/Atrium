@@ -1,9 +1,7 @@
-import { useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { isSendShortcut } from '@shared/forms'
 import type { TaskDescriptionMode, TaskDescriptionProps } from '../../types'
-import { useSaveTaskField } from '../use-save-task-field'
-import { useTaskDraft } from '../use-task-draft'
-import { useTaskField } from '../use-task-field'
+import { useTaskTextField } from '../use-task-text-field'
 
 export function useTaskDescription({
   task,
@@ -11,20 +9,22 @@ export function useTaskDescription({
   canEdit,
 }: TaskDescriptionProps) {
   const {
-    restored,
-    save: saveDraft,
-    discard: discardDraft,
-  } = useTaskDraft(task, 'description')
+    value,
+    error,
+    isDirty,
+    isConflicting,
+    isSetAside,
+    hold,
+    change,
+    commit,
+    select,
+    discard,
+    showNewValue,
+    keepValue,
+    restoreValue,
+  } = useTaskTextField({ task, projectKey, name: 'description', canEdit })
 
-  const { value, error, isDirty, hold, change, commit, discard } = useTaskField({
-    task,
-    projectKey,
-    name: 'description',
-    restoredValue: canEdit ? (restored ?? undefined) : undefined,
-    onSaved: discardDraft,
-  })
-
-  const { saveField } = useSaveTaskField(task, projectKey)
+  const sectionRef = useRef<HTMLElement>(null)
 
   const [mode, setMode] = useState<TaskDescriptionMode>(isDirty ? 'edit' : 'view')
   const [isRestored, setIsRestored] = useState(isDirty)
@@ -43,14 +43,8 @@ export function useTaskDescription({
 
   const cancelEditing = () => {
     discard()
-    discardDraft()
     setIsRestored(false)
     setMode('view')
-  }
-
-  const changeText = (nextValue: string) => {
-    change(nextValue)
-    saveDraft(nextValue === task.description ? '' : nextValue)
   }
 
   const changeMode = (nextMode: TaskDescriptionMode) => {
@@ -58,8 +52,28 @@ export function useTaskDescription({
     else finishEditing()
   }
 
-  const toggle = (description: string) => {
-    void saveField('description', description)
+  const focusField = () => {
+    sectionRef.current
+      ?.querySelector<HTMLElement>('textarea, input:checked')
+      ?.focus()
+  }
+
+  const showNew = () => {
+    showNewValue()
+    setIsRestored(false)
+    focusField()
+  }
+
+  const keepMine = () => {
+    keepValue()
+    focusField()
+  }
+
+  const restore = () => {
+    restoreValue()
+    hold()
+    setMode('edit')
+    focusField()
   }
 
   const handleBlur = (event: FocusEvent<HTMLElement>) => {
@@ -86,10 +100,16 @@ export function useTaskDescription({
     value,
     error,
     isEditing,
-    isRestored: isRestored && isDirty,
-    change: changeText,
+    isRestored: isRestored && isDirty && !isConflicting,
+    isConflicting,
+    isSetAside,
+    sectionRef,
+    change,
     changeMode,
-    toggle,
+    toggle: select,
+    showNew,
+    keepMine,
+    restore,
     cancelEditing,
     handleBlur,
     handleKeyDown,

@@ -112,7 +112,9 @@ describe('TaskDescription', () => {
     fireEvent.blur(editor)
 
     await waitFor(async () =>
-      expect(await patchesOf(fetchMock)).toEqual([{ description: '# Plan' }]),
+      expect(await patchesOf(fetchMock)).toEqual([
+        { description: '# Plan', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+      ]),
     )
     expect(
       await dialog.findByRole('heading', { level: 1, name: 'Plan' }),
@@ -129,7 +131,9 @@ describe('TaskDescription', () => {
     fireEvent.keyDown(editor, { key: 'Enter', ctrlKey: true })
 
     await waitFor(async () =>
-      expect(await patchesOf(fetchMock)).toEqual([{ description: 'Notes' }]),
+      expect(await patchesOf(fetchMock)).toEqual([
+        { description: 'Notes', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+      ]),
     )
     expect(dialog.queryByRole('textbox', EDITOR)).toBeNull()
   })
@@ -141,7 +145,9 @@ describe('TaskDescription', () => {
     fireEvent.click(section(dialog).getByRole('radio', VIEW))
 
     await waitFor(async () =>
-      expect(await patchesOf(fetchMock)).toEqual([{ description: 'Notes' }]),
+      expect(await patchesOf(fetchMock)).toEqual([
+        { description: 'Notes', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+      ]),
     )
   })
 
@@ -182,7 +188,9 @@ describe('TaskDescription', () => {
     clickCloseButton()
 
     await waitFor(async () =>
-      expect(await patchesOf(fetchMock)).toEqual([{ description: 'Half-written' }]),
+      expect(await patchesOf(fetchMock)).toEqual([
+        { description: 'Half-written', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+      ]),
     )
   })
 
@@ -322,7 +330,9 @@ describe('TaskDescription', () => {
       fireEvent.blur(dialog.getByRole('textbox', EDITOR))
 
       await waitFor(async () =>
-        expect(await patchesOf(fetchMock)).toEqual([{ description: 'Final text' }]),
+        expect(await patchesOf(fetchMock)).toEqual([
+          { description: 'Final text', expectedUpdatedAt: FOOTER_TASK.updatedAt },
+        ]),
       )
       await waitFor(() => expect(storedText()).toBeNull())
       expect(dialog.queryByText('Відновлено чернетку')).toBeNull()
@@ -346,7 +356,7 @@ describe('TaskDescription', () => {
 
       await waitFor(async () =>
         expect(await patchesOf(fetchMock)).toEqual([
-          { description: 'Half-written' },
+          { description: 'Half-written', expectedUpdatedAt: FOOTER_TASK.updatedAt },
         ]),
       )
       await waitFor(() => expect(storedText()).toBeNull())
@@ -386,6 +396,7 @@ describe('TaskDescription', () => {
           {
             description:
               '- [ ] Write a test\n- [x] Read the issue\n- [x] Write a test',
+            expectedUpdatedAt: STEPS.updatedAt,
           },
         ]),
       )
@@ -410,10 +421,12 @@ describe('TaskDescription', () => {
           {
             description:
               '- [ ] Write a test\n- [ ] Read the issue\n- [ ] Write a test',
+            expectedUpdatedAt: STEPS.updatedAt,
           },
           {
             description:
               '- [x] Write a test\n- [ ] Read the issue\n- [ ] Write a test',
+            expectedUpdatedAt: '2026-12-08T10:00:01.000Z',
           },
         ]),
       )

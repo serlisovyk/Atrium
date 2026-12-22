@@ -1,4 +1,5 @@
 import type { Task } from '@atrium/shared'
+import type { DraftBase } from '@shared/drafts'
 import type { TaskFieldName } from './task-field-name.types'
 
 export interface UseTaskFieldProps {
@@ -6,5 +7,6 @@ export interface UseTaskFieldProps {
   projectKey: string
   name: TaskFieldName
   restoredValue?: string
+  restoredBase?: DraftBase
   onSaved?: () => void
 }
