@@ -549,3 +549,5 @@ Read only the plan of the feature you change.
   Prisma pins a fixed version, the steps.
 - [API: MCP status tools](2026-12-22-my-548-mcp-status-tools.md): MY-548, five tools over the status
   services, a status by its name, the steps.
+- [API: file storage](2026-12-22-my-550-api-file-storage.md): MY-550, the S3 module, its variables,
+  SeaweedFS for development and CI, the health check left alone, the steps.
