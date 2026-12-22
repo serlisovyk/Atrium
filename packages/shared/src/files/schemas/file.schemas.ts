@@ -94,3 +94,5 @@ export const fileLinkSchema = z.object({
 export const fileLinksResponseSchema = z.object({
   links: z.array(fileLinkSchema),
 })
+
+export const setIconRequestSchema = z.object({ fileId: z.uuid() })

@@ -94,9 +94,21 @@ function applyAvatarLock({ values }: RawStatement): unknown[] {
     .map(({ avatarFileId }) => ({ avatarFileId }))
 }
 
+function applyIconLock({ sql, values }: RawStatement): unknown[] {
+  const rows = sql.includes('"projects"') ? db.projects : db.workspaces
+
+  return rows
+    .filter(({ id }) => id === values[0])
+    .map(({ iconFileId }) => ({ iconFileId }))
+}
+
 function applyRawQuery(query: unknown): unknown[] {
   if (isRawStatement(query) && query.sql.includes('"avatar_file_id"')) {
     return applyAvatarLock(query)
+  }
+
+  if (isRawStatement(query) && query.sql.includes('"icon_file_id"')) {
+    return applyIconLock(query)
   }
 
   if (isRawStatement(query) && query.sql.includes('DELETE FROM task_timers')) {

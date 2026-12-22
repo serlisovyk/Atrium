@@ -8,6 +8,7 @@ import {
   fileLinksResponseSchema,
   fileParamsSchema,
   fileResponseSchema,
+  setIconRequestSchema,
   workspaceFileParamsSchema,
 } from './file.schemas'
 
@@ -203,5 +204,17 @@ describe('fileLinksResponseSchema', () => {
     })
 
     expect(parsed).toEqual({ links: [link] })
+  })
+})
+
+describe('setIconRequestSchema', () => {
+  test('takes the id of a file and nothing else', () => {
+    expect(setIconRequestSchema.parse({ fileId: ID, name: 'x' })).toEqual({
+      fileId: ID,
+    })
+  })
+
+  test.each([{}, { fileId: 'icon' }])('rejects %j', (body) => {
+    expect(setIconRequestSchema.safeParse(body).success).toBe(false)
   })
 })

@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common'
 import { WORKSPACE_ROLE } from '@atrium/shared'
@@ -19,13 +20,19 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { WorkspacesCreateService } from './workspaces-create.service'
+import { WorkspacesIconService } from './workspaces-icon.service'
 import { WorkspacesService } from './workspaces.service'
 import {
   CreateWorkspaceRequestDto,
   DeleteWorkspaceRequestDto,
+  SetWorkspaceIconRequestDto,
   TransferWorkspaceRequestDto,
   UpdateWorkspaceRequestDto,
 } from './workspaces.dto'
+import {
+  WorkspacesRemoveIconDocs,
+  WorkspacesSetIconDocs,
+} from './workspaces-icon.swagger'
 import {
   WorkspacesAuditDocs,
   WorkspacesCreateDocs,
@@ -43,6 +50,7 @@ export class WorkspacesController {
   constructor(
     private readonly workspacesService: WorkspacesService,
     private readonly workspacesCreateService: WorkspacesCreateService,
+    private readonly workspacesIconService: WorkspacesIconService,
   ) {}
 
   @WorkspacesCreateDocs()
@@ -97,6 +105,28 @@ export class WorkspacesController {
     @Body() body: UpdateWorkspaceRequestDto,
   ) {
     return this.workspacesService.change(user.id, context, body)
+  }
+
+  @WorkspacesSetIconDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @Put(':slug/icon')
+  setIcon(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Body() { fileId }: SetWorkspaceIconRequestDto,
+  ) {
+    return this.workspacesIconService.setIcon(user.id, context, fileId)
+  }
+
+  @WorkspacesRemoveIconDocs()
+  @WorkspaceMember(...WORKSPACE_EDITOR_ROLES)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':slug/icon')
+  async removeIcon(
+    @CurrentUser() user: AuthUser,
+    @CurrentWorkspace() context: WorkspaceContext,
+  ) {
+    await this.workspacesIconService.removeIcon(user.id, context)
   }
 
   @WorkspacesAuditDocs()

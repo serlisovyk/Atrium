@@ -2,6 +2,7 @@ import { createZodDto } from 'nestjs-zod'
 import {
   createWorkspaceRequestSchema,
   deleteWorkspaceRequestSchema,
+  setIconRequestSchema,
   transferWorkspaceRequestSchema,
   updateWorkspaceRequestSchema,
   workspaceResponseSchema,
@@ -15,6 +16,8 @@ export class CreateWorkspaceRequestDto extends createZodDto(
 export class DeleteWorkspaceRequestDto extends createZodDto(
   deleteWorkspaceRequestSchema,
 ) {}
+
+export class SetWorkspaceIconRequestDto extends createZodDto(setIconRequestSchema) {}
 
 export class TransferWorkspaceRequestDto extends createZodDto(
   transferWorkspaceRequestSchema,

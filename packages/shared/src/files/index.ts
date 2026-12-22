@@ -13,6 +13,7 @@ export {
   fileLinksResponseSchema,
   fileParamsSchema,
   fileResponseSchema,
+  setIconRequestSchema,
   workspaceFileParamsSchema,
 } from './schemas'
 export type {

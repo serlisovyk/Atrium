@@ -9,5 +9,6 @@ export {
   filePurposeSchema,
   fileResponseSchema,
   fileSchema,
+  setIconRequestSchema,
   workspaceFileParamsSchema,
 } from './file.schemas'

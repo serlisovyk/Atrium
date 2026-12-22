@@ -617,6 +617,7 @@ export {
   fileParamsSchema,
   fileResponseSchema,
   IMAGE_MIME_TYPES,
+  setIconRequestSchema,
   TEXT_MIME_TYPES,
   workspaceFileParamsSchema,
   type CreateAccountFileRequest,

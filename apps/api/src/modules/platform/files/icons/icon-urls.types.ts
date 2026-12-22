@@ -11,3 +11,7 @@ export interface IconLink {
 }
 
 export type WithIconUrl<Row extends WithIconFile> = Omit<Row, 'iconFile'> & IconLink
+
+export interface LockedIcon {
+  iconFileId: string | null
+}

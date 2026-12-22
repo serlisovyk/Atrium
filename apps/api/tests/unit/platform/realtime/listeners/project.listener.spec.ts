@@ -58,6 +58,7 @@ describe('ProjectListener', () => {
       workspaceId: WORKSPACE_ID,
       projectId: PROJECT_ID,
       userIds: ['user-1', 'user-2'],
+      iconFileId: null,
     })
 
     expect(publishToWorkspace).toHaveBeenCalledWith(

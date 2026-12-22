@@ -30,6 +30,7 @@ function project(workspace: string, key: string) {
   return {
     root: base,
     archive: `${base}/archive`,
+    icon: `${base}/icon`,
     restore: `${base}/restore`,
     board: `${base}/board`,
     analytics: `${base}/analytics`,
@@ -63,6 +64,7 @@ function workspace(slug: string) {
     transfer: `${base}/transfer`,
     audit: `${base}/audit`,
     search: `${base}/search`,
+    icon: `${base}/icon`,
     files: `${base}/files`,
     fileConfirm: (id: string) => `${base}/files/${id}/confirm`,
     fileLinks: `${base}/files/links`,

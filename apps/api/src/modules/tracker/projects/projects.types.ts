@@ -51,6 +51,7 @@ export interface ProjectDeletedPayload {
   workspaceId: string
   projectId: string
   userIds: string[]
+  iconFileId: string | null
 }
 
 export type ListProjectsToolInput = z.infer<typeof listProjectsToolSchema>

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type { UpdateWorkspaceRequest } from '@atrium/shared'
-import type { IconFile } from '@modules/platform/files/icons'
+import type { IconFile, LockedIcon } from '@modules/platform/files/icons'
 import {
   WORKSPACE_SELECT,
   WORKSPACE_WITH_ICON_SELECT,
@@ -8,6 +8,7 @@ import {
   type WorkspaceWithIconRow,
 } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
+import { lockWorkspaceIcon } from './workspaces.sql'
 import { WORKSPACE_ICON_SELECT } from './workspaces.constants'
 import type { NewWorkspace } from './workspaces.types'
 
@@ -37,6 +38,20 @@ export class WorkspacesRepository {
     })
 
     return workspace?.iconFile ?? null
+  }
+
+  async lockIcon(id: string): Promise<LockedIcon | null> {
+    const [row] = await this.prisma.db.$queryRaw<LockedIcon[]>(lockWorkspaceIcon(id))
+
+    return row ?? null
+  }
+
+  async updateIconFile(id: string, iconFileId: string | null): Promise<void> {
+    await this.prisma.db.workspace.update({
+      where: { id },
+      data: { iconFileId },
+      select: { id: true },
+    })
   }
 
   async delete(id: string): Promise<void> {

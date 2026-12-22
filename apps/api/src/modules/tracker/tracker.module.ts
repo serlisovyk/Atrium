@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 import { LabelsModule } from '@modules/tracker/labels'
 import { ProjectsModule } from '@modules/tracker/projects'
 import { ProjectAnalyticsModule } from '@modules/tracker/projects/analytics'
+import { ProjectIconModule } from '@modules/tracker/projects/icon'
 import { SampleProjectModule } from '@modules/tracker/projects/sample'
 import { TimeReportModule } from '@modules/tracker/projects/time-report'
 import { SearchModule } from '@modules/tracker/search'
@@ -21,6 +22,7 @@ import { TimeEntriesModule } from '@modules/tracker/time-entries'
   imports: [
     ProjectsModule,
     ProjectAnalyticsModule,
+    ProjectIconModule,
     TimeReportModule,
     StatusesModule,
     LabelsModule,

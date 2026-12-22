@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type { UpdateProjectRequest } from '@atrium/shared'
-import type { IconFile } from '@modules/platform/files/icons'
+import type { IconFile, LockedIcon } from '@modules/platform/files/icons'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { lockProject } from './projects.sql'
@@ -135,8 +135,11 @@ export class ProjectsRepository {
     })
   }
 
-  async delete(id: string): Promise<void> {
-    await this.prisma.db.project.delete({ where: { id } })
+  delete(id: string): Promise<LockedIcon> {
+    return this.prisma.db.project.delete({
+      where: { id },
+      select: { iconFileId: true },
+    })
   }
 
   countGuestsOfProject(projectId: string): Promise<number> {

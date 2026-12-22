@@ -165,6 +165,7 @@ describe('project events on the bus', () => {
         workspaceId: teamId,
         projectId: project.id,
         userIds: expect.arrayContaining([users[OWNER].id, users[GUEST].id]),
+        iconFileId: null,
       },
     ])
   })
