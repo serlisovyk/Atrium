@@ -9,6 +9,7 @@ import { StorageService } from '@common/storage'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { fakeStorage } from '@tests/support/fakes/fake-storage'
 import { addAvatarFile, addFile } from '@tests/support/seed/files'
+import { addProject } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace } from '@tests/support/seed/workspaces'
 
@@ -225,16 +226,42 @@ describe('FileCleanupService.removeOrphaned, the files nothing uses', () => {
     expect(fakeStorage.keys()).toEqual([])
   })
 
+  test.each(['workspace_icon', 'project_icon'] as const)(
+    'removes a confirmed %s that nothing points at',
+    async (purpose) => {
+      await addStored({ purpose })
+
+      await expect(service.removeOrphaned(NOW)).resolves.toBe(1)
+      expect(db.files).toEqual([])
+      expect(fakeStorage.keys()).toEqual([])
+    },
+  )
+
   test('keeps an avatar in use, a young one and a file of another purpose', async () => {
     const used = await addStored({})
     const young = await addStored({ createdAt: ago(47) })
-    const icon = await addStored({ purpose: 'workspace_icon' })
+    const attachment = await addStored({ purpose: 'attachment' })
 
     addUser('Ada', { avatarFileId: used.id })
 
     await expect(service.removeOrphaned(NOW)).resolves.toBe(0)
-    expect(ids()).toEqual([used.id, young.id, icon.id])
+    expect(ids()).toEqual([used.id, young.id, attachment.id])
     expect(fakeStorage.keys()).toHaveLength(3)
+  })
+
+  test('keeps the icon of a workspace and of a project', async () => {
+    const workspaceIcon = await addStored({ purpose: 'workspace_icon' })
+    const projectIcon = await addStored({ purpose: 'project_icon' })
+    const workspace = addWorkspace('team')
+    const row = db.workspaces.find(({ id }) => id === workspace.id)
+
+    if (row) row.iconFileId = workspaceIcon.id
+
+    addProject(workspace.id, 'WEB', { iconFileId: projectIcon.id })
+
+    await expect(service.removeOrphaned(NOW)).resolves.toBe(0)
+    expect(ids()).toEqual([workspaceIcon.id, projectIcon.id])
+    expect(fakeStorage.keys()).toHaveLength(2)
   })
 
   test('removes a released file whatever its age', async () => {
