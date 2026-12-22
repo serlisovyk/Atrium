@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { PrismaService } from '@common/prisma'
 import { StorageService } from '@common/storage'
 import { toPermanentKey } from '../files.utils'
-import { FILE_CONFIRMATION_LEASE_MS, FILE_PENDING_TTL_MS } from '../files.constants'
+import {
+  FILE_CONFIRMATION_LEASE_MS,
+  FILE_PENDING_TTL_MS,
+  FILE_UNUSED_TTL_MS,
+} from '../files.constants'
 import type { FileRow } from '../files.types'
 import { FileCleanupRepository } from './file-cleanup.repository'
 import { toObjectKeys } from './file-cleanup.utils'
@@ -16,6 +21,7 @@ import type { FileRemovalCount } from './file-cleanup.types'
 @Injectable()
 export class FileCleanupService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly fileCleanupRepository: FileCleanupRepository,
     private readonly storageService: StorageService,
     private readonly workspaceAccessService: WorkspaceAccessService,
@@ -83,36 +89,79 @@ export class FileCleanupService {
       failed += count.failed
     }
 
-    this.assertNothingLeft(failed)
+    await this.releaseUnused(now)
 
-    return removed
+    const released = await this.removeInBatches(
+      (afterId) =>
+        this.fileCleanupRepository.selectReleasedBatch({
+          afterId,
+          take: FILE_REMOVAL_BATCH_SIZE,
+        }),
+      (ids) => this.fileCleanupRepository.deleteManyByIds(ids),
+    )
+
+    this.assertNothingLeft(failed + released.failed)
+
+    return removed + released.removed
   }
 
-  private async removeFilesOf(
-    workspaceId: string,
-    now: Date,
-  ): Promise<FileRemovalCount> {
+  private async releaseUnused(now: Date): Promise<void> {
+    const createdBefore = new Date(now.getTime() - FILE_UNUSED_TTL_MS)
+
+    let afterId: string | undefined
+    let hasMore = true
+
+    while (hasMore) {
+      const ids = await this.fileCleanupRepository.selectUnusedIds({
+        createdBefore,
+        afterId,
+        take: FILE_REMOVAL_BATCH_SIZE,
+      })
+
+      for (const id of ids) await this.releaseIfUnused(id, now)
+
+      afterId = ids.at(-1)
+      hasMore = ids.length === FILE_REMOVAL_BATCH_SIZE
+    }
+  }
+
+  private releaseIfUnused(id: string, releasedAt: Date): Promise<void> {
+    return this.prisma.runTransaction(async () => {
+      await this.fileCleanupRepository.lock(id)
+      await this.fileCleanupRepository.updateReleasedIfUnused(id, releasedAt)
+    })
+  }
+
+  private removeFilesOf(workspaceId: string, now: Date): Promise<FileRemovalCount> {
     const staleBefore = new Date(now.getTime() - FILE_CONFIRMATION_LEASE_MS)
 
+    return this.removeInBatches(
+      (afterId) =>
+        this.fileCleanupRepository.selectOfWorkspace({
+          workspaceId,
+          staleBefore,
+          afterId,
+          take: FILE_REMOVAL_BATCH_SIZE,
+        }),
+      (ids) => this.fileCleanupRepository.deleteUnclaimed(ids, staleBefore),
+    )
+  }
+
+  private async removeInBatches(
+    select: (afterId: string | undefined) => Promise<FileRow[]>,
+    remove: (ids: string[]) => Promise<number>,
+  ): Promise<FileRemovalCount> {
     let afterId: string | undefined
     let removed = 0
     let failed = 0
     let hasMore = true
 
     while (hasMore) {
-      const files = await this.fileCleanupRepository.selectOfWorkspace({
-        workspaceId,
-        staleBefore,
-        afterId,
-        take: FILE_REMOVAL_BATCH_SIZE,
-      })
+      const files = await select(afterId)
 
       const gone = await this.removeObjectsOf(files)
 
-      removed += await this.fileCleanupRepository.deleteUnclaimed(
-        gone.map(({ id }) => id),
-        staleBefore,
-      )
+      removed += await remove(gone.map(({ id }) => id))
       failed += files.length - gone.length
       afterId = files.at(-1)?.id
       hasMore = files.length === FILE_REMOVAL_BATCH_SIZE

@@ -15,3 +15,12 @@ export interface FileRemovalCount {
   removed: number
   failed: number
 }
+
+export interface FileBatch {
+  afterId: string | undefined
+  take: number
+}
+
+export interface UnusedFiles extends FileBatch {
+  createdBefore: Date
+}

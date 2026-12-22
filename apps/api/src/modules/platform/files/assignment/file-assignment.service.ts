@@ -23,6 +23,8 @@ export class FileAssignmentService {
   async assertTakeable(taken: TakenFile): Promise<void> {
     const { purpose, ...lookup } = taken
 
+    await this.filesRepository.lock(lookup.id)
+
     const file = await this.filesRepository.selectAssignable(lookup)
 
     if (!file || file.releasedAt) {

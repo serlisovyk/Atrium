@@ -24,7 +24,7 @@ export function formatAbandonedUploads(count: number): string {
 }
 
 export function formatOrphanedFiles(count: number): string {
-  return `Removed files of deleted workspaces: ${count}`
+  return `Removed files that nothing uses: ${count}`
 }
 
 export function formatDeadlineReminders(report: DeadlineReminderReport): string {

@@ -1,9 +1,16 @@
 import { Injectable } from '@nestjs/common'
 import { FILE_STATUS } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { lockFile } from '../files.sql'
 import { FILE_BY_ID_ORDER, FILE_SELECT } from '../files.constants'
 import type { FileRow } from '../files.types'
-import type { AbandonedFiles, WorkspaceFiles } from './file-cleanup.types'
+import { UNUSED_FILE_WHERE } from './file-cleanup.constants'
+import type {
+  AbandonedFiles,
+  FileBatch,
+  UnusedFiles,
+  WorkspaceFiles,
+} from './file-cleanup.types'
 
 @Injectable()
 export class FileCleanupRepository {
@@ -27,6 +34,46 @@ export class FileCleanupRepository {
     return this.prisma.db.file.findFirst({
       where: { id, releasedAt: { not: null } },
       select: FILE_SELECT,
+    })
+  }
+
+  selectReleasedBatch({ afterId, take }: FileBatch): Promise<FileRow[]> {
+    return this.prisma.db.file.findMany({
+      where: {
+        releasedAt: { not: null },
+        id: afterId === undefined ? undefined : { gt: afterId },
+      },
+      select: FILE_SELECT,
+      orderBy: [...FILE_BY_ID_ORDER],
+      take,
+    })
+  }
+
+  async selectUnusedIds(request: UnusedFiles): Promise<string[]> {
+    const { createdBefore, afterId, take } = request
+
+    const files = await this.prisma.db.file.findMany({
+      where: {
+        ...UNUSED_FILE_WHERE,
+        createdAt: { lt: createdBefore },
+        id: afterId === undefined ? undefined : { gt: afterId },
+      },
+      select: { id: true },
+      orderBy: [...FILE_BY_ID_ORDER],
+      take,
+    })
+
+    return files.map(({ id }) => id)
+  }
+
+  async lock(id: string): Promise<void> {
+    await this.prisma.db.$queryRaw(lockFile(id))
+  }
+
+  async updateReleasedIfUnused(id: string, releasedAt: Date): Promise<void> {
+    await this.prisma.db.file.updateMany({
+      where: { ...UNUSED_FILE_WHERE, id },
+      data: { releasedAt },
     })
   }
 
@@ -65,7 +112,11 @@ export class FileCleanupRepository {
     return count
   }
 
-  async deleteManyByIds(ids: string[]): Promise<void> {
-    await this.prisma.db.file.deleteMany({ where: { id: { in: ids } } })
+  async deleteManyByIds(ids: string[]): Promise<number> {
+    const { count } = await this.prisma.db.file.deleteMany({
+      where: { id: { in: ids } },
+    })
+
+    return count
   }
 }

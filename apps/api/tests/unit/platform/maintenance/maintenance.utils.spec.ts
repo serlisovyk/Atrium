@@ -18,7 +18,7 @@ describe('formatMaintenanceReport', () => {
         'Stopped forgotten timers: 1',
         'Purged trashed tasks: 3',
         'Removed abandoned uploads: 6',
-        'Removed files of deleted workspaces: 8',
+        'Removed files that nothing uses: 8',
         'Sent deadline reminders: due_soon=4, overdue=2',
       ].join('\n'),
     )

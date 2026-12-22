@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { FILE_STATUS } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { lockFile } from './files.sql'
 import {
   ASSIGNABLE_FILE_SELECT,
   FILE_LINK_SELECT,
@@ -27,6 +28,10 @@ export class FilesRepository {
 
   selectOwned(lookup: FileLookup): Promise<FileRow | null> {
     return this.prisma.db.file.findFirst({ where: lookup, select: FILE_SELECT })
+  }
+
+  async lock(id: string): Promise<void> {
+    await this.prisma.db.$queryRaw(lockFile(id))
   }
 
   selectAssignable(lookup: AssignableLookup): Promise<AssignableFile | null> {

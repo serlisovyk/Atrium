@@ -19,7 +19,7 @@ export const admin = {
       trashPurge: 'Остаточне видалення кошика',
       deadlineReminders: 'Нагадування про терміни',
       removeAbandonedUploads: 'Видалення незавершених завантажень',
-      removeOrphanedFiles: 'Видалення файлів видалених просторів',
+      removeOrphanedFiles: 'Видалення файлів, які ніде не використовуються',
     },
     schedule: {
       daily: 'Щодня о {{time}} UTC',

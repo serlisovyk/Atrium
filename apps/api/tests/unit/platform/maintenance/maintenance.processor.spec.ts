@@ -156,7 +156,7 @@ describe('MaintenanceProcessor', () => {
 
     expect(uploads.removeOrphaned).toHaveBeenCalledExactlyOnceWith(expect.any(Date))
     expect(result).toEqual({
-      summary: 'Removed files of deleted workspaces: 5',
+      summary: 'Removed files that nothing uses: 5',
       counts: { files: 5 },
     })
   })

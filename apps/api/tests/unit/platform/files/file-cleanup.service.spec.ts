@@ -8,7 +8,8 @@ import { PrismaService } from '@common/prisma'
 import { StorageService } from '@common/storage'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { fakeStorage } from '@tests/support/fakes/fake-storage'
-import { addFile } from '@tests/support/seed/files'
+import { addAvatarFile, addFile } from '@tests/support/seed/files'
+import { addUser } from '@tests/support/seed/users'
 import { addWorkspace } from '@tests/support/seed/workspaces'
 
 const NOW = new Date('2026-12-22T03:00:00.000Z')
@@ -202,5 +203,56 @@ describe('FileCleanupService.removeOrphaned', () => {
       'Objects of files were not removed: 1',
     )
     expect(db.files).toEqual([stuck])
+  })
+})
+
+describe('FileCleanupService.removeOrphaned, the files nothing uses', () => {
+  async function addStored(fields: Parameters<typeof addAvatarFile>[1]) {
+    const file = addAvatarFile('u', { createdAt: ago(49), ...fields })
+
+    await fakeStorage.putObject(file.key, new Uint8Array([1]), 'image/webp')
+
+    return file
+  }
+
+  const ids = () => db.files.map(({ id }) => id)
+
+  test('removes a confirmed avatar that no user points at', async () => {
+    await addStored({})
+
+    await expect(service.removeOrphaned(NOW)).resolves.toBe(1)
+    expect(db.files).toEqual([])
+    expect(fakeStorage.keys()).toEqual([])
+  })
+
+  test('keeps an avatar in use, a young one and a file of another purpose', async () => {
+    const used = await addStored({})
+    const young = await addStored({ createdAt: ago(47) })
+    const icon = await addStored({ purpose: 'workspace_icon' })
+
+    addUser('Ada', { avatarFileId: used.id })
+
+    await expect(service.removeOrphaned(NOW)).resolves.toBe(0)
+    expect(ids()).toEqual([used.id, young.id, icon.id])
+    expect(fakeStorage.keys()).toHaveLength(3)
+  })
+
+  test('removes a released file whatever its age', async () => {
+    await addStored({ createdAt: ago(1), releasedAt: ago(1) })
+
+    await expect(service.removeOrphaned(NOW)).resolves.toBe(1)
+    expect(db.files).toEqual([])
+  })
+
+  test('keeps the row of a released file the storage did not remove, and fails', async () => {
+    const stuck = await addStored({ releasedAt: ago(1) })
+
+    await addStored({ releasedAt: ago(1) })
+    fakeStorage.failRemovalOf(stuck.key)
+
+    await expect(service.removeOrphaned(NOW)).rejects.toThrow(
+      'Objects of files were not removed: 1',
+    )
+    expect(ids()).toEqual([stuck.id])
   })
 })
