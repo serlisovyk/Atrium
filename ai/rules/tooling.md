@@ -7,7 +7,8 @@
 - TypeScript stays on 6.0.x until `typescript-eslint` supports a newer one. The strict flags live in
   `tsconfig.base.json`; every package extends it.
 - Tooling configs live once in the repo root: ESLint flat config, Prettier (`.prettierrc`),
-  Stylelint (`stylelint-config-standard`). `pnpm format` applies Prettier.
+  Stylelint (`stylelint-config-standard`). `pnpm format` applies Prettier; its `overrides` entry for
+  the documents wraps their prose and leaves their code blocks as written.
 - Pre-commit: Husky runs lint-staged (`.lintstagedrc.json`): ESLint, Stylelint and Prettier on
   staged files; fix what it reports.
 - Linter cache: `pnpm lint` and `pnpm format:check` keep one in `node_modules/.cache/eslint` and

@@ -28,6 +28,8 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   `ai/map/`: at most 120 lines and 8 KB, each as stored in git; a list item at most about 150
   characters, a table cell at most 80. A rules file: about 150 lines. A decision record: about 50
   lines. The root `README.md`: at most 200 lines, Features at most 10 one-line items.
+- **Width.** Prettier wraps the prose of `ai/`, `AGENTS.md`, `CLAUDE.md` and every `README.md` at
+  100 characters; what it cannot break (a heading, a table row, a link, a code span) may be wider.
 - **A rules file or a map that outgrows its limit becomes a folder, not a shorter file.** It splits
   into files by topic along its `##` sections (`ai/rules/<name>/`, `ai/map/<name>/`), with a
   `README.md` holding the introduction and one line per file; the limit applies to each file. A rule

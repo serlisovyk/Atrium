@@ -86,10 +86,9 @@ themselves.
     `@ts-expect-error` are checked by ESLint.
 13. **Imports.** The import order in every package, not only the API
     (`ai/rules/style/imports-and-exports.md`).
-14. **Width.** A line in `ai/` is no wider than its neighbours, at most 100 characters.
-15. **Generated files.** A generated file in the diff (`route-tree.gen.ts`) is the generator's
+14. **Generated files.** A generated file in the diff (`route-tree.gen.ts`) is the generator's
     output as it is: no Prettier, no hand edit; `pnpm build` leaves `git status` empty.
-16. **One fact, one home.** A fact lives in one doc; a skill points to the rule
+15. **One fact, one home.** A fact lives in one doc; a skill points to the rule
     (`ai/rules/docs.md`).
 
 ## Gaps of the check
