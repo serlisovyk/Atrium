@@ -14,7 +14,7 @@ export function isFileAccepted(file: File, accept: string) {
   return entries.some((entry) => {
     if (entry.startsWith('.')) return name.endsWith(entry)
     if (entry.endsWith(WILDCARD_SUFFIX)) {
-      return type.startsWith(entry.replace('*', ''))
+      return type.startsWith(entry.slice(0, -1))
     }
     return type === entry
   })
