@@ -555,3 +555,5 @@ Read only the plan of the feature you change.
   task services, a task by its key, bounded answers, the steps.
 - [Static analysis with CodeQL](2026-12-22-my-696-codeql.md): MY-696, the workflow, what it leaves
   out, secrets left to GitHub, the steps.
+- [File upload in the API](2026-12-22-my-551-api-file-upload.md): MY-551, the presigned POST and its
+  confirmation, the `files` table, the checks of a file, the nightly sweep, the steps.

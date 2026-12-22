@@ -283,3 +283,5 @@ the spec of the feature you change.
   statuses of a project, chosen by name, scopes and errors.
 - [MCP tools of tasks](2026-12-22-my-549-mcp-task-tools.md): MY-549, the MCP tools of tasks and the
   board: inputs by key, name and email, sizes, errors.
+- [File upload in the API](2026-12-22-my-551-api-file-upload.md): MY-551, the four endpoints, the
+  purposes with their types and sizes, the errors.
