@@ -11,12 +11,14 @@ export const ADA: AuditAccount = {
   id: AUTH_RESPONSE.user.id,
   email: 'ada@example.com',
   name: 'Ada',
+  avatarUrl: null,
 }
 
 export const GRACE: AuditAccount = {
   id: '2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02',
   email: 'grace@example.com',
   name: 'Grace',
+  avatarUrl: null,
 }
 
 export function buildAuditEvent(

@@ -11,6 +11,7 @@ const MINUTE = 60_000
 const OLENA: NotificationActor = {
   id: '2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02',
   name: 'Олена',
+  avatarUrl: null,
 }
 
 const NOTIFICATION_TASK: NonNullable<Notification['task']> = {

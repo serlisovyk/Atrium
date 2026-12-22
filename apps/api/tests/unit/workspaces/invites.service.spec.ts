@@ -8,6 +8,7 @@ import { InvitesRepository } from '@modules/workspaces/invites/invites.repositor
 import { PrismaService } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { TEAM_SLUG } from '@tests/support/constants'
+import { NO_AVATARS_PROVIDERS } from '@tests/support/fakes/no-avatars'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace } from '@tests/support/seed/workspaces'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
@@ -19,6 +20,7 @@ let service: InvitesService
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
+      ...NO_AVATARS_PROVIDERS,
       InvitesService,
       InvitesRepository,
       { provide: PrismaService, useValue: fakePrisma },

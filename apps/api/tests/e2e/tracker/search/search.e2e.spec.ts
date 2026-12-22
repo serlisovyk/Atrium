@@ -102,7 +102,7 @@ describe('GET /api/v1/workspaces/:slug/search', () => {
       comments: [
         {
           id: ID,
-          author: { id: ID, name: 'Ada' },
+          author: { id: ID, name: 'Ada', avatarUrl: null },
           createdAt: '2026-12-16T10:00:00.000Z',
           task: { number: 12, key: 'WEB-12', title: 'Fix the login form' },
           project: { key: PROJECT_KEY, name: 'Website' },

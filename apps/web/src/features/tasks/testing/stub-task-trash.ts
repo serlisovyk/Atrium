@@ -75,7 +75,11 @@ export function stubTaskTrash(
       title: task.title,
       deletedAt: deletedAt.toISOString(),
       purgeAt: purgeAt.toISOString(),
-      deletedBy: { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name },
+      deletedBy: {
+        id: AUTH_RESPONSE.user.id,
+        name: AUTH_RESPONSE.user.name,
+        avatarUrl: null,
+      },
       subtaskCount: subtasks.length,
       parentKey: task.parentKey,
       creatorId: task.creatorId,

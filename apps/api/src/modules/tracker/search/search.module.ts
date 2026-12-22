@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common'
+import { UsersModule } from '@modules/identity/users'
 import { SearchController } from './search.controller'
 import { SearchService } from './search.service'
 import { SearchRepository } from './search.repository'
 
 @Module({
+  imports: [UsersModule],
   controllers: [SearchController],
   providers: [SearchRepository, SearchService],
 })

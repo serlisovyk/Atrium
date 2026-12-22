@@ -87,8 +87,18 @@ describe('GET /api/v1/admin/audit', () => {
         {
           id: expect.any(String),
           type: 'account_banned',
-          actor: { id: ADMIN_ID, email: 'admin@example.com', name: 'Admin' },
-          target: { id: ADA_ID, email: 'ada@example.com', name: 'Ada' },
+          actor: {
+            id: ADMIN_ID,
+            email: 'admin@example.com',
+            name: 'Admin',
+            avatarUrl: null,
+          },
+          target: {
+            id: ADA_ID,
+            email: 'ada@example.com',
+            name: 'Ada',
+            avatarUrl: null,
+          },
           reason: 'Spam',
           details: null,
           createdAt: '2026-12-06T09:00:00.000Z',

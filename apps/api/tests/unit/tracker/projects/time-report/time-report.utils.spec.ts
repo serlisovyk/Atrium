@@ -11,6 +11,7 @@ import {
   SPRINT_ID,
   taskRow,
 } from '@tests/support/domain/time-report-rows'
+import { buildSummaries } from '@tests/support/fakes/build-summaries'
 
 describe('toTimeReportTasks', () => {
   test('lists the tasks by number with the estimate against the time spent', () => {
@@ -65,18 +66,27 @@ describe('toTimeReportPeople', () => {
     { taskId: 'a', authorId: 'gone', minutes: 5 },
   ]
 
-  const names = new Map([
+  const accounts = buildSummaries([
     [OWEN, 'Owen'],
     [ADA, 'Ada'],
   ])
 
   test('lists everyone, most time first, for a viewer who sees all', () => {
-    const people = toTimeReportPeople(sums, names, { userId: OWEN, canSeeAll: true })
+    const people = toTimeReportPeople(sums, accounts, {
+      userId: OWEN,
+      canSeeAll: true,
+    })
 
     expect(people).toEqual([
-      { userId: ADA, name: 'Ada', spentMinutes: 50, taskCount: 1 },
-      { userId: OWEN, name: 'Owen', spentMinutes: 40, taskCount: 2 },
-      { userId: 'gone', name: null, spentMinutes: 5, taskCount: 1 },
+      { userId: ADA, name: 'Ada', avatarUrl: null, spentMinutes: 50, taskCount: 1 },
+      {
+        userId: OWEN,
+        name: 'Owen',
+        avatarUrl: null,
+        spentMinutes: 40,
+        taskCount: 2,
+      },
+      { userId: 'gone', name: null, avatarUrl: null, spentMinutes: 5, taskCount: 1 },
     ])
   })
 
@@ -86,25 +96,34 @@ describe('toTimeReportPeople', () => {
         { taskId: 'a', authorId: OWEN, minutes: 30 },
         { taskId: 'a', authorId: OWEN, minutes: 10 },
       ],
-      names,
+      accounts,
       { userId: OWEN, canSeeAll: true },
     )
 
     expect(people).toEqual([
-      { userId: OWEN, name: 'Owen', spentMinutes: 40, taskCount: 1 },
+      {
+        userId: OWEN,
+        name: 'Owen',
+        avatarUrl: null,
+        spentMinutes: 40,
+        taskCount: 1,
+      },
     ])
   })
 
   test('lists only the row of the viewer for a viewer who does not', () => {
-    const people = toTimeReportPeople(sums, names, { userId: ADA, canSeeAll: false })
+    const people = toTimeReportPeople(sums, accounts, {
+      userId: ADA,
+      canSeeAll: false,
+    })
 
     expect(people).toEqual([
-      { userId: ADA, name: 'Ada', spentMinutes: 50, taskCount: 1 },
+      { userId: ADA, name: 'Ada', avatarUrl: null, spentMinutes: 50, taskCount: 1 },
     ])
   })
 
   test('lists nobody for a viewer without time', () => {
-    const people = toTimeReportPeople(sums, names, {
+    const people = toTimeReportPeople(sums, accounts, {
       userId: 'nobody',
       canSeeAll: false,
     })
@@ -128,7 +147,7 @@ describe('toTimeReport', () => {
         { taskId: 'a', authorId: OWEN, minutes: 40 },
         { taskId: 'c', authorId: ADA, minutes: 25 },
       ],
-      names: new Map([[ADA, 'Ada']]),
+      accounts: buildSummaries([[ADA, 'Ada']]),
       viewer: { userId: ADA, canSeeAll: false },
     })
 
@@ -136,7 +155,7 @@ describe('toTimeReport', () => {
     expect(report.estimateMinutes).toBe(90)
     expect(report.tasks.map(({ key }) => key)).toEqual(['WEB-1', 'WEB-2', 'WEB-3'])
     expect(report.people).toEqual([
-      { userId: ADA, name: 'Ada', spentMinutes: 25, taskCount: 1 },
+      { userId: ADA, name: 'Ada', avatarUrl: null, spentMinutes: 25, taskCount: 1 },
     ])
   })
 
@@ -147,7 +166,7 @@ describe('toTimeReport', () => {
       projectKey: PROJECT_KEY,
       tasks: [],
       sums: [],
-      names: new Map(),
+      accounts: new Map(),
       viewer: { userId: OWEN, canSeeAll: true },
     })
 

@@ -4,7 +4,7 @@ import type {
   TimeEntry,
   UpdateTimeEntryRequest,
 } from '@atrium/shared'
-import { UsersService } from '@modules/identity/users'
+import { UsersService, type UserSummary } from '@modules/identity/users'
 import { isNotFoundError } from '@common/prisma'
 import { TimeEntriesRepository } from './time-entries.repository'
 import { toTimeEntry, toTimeEntryChanges } from './time-entries.utils'
@@ -163,22 +163,22 @@ export class TimeEntriesService {
   }
 
   async present(row: TimeEntryRow): Promise<TimeEntry> {
-    const names = await this.findAuthorNames([row])
+    const accounts = await this.findAuthors([row])
 
-    return toTimeEntry(row, names.get(row.authorId))
+    return toTimeEntry(row, accounts.get(row.authorId))
   }
 
   async presentMany(rows: readonly TimeEntryRow[]): Promise<TimeEntry[]> {
-    const names = await this.findAuthorNames(rows)
+    const accounts = await this.findAuthors(rows)
 
-    const entries = rows.map((row) => toTimeEntry(row, names.get(row.authorId)))
+    const entries = rows.map((row) => toTimeEntry(row, accounts.get(row.authorId)))
 
     return entries
   }
 
-  private findAuthorNames(
+  private findAuthors(
     rows: readonly TimeEntryRow[],
-  ): Promise<ReadonlyMap<string, string>> {
-    return this.usersService.findNameMap(rows.map(({ authorId }) => authorId))
+  ): Promise<ReadonlyMap<string, UserSummary>> {
+    return this.usersService.findSummaryMap(rows.map(({ authorId }) => authorId))
   }
 }

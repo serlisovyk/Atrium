@@ -10,7 +10,7 @@ export const SINGLE_USE_INVITE: Invite = {
   maxUses: 1,
   usedCount: 0,
   createdAt: '2026-12-05T10:00:00.000Z',
-  createdBy: { id: OWNER_MEMBER.userId, name: OWNER_MEMBER.name },
+  createdBy: { id: OWNER_MEMBER.userId, name: OWNER_MEMBER.name, avatarUrl: null },
 }
 
 export const UNLIMITED_INVITE: Invite = {
@@ -20,7 +20,7 @@ export const UNLIMITED_INVITE: Invite = {
   maxUses: null,
   usedCount: 2,
   createdAt: '2026-12-05T10:30:00.000Z',
-  createdBy: { id: ADMIN_MEMBER.userId, name: ADMIN_MEMBER.name },
+  createdBy: { id: ADMIN_MEMBER.userId, name: ADMIN_MEMBER.name, avatarUrl: null },
 }
 
 export const INVITES: readonly Invite[] = [SINGLE_USE_INVITE, UNLIMITED_INVITE]

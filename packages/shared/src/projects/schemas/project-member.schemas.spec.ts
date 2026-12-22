@@ -8,6 +8,7 @@ import {
 const MEMBER = {
   userId: 'a1d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d12',
   name: 'Olena',
+  avatarUrl: null,
   email: 'olena@example.com',
   role: 'member',
 }

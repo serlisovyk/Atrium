@@ -1,5 +1,5 @@
 import type { TrashedTask } from '@atrium/shared'
-import type { UserSummaryRow } from '@modules/identity/users'
+import type { UserSummary } from '@modules/identity/users'
 import type { Prisma } from '@common/prisma'
 import { toTaskKey } from '../tasks.utils'
 import { TRASH_RETENTION_MS } from '../purge/task-purge.constants'
@@ -23,10 +23,18 @@ function toSubtaskCounts(rows: readonly TaskSubtaskCountRow[]): Map<string, numb
   return counts
 }
 
+function toDeletedBy(person: UserSummary | undefined): TrashedTask['deletedBy'] {
+  if (!person) return null
+
+  const { id, name, avatarUrl } = person
+
+  return { id, name, avatarUrl }
+}
+
 export function toTrashedTasks(
   rows: readonly TrashedTaskRow[],
   projectKey: string,
-  people: ReadonlyMap<string, UserSummaryRow>,
+  people: ReadonlyMap<string, UserSummary>,
   subtaskCounts: readonly TaskSubtaskCountRow[],
 ): TrashedTask[] {
   const counts = toSubtaskCounts(subtaskCounts)
@@ -38,6 +46,8 @@ export function toTrashedTasks(
 
     if (!deletedAt) continue
 
+    const person = deletedById ? people.get(deletedById) : undefined
+
     items.push({
       id,
       number,
@@ -45,7 +55,7 @@ export function toTrashedTasks(
       title,
       deletedAt: deletedAt.toISOString(),
       purgeAt: toPurgeAt(deletedAt),
-      deletedBy: deletedById ? (people.get(deletedById) ?? null) : null,
+      deletedBy: toDeletedBy(person),
       subtaskCount: counts.get(id) ?? 0,
       creatorId,
       parentKey: parent ? toTaskKey(projectKey, parent.number) : null,

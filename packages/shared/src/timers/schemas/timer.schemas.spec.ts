@@ -29,7 +29,7 @@ const TIMER = {
 const ENTRY = timeEntrySchema.parse({
   id: ID,
   taskId: OTHER_ID,
-  author: { id: OTHER_ID, name: 'Ada' },
+  author: { id: OTHER_ID, name: 'Ada', avatarUrl: null },
   date: '2026-12-11',
   minutes: 1800,
   note: '',

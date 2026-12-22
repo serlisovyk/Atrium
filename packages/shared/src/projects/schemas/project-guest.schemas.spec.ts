@@ -10,6 +10,7 @@ import {
 const GUEST = {
   userId: 'a1d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d12',
   name: 'Gus',
+  avatarUrl: null,
   email: 'gus@example.com',
   addedAt: '2026-12-07T10:00:00.000Z',
 }

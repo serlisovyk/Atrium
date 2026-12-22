@@ -1,11 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import { InsufficientScopeError } from '@modelcontextprotocol/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  projectGuestResponseSchema,
-  projectGuestsResponseSchema,
-  type AccessTokenScope,
-} from '@atrium/shared'
+import { type AccessTokenScope } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { guestRows, seedProject } from '@tests/support/domain/guest-project'
 import {
@@ -13,6 +9,10 @@ import {
   PROJECT_TOOL_INPUT,
   PROJECT_TOOL_SCOPES,
 } from '@tests/support/domain/project-tools'
+import {
+  toolProjectGuestResponseSchema,
+  toolProjectGuestsResponseSchema,
+} from '@tests/support/domain/tool-answers'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { connectWithToken, textOf } from '@tests/support/http/mcp-client'
@@ -79,7 +79,9 @@ describe('MCP tools of project guests', () => {
       PROJECT_TOOL_INPUT,
     )
 
-    const { guests } = projectGuestsResponseSchema.parse(JSON.parse(textOf(result)))
+    const { guests } = toolProjectGuestsResponseSchema.parse(
+      JSON.parse(textOf(result)),
+    )
 
     expect(guests.map(({ email }) => email)).toEqual([users.guest.email])
   })
@@ -92,7 +94,9 @@ describe('MCP tools of project guests', () => {
       email: ' Gus@Example.com ',
     })
 
-    const { guest } = projectGuestResponseSchema.parse(JSON.parse(textOf(result)))
+    const { guest } = toolProjectGuestResponseSchema.parse(
+      JSON.parse(textOf(result)),
+    )
 
     expect(guest.userId).toBe(users.guest.id)
     expect(guestRows()).toBe(1)

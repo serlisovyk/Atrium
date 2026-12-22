@@ -14,6 +14,8 @@ model User {
 
   lastWorkspaceId String?    @map("last_workspace_id") @db.Uuid
   lastWorkspace   Workspace? @relation("LastWorkspace", fields: [lastWorkspaceId], references: [id], onDelete: SetNull)
+  avatarFileId    String?    @unique @map("avatar_file_id") @db.Uuid
+  avatarFile      File?      @relation("UserAvatar", fields: [avatarFileId], references: [id], onDelete: SetNull)
 
   bannedAt  DateTime? @map("banned_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)

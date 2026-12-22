@@ -7,6 +7,7 @@ import {
   type NotificationsResponse,
   type UnreadCountResponse,
 } from '@atrium/shared'
+import { AvatarUrlsService } from '@modules/platform/files/avatars'
 import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
@@ -34,6 +35,7 @@ export class NotificationsService {
     private readonly notificationsRepository: NotificationsRepository,
     private readonly prisma: PrismaService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly avatarUrlsService: AvatarUrlsService,
   ) {}
 
   async publish(inputs: readonly NewNotification[]): Promise<void> {
@@ -71,7 +73,11 @@ export class NotificationsService {
 
     const nextCursor = lastRow && hasMore ? encodeNotificationCursor(lastRow) : null
 
-    const items = page.map(toNotification)
+    const toAvatarUrl = await this.avatarUrlsService.createLookup(
+      page.map(({ actor }) => actor?.avatarFile ?? null),
+    )
+
+    const items = page.map((row) => toNotification(row, toAvatarUrl))
 
     return { items, nextCursor }
   }

@@ -10,7 +10,7 @@ import {
   type TaskFeedItem,
   type TaskFeedUser,
 } from '@atrium/shared'
-import type { UserSummaryRow } from '@modules/identity/users'
+import type { UserSummary } from '@modules/identity/users'
 import type { SprintRefRow } from '@modules/tracker/sprints'
 import type { StatusRow } from '@modules/tracker/statuses'
 import { toTaskKey } from '../tasks.utils'
@@ -155,9 +155,9 @@ function findOrNull<Value>(
   return lookup.get(id) ?? null
 }
 
-export function toFeedUsers(rows: readonly UserSummaryRow[]) {
+export function toFeedUsers(rows: readonly UserSummary[]) {
   return new Map<string, TaskFeedUser>(
-    rows.map(({ id, name }) => [id, { id, name }]),
+    rows.map(({ id, name, avatarUrl }) => [id, { id, name, avatarUrl }]),
   )
 }
 

@@ -5,7 +5,7 @@ import { getTimeEntryAccess } from './get-time-entry-access'
 
 const OTHER_ENTRY = {
   ...OWN_TIME_ENTRY,
-  author: { id: REGULAR_MEMBER.userId, name: 'Grace' },
+  author: { id: REGULAR_MEMBER.userId, name: 'Grace', avatarUrl: null },
 }
 
 describe('getTimeEntryAccess', () => {

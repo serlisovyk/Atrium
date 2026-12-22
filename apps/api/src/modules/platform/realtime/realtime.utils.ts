@@ -33,10 +33,10 @@ export function toPresenceUsers(
 ): PresenceUser[] {
   const byId = new Map<string, PresenceUser>()
 
-  for (const { id, name } of people) {
+  for (const { id, name, avatarUrl = null } of people) {
     if (id === undefined || name === undefined || excludedIds.includes(id)) continue
 
-    byId.set(id, { id, name })
+    byId.set(id, { id, name, avatarUrl })
   }
 
   return [...byId.values()].sort(

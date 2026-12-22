@@ -3,9 +3,17 @@ import { ADMIN_MEMBER, OWNER_MEMBER } from '@features/members/testing'
 import type { TaskFeedComment, TaskFeedEvent } from '../types'
 import { IN_PROGRESS_STATUS, MENU_TASK, TODO_STATUS } from './task.fixture'
 
-export const FEED_ADA = { id: OWNER_MEMBER.userId, name: OWNER_MEMBER.name }
+export const FEED_ADA = {
+  id: OWNER_MEMBER.userId,
+  name: OWNER_MEMBER.name,
+  avatarUrl: null,
+}
 
-export const FEED_GRACE = { id: ADMIN_MEMBER.userId, name: ADMIN_MEMBER.name }
+export const FEED_GRACE = {
+  id: ADMIN_MEMBER.userId,
+  name: ADMIN_MEMBER.name,
+  avatarUrl: null,
+}
 
 export const CREATED_EVENT: TaskFeedEvent = {
   kind: 'event',

@@ -112,9 +112,27 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
         },
       ],
       people: [
-        { userId: owner, name: 'Owen', spentMinutes: 40, taskCount: 1 },
-        { userId: admin, name: 'Alice', spentMinutes: 20, taskCount: 1 },
-        { userId: member, name: 'Mia', spentMinutes: 10, taskCount: 1 },
+        {
+          userId: owner,
+          name: 'Owen',
+          avatarUrl: null,
+          spentMinutes: 40,
+          taskCount: 1,
+        },
+        {
+          userId: admin,
+          name: 'Alice',
+          avatarUrl: null,
+          spentMinutes: 20,
+          taskCount: 1,
+        },
+        {
+          userId: member,
+          name: 'Mia',
+          avatarUrl: null,
+          spentMinutes: 10,
+          taskCount: 1,
+        },
       ],
     })
   })
@@ -145,7 +163,13 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
     const { people } = readTimeReport(await report(owner, sprint.id))
 
     expect(people).toEqual([
-      { userId: owner, name: 'Owen', spentMinutes: 35, taskCount: 2 },
+      {
+        userId: owner,
+        name: 'Owen',
+        avatarUrl: null,
+        spentMinutes: 35,
+        taskCount: 2,
+      },
     ])
   })
 
@@ -167,7 +191,13 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/sprints/:id/time-report', (
       differenceMinutes: 25,
     })
     expect(summary.people).toEqual([
-      { userId: member, name: 'Mia', spentMinutes: 15, taskCount: 1 },
+      {
+        userId: member,
+        name: 'Mia',
+        avatarUrl: null,
+        spentMinutes: 15,
+        taskCount: 1,
+      },
     ])
   })
 

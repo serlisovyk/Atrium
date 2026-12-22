@@ -4,6 +4,7 @@ import {
   type Notification,
   type NotificationCursor,
 } from '@atrium/shared'
+import type { ToAvatarUrl } from '@modules/platform/files/avatars'
 import type { Prisma } from '@common/prisma'
 import { countSchema } from './notifications.schema'
 import {
@@ -159,7 +160,21 @@ function toNotificationTask(task: NotificationRow['task']): Notification['task']
   return { id, number, title, projectKey: project.key }
 }
 
-export function toNotification(row: NotificationRow): Notification {
+function toNotificationActor(
+  actor: NotificationRow['actor'],
+  toAvatarUrl: ToAvatarUrl,
+): Notification['actor'] {
+  if (!actor) return null
+
+  const { id, name, avatarFile } = actor
+
+  return { id, name, avatarUrl: toAvatarUrl(avatarFile) }
+}
+
+export function toNotification(
+  row: NotificationRow,
+  toAvatarUrl: ToAvatarUrl,
+): Notification {
   const { id, type, data, readAt, createdAt, actor, workspace, project } = row
 
   const readAtIso = readAt?.toISOString() ?? null
@@ -169,7 +184,7 @@ export function toNotification(row: NotificationRow): Notification {
     type,
     createdAt: createdAt.toISOString(),
     readAt: readAtIso,
-    actor,
+    actor: toNotificationActor(actor, toAvatarUrl),
     workspace,
     project,
     task: toNotificationTask(row.task),

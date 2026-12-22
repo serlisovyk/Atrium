@@ -1,4 +1,5 @@
 import { NOTIFICATION_TYPE, type NotificationType } from '@atrium/shared'
+import { AVATAR_FILE_SELECT } from '@modules/platform/files/avatars'
 
 export const NOTIFICATION_NOT_FOUND_MESSAGE = 'Notification not found'
 
@@ -18,7 +19,9 @@ export const NOTIFICATION_SELECT = {
   data: true,
   readAt: true,
   createdAt: true,
-  actor: { select: { id: true, name: true } },
+  actor: {
+    select: { id: true, name: true, avatarFile: AVATAR_FILE_SELECT },
+  },
   workspace: { select: { id: true, slug: true, name: true } },
   project: { select: { id: true, key: true, name: true } },
   task: {

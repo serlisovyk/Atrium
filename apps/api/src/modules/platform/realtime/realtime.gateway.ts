@@ -100,9 +100,9 @@ export class RealtimeGateway
       const sockets = await this.server.in(room).fetchSockets()
 
       const people = sockets.map(({ data }) => {
-        const { user, name } = data
+        const { user, name, avatarUrl } = data
 
-        return { id: user?.id, name }
+        return { id: user?.id, name, avatarUrl }
       })
 
       const event: ProjectPresenceEvent = {
@@ -206,6 +206,7 @@ export class RealtimeGateway
 
       socket.data.user = authenticated.user
       socket.data.name = authenticated.name
+      socket.data.avatarUrl = authenticated.avatarUrl
       socket.data.expiresAt = authenticated.expiresAt
 
       next()

@@ -1,15 +1,14 @@
 import type { INestApplication } from '@nestjs/common'
 import { InsufficientScopeError } from '@modelcontextprotocol/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
-import {
-  memberResponseSchema,
-  membersResponseSchema,
-  WORKSPACE_ROLE,
-  type AccessTokenScope,
-} from '@atrium/shared'
+import { WORKSPACE_ROLE, type AccessTokenScope } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { MEMBER_TOOL_SCOPES } from '@tests/support/domain/member-tools'
+import {
+  toolMemberResponseSchema,
+  toolMembersResponseSchema,
+} from '@tests/support/domain/tool-answers'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import {
@@ -83,7 +82,7 @@ describe('MCP tools of members', () => {
 
       const result = await callTool(users[role].id, 'list-members', LIST_INPUT)
 
-      const { members } = membersResponseSchema.parse(JSON.parse(textOf(result)))
+      const { members } = toolMembersResponseSchema.parse(JSON.parse(textOf(result)))
 
       expect(members.map(({ name, email, role }) => [name, email, role])).toEqual([
         ['Owen', users.owner.email, OWNER],
@@ -102,7 +101,7 @@ describe('MCP tools of members', () => {
       email: ' Mia@Example.com ',
     })
 
-    const { member } = memberResponseSchema.parse(JSON.parse(textOf(result)))
+    const { member } = toolMemberResponseSchema.parse(JSON.parse(textOf(result)))
 
     expect(member).toMatchObject({ userId: users.member.id, role: ADMIN })
     expect(roleOf(users.member.id, teamId)).toBe(ADMIN)

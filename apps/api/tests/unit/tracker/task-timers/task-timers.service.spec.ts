@@ -14,6 +14,7 @@ import { PrismaService } from '@common/prisma'
 import { TASK_TIMER_BUS_EVENT } from '@shared/constants'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { NO_AVATARS_PROVIDERS } from '@tests/support/fakes/no-avatars'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
@@ -29,6 +30,7 @@ let timeEntries: TimeEntriesService
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
+      ...NO_AVATARS_PROVIDERS,
       TaskTimersService,
       TaskTimersRepository,
       TaskTimersCloseService,
@@ -201,7 +203,7 @@ describe('TaskTimersService, the stops of the server', () => {
 
       const entry = expect.objectContaining({
         minutes: 30,
-        author: { id: user.id, name: 'Owen' },
+        author: { id: user.id, name: 'Owen', avatarUrl: null },
       })
 
       expect(bus.emitAsync).toHaveBeenCalledWith(TASK_TIMER_BUS_EVENT.STOPPED, {

@@ -12,7 +12,7 @@ const ITEM = {
   title: 'Fix the footer',
   deletedAt: '2026-12-15T10:00:00.000Z',
   purgeAt: '2027-01-14T10:00:00.000Z',
-  deletedBy: { id: OTHER_ID, name: 'Anya' },
+  deletedBy: { id: OTHER_ID, name: 'Anya', avatarUrl: null },
   subtaskCount: 2,
   parentKey: null,
   creatorId: OTHER_ID,

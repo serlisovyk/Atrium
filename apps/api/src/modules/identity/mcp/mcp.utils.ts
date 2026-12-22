@@ -2,7 +2,12 @@ import { UnauthorizedException } from '@nestjs/common'
 import type { McpContext } from '@nestjs/mcp'
 import type { AuthInfo } from '@modelcontextprotocol/server'
 import { MS_PER_SECOND } from '@shared/constants'
-import { MCP_AUTH_INFO_TTL_MS, MCP_PATH, MCP_USER_ID_KEY } from './mcp.constants'
+import {
+  MCP_AUTH_INFO_TTL_MS,
+  MCP_HIDDEN_RESULT_KEY,
+  MCP_PATH,
+  MCP_USER_ID_KEY,
+} from './mcp.constants'
 import type { McpTokenOwner } from './mcp.types'
 
 export function toMcpResource(webUrl: string, apiPrefix: string): URL {
@@ -30,4 +35,14 @@ export function getMcpUserId({ authInfo }: McpContext): string {
   if (typeof userId !== 'string') throw new UnauthorizedException()
 
   return userId
+}
+
+function dropHidden(key: string, value: unknown): unknown {
+  return key === MCP_HIDDEN_RESULT_KEY ? undefined : value
+}
+
+export function withoutAvatarUrls(result: unknown): unknown {
+  if (result === undefined) return result
+
+  return JSON.parse(JSON.stringify(result, dropHidden))
 }

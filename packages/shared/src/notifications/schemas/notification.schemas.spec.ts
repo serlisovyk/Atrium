@@ -20,7 +20,7 @@ const NOTIFICATION = {
   type: 'task_assigned',
   createdAt: '2026-12-16T10:00:00.000Z',
   readAt: null,
-  actor: { id: OTHER_ID, name: 'Olena' },
+  actor: { id: OTHER_ID, name: 'Olena', avatarUrl: null },
   workspace: { id: ID, slug: 'team', name: 'Team' },
   project: { id: ID, key: 'WEB', name: 'Website' },
   task: { id: ID, number: 12, title: 'Fix the login', projectKey: 'WEB' },

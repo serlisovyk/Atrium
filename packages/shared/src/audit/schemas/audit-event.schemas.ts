@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import {
   AUDIT_DATES_ORDER_ISSUE,
   AUDIT_EVENT_TYPE,
@@ -36,6 +37,7 @@ export const auditAccountSchema = z.object({
   id: z.uuid(),
   email: z.email(),
   name: z.string(),
+  avatarUrl: userSchema.shape.avatarUrl,
 })
 
 export const auditDetailsSchema = z.record(z.string(), z.string())

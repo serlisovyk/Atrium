@@ -335,7 +335,7 @@ describe('the sprint events', () => {
 })
 
 describe('the presence event', () => {
-  const user = { id: ID, name: 'Anna' }
+  const user = { id: ID, name: 'Anna', avatarUrl: null }
 
   test('carries the project and the people in it', () => {
     expect(
@@ -362,7 +362,7 @@ describe('the time entry events', () => {
   const entry = {
     id: ID,
     taskId: OTHER_ID,
-    author: { id: ID, name: 'Anna' },
+    author: { id: ID, name: 'Anna', avatarUrl: null },
     date: '2026-12-11',
     minutes: 90,
     note: '',
@@ -407,7 +407,7 @@ describe('the timer events', () => {
   const entry = {
     id: ID,
     taskId: OTHER_ID,
-    author: { id: ID, name: 'Anna' },
+    author: { id: ID, name: 'Anna', avatarUrl: null },
     date: '2026-12-11',
     minutes: 1800,
     note: '',

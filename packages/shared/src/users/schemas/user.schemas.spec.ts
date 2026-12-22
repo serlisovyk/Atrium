@@ -89,6 +89,7 @@ const USER = {
   highContrast: false,
   underlineLinks: false,
   reduceMotion: false,
+  avatarUrl: null,
 }
 
 describe('userSchema', () => {
@@ -101,6 +102,16 @@ describe('userSchema', () => {
     })
 
     expect(parsed).toEqual(USER)
+  })
+
+  test('accepts the link of an avatar', () => {
+    const user = { ...USER, avatarUrl: 'https://storage.example.com/a?b=1' }
+
+    expect(userSchema.parse(user)).toEqual(user)
+  })
+
+  test.each([undefined, 'not a link'])('rejects the avatarUrl %s', (avatarUrl) => {
+    expect(userSchema.safeParse({ ...USER, avatarUrl }).success).toBe(false)
   })
 
   test('rejects an id that is not a UUID', () => {

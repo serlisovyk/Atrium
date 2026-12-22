@@ -39,12 +39,14 @@ export interface SocketError extends Error {
 export interface SocketData {
   user?: AuthUser
   name?: string
+  avatarUrl?: string | null
   expiresAt?: number
 }
 
 export interface AuthenticatedUser {
   user: AuthUser
   name: string
+  avatarUrl: string | null
   expiresAt: number
 }
 

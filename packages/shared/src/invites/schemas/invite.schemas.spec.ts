@@ -18,7 +18,11 @@ const INVITE = {
   maxUses: 1,
   usedCount: 0,
   createdAt: '2026-12-05T10:00:00.000Z',
-  createdBy: { id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11', name: 'Ada Lovelace' },
+  createdBy: {
+    id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
+    name: 'Ada Lovelace',
+    avatarUrl: null,
+  },
 }
 
 describe('inviteSchema', () => {
@@ -197,7 +201,11 @@ const LIMITLESS_INVITE = {
   maxUses: null,
   usedCount: 2,
   createdAt: '2026-12-05T10:00:00.000Z',
-  createdBy: { id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11', name: 'Ada Lovelace' },
+  createdBy: {
+    id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
+    name: 'Ada Lovelace',
+    avatarUrl: null,
+  },
 }
 
 describe('invitesResponseSchema', () => {

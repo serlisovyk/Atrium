@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import { labelSchema } from '@/labels/schemas'
 import { statusCategorySchema, statusSchema } from '@/statuses/schemas'
 import {
@@ -34,6 +35,7 @@ export const taskFeedQuerySchema = z.object({
 export const taskFeedUserSchema = z.object({
   id: z.uuid(),
   name: z.string(),
+  avatarUrl: userSchema.shape.avatarUrl,
 })
 
 const taskFeedLinkSchema = linkEventSchema.extend({

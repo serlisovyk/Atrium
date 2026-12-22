@@ -1,14 +1,14 @@
 import { auditDetailsSchema, type AuditEvent } from '@atrium/shared'
-import type { UserSummaryRow } from '@modules/identity/users'
+import type { UserSummary } from '@modules/identity/users'
 import { escapeLikeText } from '@shared/utils'
 import type { AuditEventRow } from './audit.types'
 
 const nullableDetailsSchema = auditDetailsSchema.nullable()
 
 function findAccount(
-  accounts: Map<string, UserSummaryRow>,
+  accounts: Map<string, UserSummary>,
   accountId: string | null,
-): UserSummaryRow | null {
+): UserSummary | null {
   if (!accountId) return null
 
   return accounts.get(accountId) ?? null
@@ -16,7 +16,7 @@ function findAccount(
 
 export function toAuditEvent(
   row: AuditEventRow,
-  accounts: Map<string, UserSummaryRow>,
+  accounts: Map<string, UserSummary>,
 ): AuditEvent {
   const { id, type, actorId, targetId, reason, details, createdAt } = row
 

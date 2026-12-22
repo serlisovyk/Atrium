@@ -222,6 +222,7 @@ export function stubProjectsApi(
       const guest: ProjectGuest = {
         userId,
         name: member.name,
+        avatarUrl: null,
         email: member.email,
         addedAt: new Date().toISOString(),
       }

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import {
   NOTIFICATION_CURSOR_SEPARATOR,
   NOTIFICATION_TYPE,
@@ -25,7 +26,13 @@ export const notificationSchema = z.object({
   type: notificationTypeSchema,
   createdAt: z.iso.datetime(),
   readAt: z.iso.datetime().nullable(),
-  actor: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  actor: z
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+      avatarUrl: userSchema.shape.avatarUrl,
+    })
+    .nullable(),
   workspace: z
     .object({ id: z.uuid(), slug: z.string(), name: z.string() })
     .nullable(),

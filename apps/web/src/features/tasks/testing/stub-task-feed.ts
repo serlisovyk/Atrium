@@ -96,7 +96,11 @@ export function stubTaskFeed(
         id: crypto.randomUUID(),
         createdAt: new Date().toISOString(),
         editedAt: null,
-        author: { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name },
+        author: {
+          id: AUTH_RESPONSE.user.id,
+          name: AUTH_RESPONSE.user.name,
+          avatarUrl: null,
+        },
         body,
       }
 

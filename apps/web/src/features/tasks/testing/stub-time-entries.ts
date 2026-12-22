@@ -58,7 +58,11 @@ export function stubTimeEntries(
         ...body,
         id: crypto.randomUUID(),
         taskId: task.id,
-        author: { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name },
+        author: {
+          id: AUTH_RESPONSE.user.id,
+          name: AUTH_RESPONSE.user.name,
+          avatarUrl: null,
+        },
         createdAt: now,
         updatedAt: now,
       }
@@ -142,7 +146,11 @@ export function stubTimeEntries(
     const entry: TimeEntry = {
       id: crypto.randomUUID(),
       taskId,
-      author: { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name },
+      author: {
+        id: AUTH_RESPONSE.user.id,
+        name: AUTH_RESPONSE.user.name,
+        avatarUrl: null,
+      },
       date,
       minutes,
       note: '',

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import type { Language, User } from '@atrium/shared'
+import type { Language } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
 import { toSearchFilter } from './users.utils'
 import {
@@ -15,6 +15,7 @@ import type {
   AdminUserPage,
   AdminUserRow,
   NewUser,
+  PublicUserRow,
   UserBanChanges,
   UserChanges,
   UserCredentialsRow,
@@ -25,7 +26,7 @@ import type {
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  insert(data: NewUser): Promise<User> {
+  insert(data: NewUser): Promise<PublicUserRow> {
     return this.prisma.db.user.create({ data, select: PUBLIC_USER_SELECT })
   }
 
@@ -88,7 +89,7 @@ export class UsersRepository {
     return user?.lastWorkspaceId ?? null
   }
 
-  selectPublicOfActiveUser(id: string): Promise<User | null> {
+  selectPublicOfActiveUser(id: string): Promise<PublicUserRow | null> {
     return this.prisma.db.user.findUnique({
       where: { id, bannedAt: null },
       select: PUBLIC_USER_SELECT,
@@ -132,7 +133,7 @@ export class UsersRepository {
     })
   }
 
-  updateProfile(id: string, changes: UserChanges): Promise<User> {
+  updateProfile(id: string, changes: UserChanges): Promise<PublicUserRow> {
     return this.prisma.db.user.update({
       where: { id },
       data: changes,

@@ -186,6 +186,7 @@ describe('GET /api/v1/admin/users on PostgreSQL', () => {
       'id',
       'email',
       'name',
+      'avatarUrl',
       'createdAt',
       'bannedAt',
       'banReason',

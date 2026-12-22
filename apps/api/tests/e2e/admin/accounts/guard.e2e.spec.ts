@@ -27,6 +27,7 @@ const listedRows = [
     createdAt: new Date('2026-12-05T10:00:00.000Z'),
     bannedAt: null,
     banReason: null,
+    avatarFile: null,
   },
   {
     id: '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33',
@@ -35,6 +36,7 @@ const listedRows = [
     createdAt: new Date('2026-12-04T10:00:00.000Z'),
     bannedAt: new Date('2026-12-06T09:30:00.000Z'),
     banReason: 'Spam',
+    avatarFile: null,
   },
 ]
 

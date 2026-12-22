@@ -9,7 +9,17 @@ function many(target: ModelName, key: string): Relation {
   return { kind: 'many', target, key }
 }
 
+function referrer(target: ModelName, key: string): Relation {
+  return { kind: 'referrer', target, key }
+}
+
 const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
+  user: {
+    avatarFile: one('file', 'avatarFileId'),
+  },
+  file: {
+    avatarOf: referrer('user', 'avatarFileId'),
+  },
   accessToken: {
     user: one('user', 'userId'),
   },
@@ -61,6 +71,12 @@ const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
   taskWatcher: {
     task: one('task', 'taskId'),
   },
+  notification: {
+    actor: one('user', 'actorId'),
+    workspace: one('workspace', 'workspaceId'),
+    project: one('project', 'projectId'),
+    task: one('task', 'taskId'),
+  },
 }
 
 export function findRelation(model: ModelName, name: string) {
@@ -84,6 +100,10 @@ export function readRelation(relation: Relation, row: Row): Row | Row[] | null {
 
   if (relation.kind === 'many') {
     return targets.filter((target) => target[relation.key] === row.id)
+  }
+
+  if (relation.kind === 'referrer') {
+    return targets.find((target) => target[relation.key] === row.id) ?? null
   }
 
   return targets.find((target) => target.id === row[relation.key]) ?? null

@@ -134,9 +134,9 @@ export class ProjectAnalyticsService {
       ),
     ])
 
-    const names = await this.usersService.findNameMap(toPersonIds(loads, sums))
+    const accounts = await this.usersService.findSummaryMap(toPersonIds(loads, sums))
 
-    const { people, unassigned } = toWorkload({ loads, sums, names })
+    const { people, unassigned } = toWorkload({ loads, sums, accounts })
 
     const workload = { period, people, unassigned }
 

@@ -1,4 +1,5 @@
 import type { TimeReportPeriod, TimeReportSprint } from '@atrium/shared'
+import type { UserSummary } from '@modules/identity/users'
 import type { TaskReportRow } from '@modules/tracker/tasks'
 import type {
   TimeEntryAuthorSum,
@@ -51,6 +52,6 @@ export interface TimeReportInput {
   projectKey: string
   tasks: readonly TaskReportRow[]
   sums: readonly TimeEntryAuthorSum[]
-  names: ReadonlyMap<string, string>
+  accounts: ReadonlyMap<string, UserSummary>
   viewer: ReportViewer
 }

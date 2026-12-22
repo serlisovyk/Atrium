@@ -1,8 +1,8 @@
 import type { AdminUser } from '@atrium/shared'
-import type { AdminUserRow } from '@modules/identity/users'
+import type { AdminAccount } from '@modules/identity/users'
 
-export function toAdminUser(row: AdminUserRow): AdminUser {
-  const { createdAt, bannedAt, ...user } = row
+export function toAdminUser(account: AdminAccount): AdminUser {
+  const { createdAt, bannedAt, ...user } = account
 
   return {
     ...user,

@@ -11,8 +11,8 @@ import {
   test,
   vi,
 } from 'vitest'
-import { accountResponseSchema } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
+import { toolAccountResponseSchema } from '@tests/support/domain/tool-answers'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
@@ -60,7 +60,9 @@ describe('MCP tools of the account', () => {
 
     const result = await client.callTool({ name: 'get-my-account', arguments: {} })
 
-    const { user: account } = accountResponseSchema.parse(JSON.parse(textOf(result)))
+    const { user: account } = toolAccountResponseSchema.parse(
+      JSON.parse(textOf(result)),
+    )
 
     expect(account.email).toBe(user.email)
     expect(result.isError).toBeUndefined()
@@ -81,7 +83,9 @@ describe('MCP tools of the account', () => {
       arguments: { theme: 'dark', language: 'en' },
     })
 
-    const { user: account } = accountResponseSchema.parse(JSON.parse(textOf(result)))
+    const { user: account } = toolAccountResponseSchema.parse(
+      JSON.parse(textOf(result)),
+    )
 
     expect(account.theme).toBe('dark')
     expect(account.language).toBe('en')

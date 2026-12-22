@@ -5,6 +5,7 @@ import {
   type InvitePreviewResponse,
   type WorkspaceRole,
 } from '@atrium/shared'
+import type { ToAvatarUrl } from '@modules/platform/files/avatars'
 import type { Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
 import { INVITE_PAGE_PATH } from './invites.constants'
@@ -26,7 +27,7 @@ export function toInviteUrl(webUrl: string, token: string): string {
   return `${webUrl}${INVITE_PAGE_PATH}/${encodeURIComponent(token)}`
 }
 
-export function toInvite(row: InviteRow): Invite {
+export function toInvite(row: InviteRow, toAvatarUrl: ToAvatarUrl): Invite {
   const { id, role, expiresAt, maxUses, usedCount, createdAt, createdBy } = row
 
   return {
@@ -36,7 +37,11 @@ export function toInvite(row: InviteRow): Invite {
     maxUses,
     usedCount,
     createdAt: createdAt.toISOString(),
-    createdBy,
+    createdBy: {
+      id: createdBy.id,
+      name: createdBy.name,
+      avatarUrl: toAvatarUrl(createdBy.avatarFile),
+    },
   }
 }
 

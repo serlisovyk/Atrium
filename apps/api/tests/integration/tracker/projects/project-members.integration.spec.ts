@@ -122,6 +122,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/members on PostgreSQL', () 
           userId: bob.id,
           name: 'Bohdan',
           email: expect.stringContaining(EMAIL_DOMAIN),
+          avatarUrl: null,
           role: MEMBER,
         },
       ],

@@ -15,6 +15,7 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import { AuditService } from '@modules/platform/audit'
+import { AvatarUrlsService } from '@modules/platform/files/avatars'
 import { ProjectsService } from '@modules/tracker/projects'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
@@ -48,12 +49,17 @@ export class MembersService {
     private readonly eventEmitter: EventEmitter2,
     private readonly projectsService: ProjectsService,
     private readonly taskTimersService: TaskTimersService,
+    private readonly avatarUrlsService: AvatarUrlsService,
   ) {}
 
   async list({ workspace }: WorkspaceContext): Promise<MembersResponse> {
     const rows = await this.membersRepository.selectOfWorkspace(workspace.id)
 
-    const members = rows.map(toMember)
+    const toAvatarUrl = await this.avatarUrlsService.createLookup(
+      rows.map(({ user }) => user.avatarFile),
+    )
+
+    const members = rows.map((row) => toMember(row, toAvatarUrl))
 
     return { members }
   }

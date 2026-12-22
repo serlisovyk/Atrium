@@ -3,7 +3,6 @@ import { InsufficientScopeError } from '@modelcontextprotocol/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { z } from 'zod'
 import {
-  inviteSchema,
   invitesResponseSchema,
   WORKSPACE_ROLE,
   type AccessTokenScope,
@@ -14,6 +13,7 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG, UNKNOWN_ID } from '@tests/support/constants'
 import { storeInvite } from '@tests/support/domain/invite-link'
 import { MEMBER_TOOL_SCOPES } from '@tests/support/domain/member-tools'
+import { toolInviteSchema } from '@tests/support/domain/tool-answers'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import {
@@ -28,7 +28,11 @@ const { OWNER, ADMIN, MEMBER, GUEST } = WORKSPACE_ROLE
 
 const WEB_URL = 'http://localhost:5173'
 
-const createdInviteSchema = z.object({ invite: inviteSchema, link: z.url() })
+const toolInvitesResponseSchema = invitesResponseSchema.extend({
+  invites: z.array(toolInviteSchema),
+})
+
+const createdInviteSchema = z.object({ invite: toolInviteSchema, link: z.url() })
 
 let app: INestApplication
 let api: ApiClient
@@ -98,7 +102,7 @@ describe('MCP tools of invites', () => {
 
     const result = await callTool(users.admin.id, 'list-invites', LIST_INPUT)
 
-    const page = invitesResponseSchema.parse(JSON.parse(textOf(result)))
+    const page = toolInvitesResponseSchema.parse(JSON.parse(textOf(result)))
 
     expect(page).toMatchObject({ total: 1, page: 1, pageSize: 50 })
     expect(page.invites.map(({ id }) => id)).toEqual([invite.id])

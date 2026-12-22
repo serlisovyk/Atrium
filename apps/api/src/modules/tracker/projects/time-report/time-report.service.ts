@@ -6,7 +6,7 @@ import {
   type TimeReportQuery,
   type TimeReportResponse,
 } from '@atrium/shared'
-import { UsersService } from '@modules/identity/users'
+import { UsersService, type UserSummary } from '@modules/identity/users'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
 import {
   SPRINT_NOT_FOUND_MESSAGE,
@@ -104,7 +104,7 @@ export class TimeReportService {
 
     const { number, name } = sprint
 
-    const names = await this.findNames(sums)
+    const accounts = await this.findAccounts(sums)
 
     const report = toTimeReport({
       period: { ...days, timeZone: tz },
@@ -112,7 +112,7 @@ export class TimeReportService {
       projectKey: key,
       tasks: listed,
       sums,
-      names,
+      accounts,
       viewer: this.toViewer(context, userId),
     })
 
@@ -148,7 +148,7 @@ export class TimeReportService {
 
     const topTasks = tasks.filter(({ parentId }) => parentId === null)
 
-    const names = await this.findNames(sums)
+    const accounts = await this.findAccounts(sums)
 
     const report = toTimeReport({
       period: { from, to, timeZone: null },
@@ -156,7 +156,7 @@ export class TimeReportService {
       projectKey: key,
       tasks: topTasks,
       sums,
-      names,
+      accounts,
       viewer: this.toViewer(context, userId),
     })
 
@@ -199,9 +199,9 @@ export class TimeReportService {
     return toSprintTimelines(tasks, events)
   }
 
-  private async findNames(
+  private async findAccounts(
     sums: readonly TimeEntryAuthorSum[],
-  ): Promise<ReadonlyMap<string, string>> {
-    return this.usersService.findNameMap(sums.map(({ authorId }) => authorId))
+  ): Promise<ReadonlyMap<string, UserSummary>> {
+    return this.usersService.findSummaryMap(sums.map(({ authorId }) => authorId))
   }
 }

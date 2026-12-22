@@ -10,6 +10,7 @@ import {
 const MEMBER = {
   userId: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
   name: 'Ada Lovelace',
+  avatarUrl: null,
   email: 'ada@example.com',
   role: 'owner',
   joinedAt: '2026-12-05T10:00:00.000Z',
@@ -37,6 +38,7 @@ describe('memberSchema', () => {
     const parsed = memberSchema.parse({ ...MEMBER, passwordHash: 'secret' })
 
     expect(Object.keys(parsed).sort()).toEqual([
+      'avatarUrl',
       'email',
       'joinedAt',
       'name',
@@ -68,6 +70,7 @@ describe('memberParamsSchema', () => {
 const ADMIN_MEMBER = {
   userId: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
   name: 'Ada Lovelace',
+  avatarUrl: null,
   email: 'ada@example.com',
   role: 'admin',
   joinedAt: '2026-12-05T10:00:00.000Z',

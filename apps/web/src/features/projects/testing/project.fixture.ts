@@ -48,6 +48,7 @@ export const SAMPLE_PROJECT: Project = {
 export const PROJECT_GUEST: ProjectGuest = {
   userId: GUEST_MEMBER.userId,
   name: GUEST_MEMBER.name,
+  avatarUrl: null,
   email: GUEST_MEMBER.email,
   addedAt: '2026-12-08T13:00:00.000Z',
 }

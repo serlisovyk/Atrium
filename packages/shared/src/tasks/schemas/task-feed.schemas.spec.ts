@@ -12,7 +12,7 @@ const OTHER_ID = '0195d6c0-0000-7000-8000-000000000002'
 
 const CURSOR = `2026-12-09T10:00:00.000Z_${ID}`
 
-const PERSON = { id: OTHER_ID, name: 'Anya' }
+const PERSON = { id: OTHER_ID, name: 'Anya', avatarUrl: null }
 
 const STATUS = { id: ID, name: 'In progress', color: 'yellow', category: 'started' }
 

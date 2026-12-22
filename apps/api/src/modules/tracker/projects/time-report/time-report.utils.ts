@@ -5,6 +5,7 @@ import {
   type TimeReportPerson,
   type TimeReportTask,
 } from '@atrium/shared'
+import type { UserSummary } from '@modules/identity/users'
 import type { SprintRow } from '@modules/tracker/sprints'
 import type { ChartEvent } from '@modules/tracker/sprints/charts'
 import { toTaskKey, type TaskReportRow } from '@modules/tracker/tasks'
@@ -186,7 +187,7 @@ export function toTimeReportTasks(
 
 export function toTimeReportPeople(
   sums: readonly TimeEntryAuthorSum[],
-  names: ReadonlyMap<string, string>,
+  accounts: ReadonlyMap<string, UserSummary>,
   viewer: ReportViewer,
 ): TimeReportPerson[] {
   const spentByAuthor = new Map<string, number>()
@@ -205,7 +206,8 @@ export function toTimeReportPeople(
     .filter(([userId]) => viewer.canSeeAll || userId === viewer.userId)
     .map(([userId, spentMinutes]) => ({
       userId,
-      name: names.get(userId) ?? null,
+      name: accounts.get(userId)?.name ?? null,
+      avatarUrl: accounts.get(userId)?.avatarUrl ?? null,
       spentMinutes,
       taskCount: tasksByAuthor.get(userId)?.size ?? 0,
     }))
@@ -214,11 +216,11 @@ export function toTimeReportPeople(
 }
 
 export function toTimeReport(input: TimeReportInput): TimeReport {
-  const { period, sprint, projectKey, tasks, sums, names, viewer } = input
+  const { period, sprint, projectKey, tasks, sums, accounts, viewer } = input
 
   const rows = toTimeReportTasks(tasks, sums, projectKey)
 
-  const people = toTimeReportPeople(sums, names, viewer)
+  const people = toTimeReportPeople(sums, accounts, viewer)
 
   const spentMinutes = sums.reduce((total, { minutes }) => total + minutes, 0)
 

@@ -1,3 +1,4 @@
+import { AVATAR_FILE_SELECT } from '@modules/platform/files/avatars'
 import { WORKSPACE_SELECT } from '@modules/workspaces/access'
 
 export const OWNER_CANNOT_LEAVE_MESSAGE = 'The owner cannot leave the workspace'
@@ -11,7 +12,14 @@ export const WORKSPACE_MEMBERS_LIMIT_MESSAGE =
 export const MEMBER_SELECT = {
   role: true,
   createdAt: true,
-  user: { select: { id: true, name: true, email: true } },
+  user: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      avatarFile: AVATAR_FILE_SELECT,
+    },
+  },
 } as const
 
 export const MEMBER_WORKSPACE_SELECT = {

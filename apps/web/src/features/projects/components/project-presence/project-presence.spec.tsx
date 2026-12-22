@@ -13,12 +13,17 @@ const PROJECT_URL = '/workspaces/ada-lab/projects/WEB'
 
 const GROUP_NAME = /^Зараз у проєкті/
 
-const ME = { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name }
+const ME = {
+  id: AUTH_RESPONSE.user.id,
+  name: AUTH_RESPONSE.user.name,
+  avatarUrl: null,
+}
 
 function person(index: number) {
   return {
     id: `6e5b4a8b-0f4c-4e5d-9b4f-4acd0e5c4f${String(index).padStart(2, '0')}`,
     name: `Person ${index}`,
+    avatarUrl: null,
   }
 }
 

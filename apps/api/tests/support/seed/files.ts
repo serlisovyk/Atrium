@@ -14,11 +14,34 @@ export function addFile(fields: Partial<File> = {}) {
     size: 1,
     status: 'pending',
     claimedAt: null,
+    releasedAt: null,
     createdAt: new Date(),
     ...fields,
   }
 
   db.files.push(file)
+
+  return file
+}
+
+export function addAvatarFile(userId: string, fields: Partial<File> = {}) {
+  return addFile({
+    uploadedById: userId,
+    purpose: 'avatar',
+    key: `users/${userId}/${randomUUID()}`,
+    name: 'me.png',
+    mime: 'image/webp',
+    status: 'ready',
+    ...fields,
+  })
+}
+
+export function giveAvatar(userId: string) {
+  const file = addAvatarFile(userId)
+
+  const user = db.users.find(({ id }) => id === userId)
+
+  if (user) user.avatarFileId = file.id
 
   return file
 }

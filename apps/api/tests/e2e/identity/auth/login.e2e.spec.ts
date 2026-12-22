@@ -85,6 +85,7 @@ describe('POST /api/v1/auth/login', () => {
       'highContrast',
       'underlineLinks',
       'reduceMotion',
+      'avatarUrl',
     ])
     expect(response.text).not.toContain('argon2')
   })

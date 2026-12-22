@@ -5,6 +5,11 @@ export const fileModels = defineModels({
     table: 'files',
     unique: [['key']],
     generate: ['id', 'createdAt'],
-    defaults: () => ({ workspaceId: null, claimedAt: null, status: 'pending' }),
+    defaults: () => ({
+      workspaceId: null,
+      claimedAt: null,
+      releasedAt: null,
+      status: 'pending',
+    }),
   },
 })

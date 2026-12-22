@@ -103,6 +103,7 @@ export const WORKLOAD: ProjectWorkloadResponse = {
       {
         userId: OWNER_MEMBER.userId,
         name: OWNER_MEMBER.name,
+        avatarUrl: null,
         openTasks: 4,
         openEstimateMinutes: 480,
         overdueTasks: 1,
@@ -112,6 +113,7 @@ export const WORKLOAD: ProjectWorkloadResponse = {
       {
         userId: ADMIN_MEMBER.userId,
         name: ADMIN_MEMBER.name,
+        avatarUrl: null,
         openTasks: 7,
         openEstimateMinutes: 0,
         overdueTasks: 2,
@@ -121,6 +123,7 @@ export const WORKLOAD: ProjectWorkloadResponse = {
       {
         userId: '9c1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b99',
         name: null,
+        avatarUrl: null,
         openTasks: 1,
         openEstimateMinutes: 90,
         overdueTasks: 0,

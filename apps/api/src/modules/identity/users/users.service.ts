@@ -5,28 +5,34 @@ import {
   type Language,
   type User,
 } from '@atrium/shared'
+import { AvatarUrlsService } from '@modules/platform/files/avatars'
 import { isNotFoundError, isUniqueConstraintError } from '@common/prisma'
 import { toDistinctIds } from '@shared/utils'
 import { UsersRepository } from './users.repository'
 import { toUserCredentials } from './users.utils'
 import { EMAIL_TAKEN_MESSAGE } from './users.constants'
 import type {
-  AdminUserPage,
-  AdminUserRow,
+  AdminAccount,
+  AdminAccountPage,
   NewUser,
   UserBanChanges,
   UserChanges,
   UserCredentials,
-  UserSummaryRow,
+  UserSummary,
 } from './users.types'
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    private readonly avatarUrlsService: AvatarUrlsService,
+  ) {}
 
   async create(data: NewUser): Promise<User> {
     try {
-      return await this.usersRepository.insert(data)
+      const row = await this.usersRepository.insert(data)
+
+      return await this.avatarUrlsService.replaceFile(row)
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -42,7 +48,9 @@ export class UsersService {
 
     if (!row) return null
 
-    return toUserCredentials(row)
+    const account = await this.avatarUrlsService.replaceFile(row)
+
+    return toUserCredentials(account)
   }
 
   findIdByEmail(email: string): Promise<string | null> {
@@ -53,8 +61,10 @@ export class UsersService {
     return this.usersRepository.selectPasswordHash(id)
   }
 
-  findSummaryById(id: string): Promise<UserSummaryRow | null> {
-    return this.usersRepository.selectSummaryById(id)
+  async findSummaryById(id: string): Promise<UserSummary | null> {
+    const row = await this.usersRepository.selectSummaryById(id)
+
+    return row && this.avatarUrlsService.replaceFile(row)
   }
 
   isKnown(id: string): Promise<boolean> {
@@ -71,13 +81,17 @@ export class UsersService {
     return this.usersRepository.updatePasswordHash(id, passwordHash)
   }
 
-  findPublicById(id: string): Promise<User | null> {
-    return this.usersRepository.selectPublicOfActiveUser(id)
+  async findPublicById(id: string): Promise<User | null> {
+    const row = await this.usersRepository.selectPublicOfActiveUser(id)
+
+    return row && this.avatarUrlsService.replaceFile(row)
   }
 
   async change(id: string, changes: UserChanges): Promise<User | null> {
     try {
-      return await this.usersRepository.updateProfile(id, changes)
+      const row = await this.usersRepository.updateProfile(id, changes)
+
+      return await this.avatarUrlsService.replaceFile(row)
     } catch (error) {
       if (isNotFoundError(error)) return null
 
@@ -85,41 +99,43 @@ export class UsersService {
     }
   }
 
-  findPage(
+  async findPage(
     searchTerm: string | undefined,
     page: number,
     pageSize: number,
-  ): Promise<AdminUserPage> {
-    return this.usersRepository.selectPage(searchTerm, page, pageSize)
+  ): Promise<AdminAccountPage> {
+    const { rows, total } = await this.usersRepository.selectPage(
+      searchTerm,
+      page,
+      pageSize,
+    )
+
+    return { rows: await this.avatarUrlsService.replaceFiles(rows), total }
   }
 
   findIdsBySearchTerm(searchTerm: string): Promise<string[]> {
     return this.usersRepository.selectIdsBySearchTerm(searchTerm)
   }
 
-  findSummariesByIds(ids: string[]): Promise<UserSummaryRow[]> {
-    return this.usersRepository.selectSummariesByIds(ids)
+  async findSummariesByIds(ids: string[]): Promise<UserSummary[]> {
+    const rows = await this.usersRepository.selectSummariesByIds(ids)
+
+    return this.avatarUrlsService.replaceFiles(rows)
   }
 
   async findSummaryMap(
     ids: readonly (string | null)[],
-  ): Promise<Map<string, UserSummaryRow>> {
+  ): Promise<Map<string, UserSummary>> {
     const summaries = await this.findSummariesByIds(toDistinctIds(ids))
 
     return new Map(summaries.map((summary) => [summary.id, summary]))
   }
 
-  async findNameMap(ids: readonly (string | null)[]): Promise<Map<string, string>> {
-    const summaries = await this.findSummariesByIds(toDistinctIds(ids))
-
-    return new Map(summaries.map(({ id, name }) => [id, name]))
-  }
-
-  ban(id: string, reason: string): Promise<AdminUserRow | null> {
+  ban(id: string, reason: string): Promise<AdminAccount | null> {
     return this.changeBan(id, { bannedAt: new Date(), banReason: reason })
   }
 
-  unban(id: string): Promise<AdminUserRow | null> {
+  unban(id: string): Promise<AdminAccount | null> {
     return this.changeBan(id, { bannedAt: null, banReason: null })
   }
 
@@ -134,9 +150,11 @@ export class UsersService {
   private async changeBan(
     id: string,
     changes: UserBanChanges,
-  ): Promise<AdminUserRow | null> {
+  ): Promise<AdminAccount | null> {
     try {
-      return await this.usersRepository.updateBan(id, changes)
+      const row = await this.usersRepository.updateBan(id, changes)
+
+      return await this.avatarUrlsService.replaceFile(row)
     } catch (error) {
       if (isNotFoundError(error)) return null
 

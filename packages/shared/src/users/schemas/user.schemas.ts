@@ -34,4 +34,5 @@ export const userSchema = z.object({
   highContrast: z.boolean(),
   underlineLinks: z.boolean(),
   reduceMotion: z.boolean(),
+  avatarUrl: z.url().nullable(),
 })

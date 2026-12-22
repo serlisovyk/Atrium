@@ -11,6 +11,7 @@ import { TimeEntriesRepository } from '@modules/tracker/time-entries/time-entrie
 import { PrismaService } from '@common/prisma'
 import { PROJECT_KEY, TEAM_SLUG } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { NO_AVATARS_PROVIDERS } from '@tests/support/fakes/no-avatars'
 import { addProject, addStatus } from '@tests/support/seed/projects'
 import { addTask } from '@tests/support/seed/tasks'
 import { addTaskTimer } from '@tests/support/seed/time'
@@ -26,6 +27,7 @@ let repository: TaskTimersRepository
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
+      ...NO_AVATARS_PROVIDERS,
       TaskTimersCloseService,
       TaskTimersRepository,
       TimeEntriesService,

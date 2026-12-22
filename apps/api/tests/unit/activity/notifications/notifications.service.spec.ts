@@ -6,6 +6,7 @@ import {
   type NewNotification,
 } from '@modules/activity/notifications'
 import { NotificationsRepository } from '@modules/activity/notifications/notifications.repository'
+import { AvatarUrlsService } from '@modules/platform/files/avatars'
 import { PrismaService } from '@common/prisma'
 import { NOTIFICATION_BUS_EVENT } from '@shared/constants'
 import { createStub } from '@tests/support/fakes/create-stub'
@@ -64,6 +65,7 @@ function createService() {
     createStub(NotificationsRepository, repository),
     prisma,
     createStub(EventEmitter2, { emitAsync }),
+    createStub(AvatarUrlsService, {}),
   )
 }
 

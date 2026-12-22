@@ -29,6 +29,8 @@ export class RealtimeAuthService {
 
     if (!isSessionOpen || !account) return null
 
-    return { user, name: account.name, expiresAt }
+    const { name, avatarUrl } = account
+
+    return { user, name, avatarUrl, expiresAt }
   }
 }

@@ -4,6 +4,7 @@ import {
   type SearchFragmentPiece,
   type SearchTask,
 } from '@atrium/shared'
+import type { UserSummary } from '@modules/identity/users'
 import { parseTaskKey, toTaskKey, type TaskKeyParts } from '@modules/tracker/tasks'
 import {
   HEADLINE_MATCH_START,
@@ -70,14 +71,30 @@ export function toSearchTask(row: SearchTaskRow): SearchTask {
   }
 }
 
-export function toSearchComment(row: SearchCommentRow): SearchComment {
-  const { id, createdAt, authorId, authorName, taskNumber, taskTitle } = row
+function toSearchAuthor(
+  row: SearchCommentRow,
+  authors: ReadonlyMap<string, UserSummary>,
+): SearchComment['author'] {
+  const { authorId, authorName } = row
+
+  if (!authorId || !authorName) return null
+
+  const avatarUrl = authors.get(authorId)?.avatarUrl ?? null
+
+  return { id: authorId, name: authorName, avatarUrl }
+}
+
+export function toSearchComment(
+  row: SearchCommentRow,
+  authors: ReadonlyMap<string, UserSummary>,
+): SearchComment {
+  const { id, createdAt, taskNumber, taskTitle } = row
 
   const { projectKey, projectName, isArchived, headline } = row
 
   return {
     id,
-    author: authorId && authorName ? { id: authorId, name: authorName } : null,
+    author: toSearchAuthor(row, authors),
     createdAt: createdAt.toISOString(),
     task: {
       number: taskNumber,

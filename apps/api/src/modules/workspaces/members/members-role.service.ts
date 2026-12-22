@@ -9,6 +9,7 @@ import {
   type WorkspaceRole,
 } from '@atrium/shared'
 import { AuditService } from '@modules/platform/audit'
+import { AvatarUrlsService } from '@modules/platform/files/avatars'
 import { ProjectGuestsService, ProjectsService } from '@modules/tracker/projects'
 import { TaskTimersService, type ClosedTimer } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
@@ -37,6 +38,7 @@ export class MembersRoleService {
     private readonly projectsService: ProjectsService,
     private readonly projectGuestsService: ProjectGuestsService,
     private readonly taskTimersService: TaskTimersService,
+    private readonly avatarUrlsService: AvatarUrlsService,
   ) {}
 
   async changeRole(
@@ -113,7 +115,11 @@ export class MembersRoleService {
 
     await this.taskTimersService.announceStops(effects.closedTimers)
 
-    const member = toMember({ ...target, role })
+    const toAvatarUrl = await this.avatarUrlsService.createLookup([
+      target.user.avatarFile,
+    ])
+
+    const member = toMember({ ...target, role }, toAvatarUrl)
 
     return { member }
   }

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 import { SavedModule } from '@modules/activity/saved'
 import { UsersModule } from '@modules/identity/users'
 import { AuditModule } from '@modules/platform/audit'
+import { AvatarUrlsModule } from '@modules/platform/files/avatars'
 import { LabelsModule } from '@modules/tracker/labels'
 import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
@@ -21,6 +22,7 @@ import {
 
 @Module({
   imports: [
+    AvatarUrlsModule,
     AuditModule,
     UsersModule,
     TaskCascadeModule,

@@ -17,7 +17,7 @@ const OTHER_ID = '0195d6c0-0000-7000-8000-000000000002'
 const ENTRY = {
   id: ID,
   taskId: OTHER_ID,
-  author: { id: OTHER_ID, name: 'Ada' },
+  author: { id: OTHER_ID, name: 'Ada', avatarUrl: null },
   date: '2026-12-11',
   minutes: 90,
   note: 'Review',

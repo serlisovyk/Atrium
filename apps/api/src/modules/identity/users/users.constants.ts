@@ -1,3 +1,5 @@
+import { AVATAR_FILE_SELECT } from '@modules/platform/files/avatars'
+
 export const EMAIL_TAKEN_MESSAGE = 'Email is already taken'
 
 export const ADMIN_USER_SELECT = {
@@ -7,12 +9,14 @@ export const ADMIN_USER_SELECT = {
   createdAt: true,
   bannedAt: true,
   banReason: true,
+  avatarFile: AVATAR_FILE_SELECT,
 } as const
 
 export const USER_SUMMARY_SELECT = {
   id: true,
   email: true,
   name: true,
+  avatarFile: AVATAR_FILE_SELECT,
 } as const
 
 export const USER_ID_SELECT = { id: true } as const
@@ -27,6 +31,7 @@ export const PUBLIC_USER_SELECT = {
   highContrast: true,
   underlineLinks: true,
   reduceMotion: true,
+  avatarFile: AVATAR_FILE_SELECT,
 } as const
 
 export const USER_PASSWORD_HASH_SELECT = { passwordHash: true } as const

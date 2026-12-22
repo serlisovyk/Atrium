@@ -47,6 +47,7 @@ describe('GET /api/v1/workspaces/:slug/members', () => {
       userId: team[OWNER].id,
       name: 'Owen',
       email: 'owen@example.com',
+      avatarUrl: null,
       role: OWNER,
       joinedAt: new Date(1000).toISOString(),
     })

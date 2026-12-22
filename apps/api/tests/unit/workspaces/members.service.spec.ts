@@ -12,6 +12,7 @@ import { MembersService } from '@modules/workspaces/members'
 import { MembersRepository } from '@modules/workspaces/members/members.repository'
 import { PrismaService } from '@common/prisma'
 import { TEAM_SLUG } from '@tests/support/constants'
+import { NO_AVATARS_PROVIDERS } from '@tests/support/fakes/no-avatars'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join, roleOf, seedTeam } from '@tests/support/seed/workspaces'
 import { db, fakePrisma, resetFakePrisma } from '../../support/fake-prisma'
@@ -21,6 +22,7 @@ let service: MembersService
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
+      ...NO_AVATARS_PROVIDERS,
       MembersService,
       MembersRepository,
       { provide: PrismaService, useValue: fakePrisma },

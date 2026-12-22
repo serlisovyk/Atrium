@@ -65,8 +65,18 @@ describe('GET /api/v1/workspaces/:slug/audit', () => {
         {
           id: expect.any(String),
           type: 'member_role_changed',
-          actor: { id: users[OWNER].id, email: 'owen@example.com', name: 'Owen' },
-          target: { id: users[MEMBER].id, email: 'mia@example.com', name: 'Mia' },
+          actor: {
+            id: users[OWNER].id,
+            email: 'owen@example.com',
+            name: 'Owen',
+            avatarUrl: null,
+          },
+          target: {
+            id: users[MEMBER].id,
+            email: 'mia@example.com',
+            name: 'Mia',
+            avatarUrl: null,
+          },
           reason: null,
           details: { from: MEMBER, to: ADMIN },
           createdAt: '2026-12-06T09:00:00.000Z',

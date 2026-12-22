@@ -23,7 +23,7 @@ const PROJECT = { id: ID, key: 'WEB', name: 'Website', isArchived: true }
 
 const COMMENT = {
   id: ID,
-  author: { id: ID, name: 'Ada' },
+  author: { id: ID, name: 'Ada', avatarUrl: null },
   createdAt: '2026-12-16T10:00:00.000Z',
   task: { number: 12, key: 'WEB-12', title: 'Fix the login form' },
   project: { key: 'WEB', name: 'Website' },

@@ -80,7 +80,7 @@ describe('project presence', () => {
 
     expect(event.projectId).toBe(scene.projectId)
     expect(event.users).toEqual(
-      expect.arrayContaining([{ id: member.id, name: USER_NAME }]),
+      expect.arrayContaining([{ id: member.id, name: USER_NAME, avatarUrl: null }]),
     )
     expect(event.users).toHaveLength(2)
   })

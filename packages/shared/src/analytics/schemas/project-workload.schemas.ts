@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import { analyticsPeriodSchema, countSchema } from './project-analytics.schemas'
 
 export const workloadCountsSchema = z.object({
@@ -11,6 +12,7 @@ export const workloadCountsSchema = z.object({
 export const workloadPersonSchema = workloadCountsSchema.extend({
   userId: z.uuid(),
   name: z.string().nullable(),
+  avatarUrl: userSchema.shape.avatarUrl,
   loggedMinutes: countSchema,
 })
 

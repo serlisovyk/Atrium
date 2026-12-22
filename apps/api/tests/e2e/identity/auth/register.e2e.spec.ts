@@ -59,6 +59,7 @@ describe('POST /api/v1/auth/register', () => {
       'highContrast',
       'underlineLinks',
       'reduceMotion',
+      'avatarUrl',
     ])
     expect(response.text).not.toContain(REGISTRATION.password)
     expect(response.text).not.toContain('argon2')
@@ -110,6 +111,7 @@ describe('POST /api/v1/auth/register', () => {
           highContrast: true,
           underlineLinks: true,
           reduceMotion: true,
+          avatarFile: { select: { id: true, key: true, name: true, mime: true } },
         },
       }),
     )

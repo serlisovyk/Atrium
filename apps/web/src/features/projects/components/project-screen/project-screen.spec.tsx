@@ -123,8 +123,16 @@ describe('ProjectScreen header', () => {
         fakeSocket.serverEmits(SOCKET_EVENT.PROJECT_PRESENCE, {
           projectId: PROJECT.id,
           users: [
-            { id: AUTH_RESPONSE.user.id, name: AUTH_RESPONSE.user.name },
-            { id: '6e5b4a8b-0f4c-4e5d-9b4f-4acd0e5c4f01', name: 'Person 1' },
+            {
+              id: AUTH_RESPONSE.user.id,
+              name: AUTH_RESPONSE.user.name,
+              avatarUrl: null,
+            },
+            {
+              id: '6e5b4a8b-0f4c-4e5d-9b4f-4acd0e5c4f01',
+              name: 'Person 1',
+              avatarUrl: null,
+            },
           ],
         }),
       )

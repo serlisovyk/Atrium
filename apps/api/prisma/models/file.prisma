@@ -10,12 +10,16 @@ model File {
 
   workspaceId String? @map("workspace_id") @db.Uuid
 
-  claimedAt DateTime? @map("claimed_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  claimedAt  DateTime? @map("claimed_at") @db.Timestamptz(3)
+  releasedAt DateTime? @map("released_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  avatarOf User? @relation("UserAvatar")
 
   @@index([status, createdAt])
   @@index([workspaceId])
   @@index([uploadedById])
+  @@index([releasedAt])
   @@map("files")
 }
 

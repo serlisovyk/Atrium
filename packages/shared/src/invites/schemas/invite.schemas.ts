@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import {
   INVITE_DEFAULT_EXPIRY_DAYS,
   INVITE_EXPIRY_DAYS,
@@ -16,7 +17,11 @@ export const inviteSchema = z.object({
   maxUses: z.number().int().positive().nullable(),
   usedCount: z.number().int().nonnegative(),
   createdAt: z.iso.datetime(),
-  createdBy: z.object({ id: z.uuid(), name: z.string() }),
+  createdBy: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    avatarUrl: userSchema.shape.avatarUrl,
+  }),
 })
 
 export const inviteParamsSchema = z.object({ id: z.uuid() })

@@ -27,15 +27,15 @@ describe('toUserRoom, toWorkspaceRoom and toProjectRoom', () => {
 })
 
 describe('toPresenceUsers', () => {
-  const ada = { id: 'u1', name: 'Ada' }
-  const bob = { id: 'u2', name: 'Bob' }
+  const ada = { id: 'u1', name: 'Ada', avatarUrl: null }
+  const bob = { id: 'u2', name: 'Bob', avatarUrl: null }
 
   test('makes one entry per person, whatever the number of sockets', () => {
     expect(toPresenceUsers([ada, bob, ada])).toEqual([ada, bob])
   })
 
   test('orders by name, then id', () => {
-    const other = { id: 'u0', name: 'Ada' }
+    const other = { id: 'u0', name: 'Ada', avatarUrl: null }
 
     expect(toPresenceUsers([bob, ada, other])).toEqual([other, ada, bob])
   })

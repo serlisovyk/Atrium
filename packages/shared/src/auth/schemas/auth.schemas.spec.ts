@@ -183,6 +183,7 @@ describe('authResponseSchema', () => {
     id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
     email: 'ada@example.com',
     name: 'Ada Lovelace',
+    avatarUrl: null,
     language: 'uk',
     theme: 'system',
     textSize: 'standard',
@@ -214,6 +215,7 @@ describe('authResponseSchema', () => {
       'highContrast',
       'underlineLinks',
       'reduceMotion',
+      'avatarUrl',
     ])
   })
 
@@ -237,6 +239,7 @@ describe('meResponseSchema', () => {
     id: 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11',
     email: 'ada@example.com',
     name: 'Ada Lovelace',
+    avatarUrl: null,
     language: 'uk',
     theme: 'system',
     textSize: 'standard',
@@ -272,6 +275,7 @@ describe('meResponseSchema', () => {
       'highContrast',
       'underlineLinks',
       'reduceMotion',
+      'avatarUrl',
     ])
   })
 })

@@ -10,6 +10,7 @@ import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { PROJECT_KEY } from '@tests/support/constants'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { NO_AVATARS_PROVIDERS } from '@tests/support/fakes/no-avatars'
 import { addProject, addProjectGuest } from '@tests/support/seed/projects'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join, seedTeam } from '@tests/support/seed/workspaces'
@@ -19,6 +20,7 @@ let service: ProjectGuestsService
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     providers: [
+      ...NO_AVATARS_PROVIDERS,
       ProjectGuestsService,
       ProjectsRepository,
       { provide: PrismaService, useValue: fakePrisma },

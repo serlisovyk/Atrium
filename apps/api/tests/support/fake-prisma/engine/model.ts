@@ -49,7 +49,10 @@ export function createModel(name: ModelName) {
     return config.unique.some((fields) =>
       rows.some(
         (row) =>
-          row !== except && fields.every((field) => row[field] === data[field]),
+          row !== except &&
+          fields.every(
+            (field) => data[field] !== null && row[field] === data[field],
+          ),
       ),
     )
   }

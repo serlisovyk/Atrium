@@ -22,7 +22,9 @@ const REPORT = {
       differenceMinutes: 30,
     },
   ],
-  people: [{ userId: ID, name: 'Ada', spentMinutes: 90, taskCount: 2 }],
+  people: [
+    { userId: ID, name: 'Ada', avatarUrl: null, spentMinutes: 90, taskCount: 2 },
+  ],
 }
 
 describe('sprintTimeReportQuerySchema', () => {
@@ -113,7 +115,9 @@ describe('timeReportResponseSchema', () => {
           differenceMinutes: null,
         },
       ],
-      people: [{ userId: ID, name: null, spentMinutes: 0, taskCount: 0 }],
+      people: [
+        { userId: ID, name: null, avatarUrl: null, spentMinutes: 0, taskCount: 0 },
+      ],
     }
 
     expect(timeReportResponseSchema.parse({ report })).toEqual({ report })

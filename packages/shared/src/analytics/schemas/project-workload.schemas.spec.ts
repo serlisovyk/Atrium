@@ -12,7 +12,9 @@ const COUNTS = {
 
 const WORKLOAD = {
   period: { from: '2026-10-19', to: '2026-12-11', weeks: 8, timeZone: 'UTC' },
-  people: [{ userId: ID, name: 'Owen', ...COUNTS, loggedMinutes: 90 }],
+  people: [
+    { userId: ID, name: 'Owen', avatarUrl: null, ...COUNTS, loggedMinutes: 90 },
+  ],
   unassigned: COUNTS,
 }
 

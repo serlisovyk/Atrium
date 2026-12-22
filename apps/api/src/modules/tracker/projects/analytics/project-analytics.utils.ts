@@ -159,7 +159,7 @@ function comparePeople(first: WorkloadPerson, second: WorkloadPerson): number {
 }
 
 export function toWorkload(input: WorkloadInput): WorkloadRows {
-  const { loads, sums, names } = input
+  const { loads, sums, accounts } = input
 
   const loadOf = new Map(loads.map((load) => [load.assigneeId, load]))
 
@@ -168,7 +168,8 @@ export function toWorkload(input: WorkloadInput): WorkloadRows {
   const people = toPersonIds(loads, sums).map((userId) => ({
     ...toCounts(loadOf.get(userId)),
     userId,
-    name: names.get(userId) ?? null,
+    name: accounts.get(userId)?.name ?? null,
+    avatarUrl: accounts.get(userId)?.avatarUrl ?? null,
     loggedMinutes: loggedBy.get(userId) ?? 0,
   }))
 

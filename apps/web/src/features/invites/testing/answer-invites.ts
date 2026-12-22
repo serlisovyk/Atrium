@@ -48,7 +48,11 @@ export async function answerInvites(
       maxUses,
       usedCount: 0,
       createdAt: new Date(now).toISOString(),
-      createdBy: { id: OWNER_MEMBER.userId, name: OWNER_MEMBER.name },
+      createdBy: {
+        id: OWNER_MEMBER.userId,
+        name: OWNER_MEMBER.name,
+        avatarUrl: null,
+      },
     }
 
     invites.push(invite)

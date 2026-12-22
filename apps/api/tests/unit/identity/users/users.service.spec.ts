@@ -3,8 +3,13 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { DEFAULT_LANGUAGE } from '@atrium/shared'
 import { UsersService } from '@modules/identity/users'
 import { UsersRepository } from '@modules/identity/users/users.repository'
+import { AvatarUrlsService } from '@modules/platform/files/avatars'
+import { FileLinksService } from '@modules/platform/files/file-links.service'
+import { FilesRepository } from '@modules/platform/files/files.repository'
 import { PrismaService } from '@common/prisma'
+import { StorageService } from '@common/storage'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import { fakeStorage } from '@tests/support/fakes/fake-storage'
 import { addUser } from '@tests/support/seed/users'
 
 let service: UsersService
@@ -14,6 +19,10 @@ beforeAll(async () => {
     providers: [
       UsersRepository,
       UsersService,
+      AvatarUrlsService,
+      FileLinksService,
+      FilesRepository,
+      { provide: StorageService, useValue: fakeStorage },
       { provide: PrismaService, useValue: fakePrisma },
     ],
   }).compile()
@@ -39,6 +48,7 @@ describe('UsersService', () => {
           highContrast: false,
           underlineLinks: false,
           reduceMotion: false,
+          avatarUrl: null,
         },
         passwordHash: 'owen-hash',
         isBanned: false,
@@ -74,7 +84,12 @@ describe('UsersService', () => {
 
       const summary = await service.findSummaryById(user.id)
 
-      expect(summary).toEqual({ id: user.id, email: user.email, name: 'Owen' })
+      expect(summary).toEqual({
+        id: user.id,
+        email: user.email,
+        name: 'Owen',
+        avatarUrl: null,
+      })
       expect(summary).not.toHaveProperty('passwordHash')
     })
 
@@ -138,23 +153,8 @@ describe('UsersService', () => {
         id: owen.id,
         email: owen.email,
         name: 'Owen',
+        avatarUrl: null,
       })
-    })
-  })
-
-  describe('findNameMap', () => {
-    test('answers the name of each known user by id', async () => {
-      const owen = addUser('Owen')
-      const nina = addUser('Nina')
-
-      const names = await service.findNameMap([owen.id, nina.id, 'missing'])
-
-      expect(names).toEqual(
-        new Map([
-          [owen.id, 'Owen'],
-          [nina.id, 'Nina'],
-        ]),
-      )
     })
   })
 })

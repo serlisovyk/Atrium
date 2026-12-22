@@ -47,7 +47,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
       {
         id: entry.id,
         taskId: task.id,
-        author: { id: users[MEMBER].id, name: 'Mia' },
+        author: { id: users[MEMBER].id, name: 'Mia', avatarUrl: null },
         date: '2026-12-11',
         minutes: 30,
         note: 'Review',
@@ -195,7 +195,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries'
 
     expect(
       timeEntriesResponseSchema.parse(response.body).entries[0]?.author,
-    ).toEqual({ id: users[MEMBER].id, name: 'Mia' })
+    ).toEqual({ id: users[MEMBER].id, name: 'Mia', avatarUrl: null })
   })
 
   test('gives a null author when the account is gone', async () => {

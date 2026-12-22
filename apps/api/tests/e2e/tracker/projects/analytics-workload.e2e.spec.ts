@@ -124,6 +124,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics/workload', () => 
       {
         userId: mia,
         name: 'Mia',
+        avatarUrl: null,
         openTasks: 3,
         openEstimateMinutes: 150,
         overdueTasks: 1,
@@ -133,6 +134,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/analytics/workload', () => 
       {
         userId: alice,
         name: 'Alice',
+        avatarUrl: null,
         openTasks: 1,
         openEstimateMinutes: 15,
         overdueTasks: 0,

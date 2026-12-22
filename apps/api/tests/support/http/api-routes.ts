@@ -91,6 +91,7 @@ export const API_ROUTES = {
   mcpResourceMetadata: `/.well-known/oauth-protected-resource${ROOT}/mcp`,
   account: {
     root: `${ROOT}/account`,
+    avatar: `${ROOT}/account/avatar`,
     password: `${ROOT}/account/password`,
     logoutAll: `${ROOT}/account/logout-all`,
     notificationPreferences: `${ROOT}/account/notification-preferences`,

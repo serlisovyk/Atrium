@@ -4,7 +4,7 @@ import { defineModels } from './define-models'
 export const identityModels = defineModels({
   user: {
     table: 'users',
-    unique: [['email']],
+    unique: [['email'], ['avatarFileId']],
     generate: ['id', 'createdAt', 'updatedAt'],
     defaults: () => ({
       language: DEFAULT_LANGUAGE,
@@ -16,6 +16,7 @@ export const identityModels = defineModels({
       bannedAt: null,
       banReason: null,
       lastWorkspaceId: null,
+      avatarFileId: null,
     }),
   },
   refreshToken: {

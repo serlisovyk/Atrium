@@ -7,6 +7,7 @@ import { sprintSchema } from '@/sprints/schemas'
 import { statusSchema } from '@/statuses/schemas'
 import { taskTemplateSchema } from '@/task-templates/schemas'
 import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
+import { userSchema } from '@/users/schemas'
 import { timeEntrySchema } from '@/time-entries/schemas'
 import { timerSchema } from '@/timers/schemas'
 
@@ -34,6 +35,7 @@ export const projectResyncEventSchema = z.object({
 export const presenceUserSchema = z.object({
   id: idSchema,
   name: z.string(),
+  avatarUrl: userSchema.shape.avatarUrl,
 })
 
 export const projectPresenceEventSchema = z.object({

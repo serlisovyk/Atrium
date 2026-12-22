@@ -21,6 +21,7 @@ const ADMIN_USER_SELECT = {
   createdAt: true,
   bannedAt: true,
   banReason: true,
+  avatarFile: { select: { id: true, key: true, name: true, mime: true } },
 }
 
 const listedRows = [
@@ -31,6 +32,7 @@ const listedRows = [
     createdAt: new Date('2026-12-05T10:00:00.000Z'),
     bannedAt: null,
     banReason: null,
+    avatarFile: null,
   },
   {
     id: '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33',
@@ -39,6 +41,7 @@ const listedRows = [
     createdAt: new Date('2026-12-04T10:00:00.000Z'),
     bannedAt: new Date('2026-12-06T09:30:00.000Z'),
     banReason: 'Spam',
+    avatarFile: null,
   },
 ]
 
@@ -72,6 +75,7 @@ describe('GET /api/v1/admin/users', () => {
           id: ADA_ID,
           email: 'ada@example.com',
           name: USER_NAME,
+          avatarUrl: null,
           createdAt: '2026-12-05T10:00:00.000Z',
           bannedAt: null,
           banReason: null,
@@ -80,6 +84,7 @@ describe('GET /api/v1/admin/users', () => {
           id: '6c1f3a52-1d3e-4a8b-9b4f-5e6d7c8b9a33',
           email: 'grace@example.com',
           name: 'Grace Hopper',
+          avatarUrl: null,
           createdAt: '2026-12-04T10:00:00.000Z',
           bannedAt: '2026-12-06T09:30:00.000Z',
           banReason: 'Spam',

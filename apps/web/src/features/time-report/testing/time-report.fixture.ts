@@ -41,12 +41,14 @@ export const SPRINT_TIME_REPORT: TimeReport = {
     {
       userId: OWNER_MEMBER.userId,
       name: OWNER_MEMBER.name,
+      avatarUrl: null,
       spentMinutes: 210,
       taskCount: 2,
     },
     {
       userId: ADMIN_MEMBER.userId,
       name: ADMIN_MEMBER.name,
+      avatarUrl: null,
       spentMinutes: 120,
       taskCount: 1,
     },
@@ -73,6 +75,7 @@ export const PERIOD_TIME_REPORT: TimeReport = {
     {
       userId: ADMIN_MEMBER.userId,
       name: ADMIN_MEMBER.name,
+      avatarUrl: null,
       spentMinutes: 90,
       taskCount: 1,
     },

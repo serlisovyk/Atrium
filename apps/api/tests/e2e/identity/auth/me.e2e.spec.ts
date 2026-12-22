@@ -80,6 +80,7 @@ describe('GET /api/v1/auth/me', () => {
       'highContrast',
       'underlineLinks',
       'reduceMotion',
+      'avatarUrl',
     ])
   })
 

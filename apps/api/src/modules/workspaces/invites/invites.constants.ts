@@ -1,3 +1,4 @@
+import { AVATAR_FILE_SELECT } from '@modules/platform/files/avatars'
 import type { RateLimitOptions } from '@common/throttler'
 import { MS_PER_DAY, MS_PER_MINUTE } from '@shared/constants'
 
@@ -46,7 +47,9 @@ export const INVITE_SELECT = {
   maxUses: true,
   usedCount: true,
   createdAt: true,
-  createdBy: { select: { id: true, name: true } },
+  createdBy: {
+    select: { id: true, name: true, avatarFile: AVATAR_FILE_SELECT },
+  },
 } as const
 
 export const INVITE_ORDER = [{ createdAt: 'desc' }, { id: 'desc' }] as const

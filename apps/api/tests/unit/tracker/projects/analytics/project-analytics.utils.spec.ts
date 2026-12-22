@@ -12,6 +12,7 @@ import {
   toWorkload,
 } from '@modules/tracker/projects/analytics/project-analytics.utils'
 import { toDayOf } from '@shared/utils'
+import { buildSummaries } from '@tests/support/fakes/build-summaries'
 
 describe('toRange', () => {
   const sundayNight = new Date('2026-12-13T22:30:00.000Z')
@@ -187,15 +188,17 @@ describe('toPersonIds', () => {
 })
 
 describe('toWorkload', () => {
-  const names = new Map([
+  const names = [
     [OWEN, 'Owen'],
     [ADA, 'Ada'],
-  ])
+  ] as const
+
+  const accounts = buildSummaries(names)
 
   test('takes the tasks without an assignee out of the people into their own row', () => {
     const loads = [load(null, { openTasks: 4, openEstimateMinutes: 120 })]
 
-    const { people, unassigned } = toWorkload({ loads, sums: [], names })
+    const { people, unassigned } = toWorkload({ loads, sums: [], accounts })
 
     expect(people).toEqual([])
     expect(unassigned).toEqual({
@@ -207,7 +210,7 @@ describe('toWorkload', () => {
   })
 
   test('answers a zero row for the unassigned tasks when there are none', () => {
-    const { unassigned } = toWorkload({ loads: [], sums: [], names })
+    const { unassigned } = toWorkload({ loads: [], sums: [], accounts })
 
     expect(unassigned).toEqual({
       openTasks: 0,
@@ -222,12 +225,13 @@ describe('toWorkload', () => {
 
     const sums = [{ authorId: OWEN, minutes: 90 }]
 
-    const { people } = toWorkload({ loads, sums, names })
+    const { people } = toWorkload({ loads, sums, accounts })
 
     expect(people).toEqual([
       {
         userId: OWEN,
         name: 'Owen',
+        avatarUrl: null,
         openTasks: 2,
         openEstimateMinutes: 0,
         overdueTasks: 1,
@@ -240,12 +244,13 @@ describe('toWorkload', () => {
   test('lists a person who only logged time, with zero tasks, and a removed account without a name', () => {
     const sums = [{ authorId: REMOVED, minutes: 15 }]
 
-    const { people } = toWorkload({ loads: [], sums, names })
+    const { people } = toWorkload({ loads: [], sums, accounts })
 
     expect(people).toEqual([
       {
         userId: REMOVED,
         name: null,
+        avatarUrl: null,
         openTasks: 0,
         openEstimateMinutes: 0,
         overdueTasks: 0,
@@ -265,9 +270,9 @@ describe('toWorkload', () => {
       load(REMOVED, { openTasks: 2, openEstimateMinutes: 30 }),
     ]
 
-    const withGrace = new Map([...names, [grace, 'Grace']])
+    const withGrace = buildSummaries([...names, [grace, 'Grace']])
 
-    const { people } = toWorkload({ loads, sums: [], names: withGrace })
+    const { people } = toWorkload({ loads, sums: [], accounts: withGrace })
 
     expect(people.map(({ name }) => name)).toEqual(['Grace', 'Ada', 'Owen', null])
   })

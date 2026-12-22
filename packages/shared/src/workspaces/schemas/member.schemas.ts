@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import { MEMBER_ROLES } from '@/workspaces/constants'
 import { workspaceRoleSchema } from './workspace.schemas'
 
@@ -8,6 +9,7 @@ export const memberSchema = z.object({
   userId: z.uuid(),
   name: z.string(),
   email: z.email(),
+  avatarUrl: userSchema.shape.avatarUrl,
   role: workspaceRoleSchema,
   joinedAt: z.iso.datetime(),
 })

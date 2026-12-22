@@ -69,7 +69,11 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/time-entries
 
     const { entry } = timeEntryResponseSchema.parse(response.body)
 
-    expect(entry.author).toEqual({ id: users[MEMBER].id, name: 'Mia' })
+    expect(entry.author).toEqual({
+      id: users[MEMBER].id,
+      name: 'Mia',
+      avatarUrl: null,
+    })
     expect(entry.date).toBe('2026-12-31')
     expect(entry.note).toBe('')
   })

@@ -18,6 +18,7 @@ export function addUser(name: string, changes: Partial<User> = {}) {
     bannedAt: null,
     banReason: null,
     lastWorkspaceId: null,
+    avatarFileId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...changes,

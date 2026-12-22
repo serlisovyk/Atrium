@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import {
   ADMIN_USERS_PAGE_SIZE_DEFAULT,
   ADMIN_USERS_SEARCH_MAX_LENGTH,
@@ -11,6 +12,7 @@ export const adminUserSchema = z.object({
   id: z.uuid(),
   email: z.email(),
   name: z.string(),
+  avatarUrl: userSchema.shape.avatarUrl,
   createdAt: z.iso.datetime(),
   bannedAt: z.iso.datetime().nullable(),
   banReason: z.string().nullable(),

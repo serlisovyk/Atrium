@@ -5,7 +5,7 @@ import { FOOTER_TASK } from './task.fixture'
 export const OWN_TIME_ENTRY: TimeEntry = {
   id: 'f0000000-0000-4000-8000-000000000001',
   taskId: FOOTER_TASK.id,
-  author: { id: OWNER_MEMBER.userId, name: OWNER_MEMBER.name },
+  author: { id: OWNER_MEMBER.userId, name: OWNER_MEMBER.name, avatarUrl: null },
   date: '2026-12-10',
   minutes: 90,
   note: 'Review of the layout',
@@ -16,7 +16,7 @@ export const OWN_TIME_ENTRY: TimeEntry = {
 export const OTHER_TIME_ENTRY: TimeEntry = {
   id: 'f0000000-0000-4000-8000-000000000002',
   taskId: FOOTER_TASK.id,
-  author: { id: ADMIN_MEMBER.userId, name: ADMIN_MEMBER.name },
+  author: { id: ADMIN_MEMBER.userId, name: ADMIN_MEMBER.name, avatarUrl: null },
   date: '2026-12-09',
   minutes: 30,
   note: '',

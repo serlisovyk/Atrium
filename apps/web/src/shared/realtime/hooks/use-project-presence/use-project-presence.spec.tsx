@@ -7,8 +7,16 @@ import { useProjectPresence } from './use-project-presence'
 const ID = '3f9c1b7e-2d4a-4e8f-9a6b-1c5d7e9f0a11'
 const OTHER_ID = '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b'
 
-const ADA = { id: '6e5b4a8b-0f4c-4e5d-9b4f-4acd0e5c4f06', name: 'Ada' }
-const BOB = { id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f', name: 'Bob' }
+const ADA = {
+  id: '6e5b4a8b-0f4c-4e5d-9b4f-4acd0e5c4f06',
+  name: 'Ada',
+  avatarUrl: null,
+}
+const BOB = {
+  id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+  name: 'Bob',
+  avatarUrl: null,
+}
 
 function present(projectId: string, users: readonly object[]) {
   act(() =>

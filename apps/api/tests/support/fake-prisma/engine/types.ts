@@ -39,7 +39,7 @@ export interface Cascade {
 }
 
 export interface Relation {
-  kind: 'one' | 'many'
+  kind: 'one' | 'many' | 'referrer'
   target: ModelName
   key: string
 }

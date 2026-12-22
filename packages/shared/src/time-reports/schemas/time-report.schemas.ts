@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { userSchema } from '@/users/schemas'
 import { timeZoneSchema } from '@/sprints/schemas'
 import { TIME_ZONE_DEFAULT } from '@/sprints/constants'
 import { TIME_REPORT_PERIOD_ISSUE } from '../constants'
@@ -43,6 +44,7 @@ export const timeReportTaskSchema = z.object({
 export const timeReportPersonSchema = z.object({
   userId: z.uuid(),
   name: z.string().nullable(),
+  avatarUrl: userSchema.shape.avatarUrl,
   spentMinutes: minutesSchema,
   taskCount: z.number().int().min(0),
 })

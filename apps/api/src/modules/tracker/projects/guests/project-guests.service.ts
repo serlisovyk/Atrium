@@ -15,6 +15,7 @@ import {
   type ProjectGuestsResponse,
 } from '@atrium/shared'
 import { AuditService } from '@modules/platform/audit'
+import { AvatarUrlsService, type ToAvatarUrl } from '@modules/platform/files/avatars'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskCascadeService } from '@modules/tracker/tasks/cascade'
 import {
@@ -39,6 +40,7 @@ import {
 import type {
   ProjectGuestAddedPayload,
   ProjectGuestRemovedPayload,
+  ProjectGuestRow,
 } from './project-guests.types'
 
 @Injectable()
@@ -51,6 +53,7 @@ export class ProjectGuestsService {
     private readonly eventEmitter: EventEmitter2,
     private readonly workspaceAccessService: WorkspaceAccessService,
     private readonly taskTimersService: TaskTimersService,
+    private readonly avatarUrlsService: AvatarUrlsService,
   ) {}
 
   async list(
@@ -61,7 +64,9 @@ export class ProjectGuestsService {
 
     const rows = await this.projectsRepository.selectGuestsOfProject(project.id)
 
-    return { guests: rows.map(toProjectGuest) }
+    const toAvatarUrl = await this.createAvatarLookup(rows)
+
+    return { guests: rows.map((row) => toProjectGuest(row, toAvatarUrl)) }
   }
 
   async add(
@@ -116,7 +121,9 @@ export class ProjectGuestsService {
 
       await emitBusEvent(this.eventEmitter, PROJECT_GUEST_BUS_EVENT.ADDED, event)
 
-      return { guest: toProjectGuest(row) }
+      const toAvatarUrl = await this.createAvatarLookup([row])
+
+      return { guest: toProjectGuest(row, toAvatarUrl) }
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
 
@@ -179,6 +186,14 @@ export class ProjectGuestsService {
 
   removeFromAll(workspaceId: string, userId: string): Promise<void> {
     return this.projectsRepository.deleteGuestsOfUserInWorkspace(workspaceId, userId)
+  }
+
+  private createAvatarLookup(
+    rows: readonly ProjectGuestRow[],
+  ): Promise<ToAvatarUrl> {
+    return this.avatarUrlsService.createLookup(
+      rows.map(({ membership }) => membership.user.avatarFile),
+    )
   }
 
   private async assertUnderLimit(projectId: string): Promise<void> {
