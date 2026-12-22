@@ -33,12 +33,15 @@ export function toMembershipKey(userId: string, workspaceId: string): string {
 export function toMembershipsByKey(
   memberships: readonly ViewingMembership[],
 ): Map<string, ViewingMembership> {
-  return new Map(
-    memberships.map((membership) => [
-      toMembershipKey(membership.userId, membership.workspaceId),
-      membership,
-    ]),
-  )
+  const byKey = new Map<string, ViewingMembership>()
+
+  for (const membership of memberships) {
+    const { userId, workspaceId } = membership
+
+    byKey.set(toMembershipKey(userId, workspaceId), membership)
+  }
+
+  return byKey
 }
 
 export function canViewProject(

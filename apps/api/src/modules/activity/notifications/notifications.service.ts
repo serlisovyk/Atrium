@@ -25,6 +25,7 @@ import {
 import { NOTIFICATION_NOT_FOUND_MESSAGE } from './notifications.constants'
 import type {
   NewNotification,
+  NotificationCollapse,
   NotificationCollapseResult,
   NotificationRef,
 } from './notifications.types'
@@ -149,16 +150,15 @@ export class NotificationsService {
 
     if (candidates.length === 0) return { collapsed: [], remaining: inputs }
 
-    const changes = new Map(
-      candidates.map(({ input, row }) => [
-        row.id,
-        {
-          id: row.id,
-          actorId: input.actorId,
-          data: toCollapsedData(input, row.data),
-        },
-      ]),
-    )
+    const changes = new Map<string, NotificationCollapse>()
+
+    for (const { input, row } of candidates) {
+      const { id } = row
+
+      const data = toCollapsedData(input, row.data)
+
+      changes.set(id, { id, actorId: input.actorId, data })
+    }
 
     const collapsedIds = await this.notificationsRepository.updateUnreadCollapsed(
       [...changes.values()],

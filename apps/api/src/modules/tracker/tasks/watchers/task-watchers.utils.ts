@@ -6,10 +6,13 @@ export function toWatchStates(
 ): ReadonlyMap<string, TaskWatchState> {
   const watchedIds = new Set(watched.map(({ taskId }) => taskId))
 
-  return new Map(
-    counts.map(({ taskId, _count }) => [
-      taskId,
-      { isWatching: watchedIds.has(taskId), watcherCount: _count._all },
-    ]),
-  )
+  const states = new Map<string, TaskWatchState>()
+
+  for (const { taskId, _count } of counts) {
+    const isWatching = watchedIds.has(taskId)
+
+    states.set(taskId, { isWatching, watcherCount: _count._all })
+  }
+
+  return states
 }
