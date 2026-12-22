@@ -253,6 +253,7 @@ export {
   timerStartedEventSchema,
   timerStoppedEventSchema,
   trashChangedEventSchema,
+  workspaceEventSchema,
   type AccessRevokedEvent,
   type JoinProjectRoomRequest,
   type JoinWorkspaceRoomRequest,
@@ -282,6 +283,7 @@ export {
   type TimerStartedEvent,
   type TimerStoppedEvent,
   type TrashChangedEvent,
+  type WorkspaceEvent,
 } from './realtime'
 export { initialRanks, rankBetween } from './ranks'
 export {

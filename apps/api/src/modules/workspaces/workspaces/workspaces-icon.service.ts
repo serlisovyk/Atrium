@@ -30,21 +30,33 @@ export class WorkspacesIconService {
     context: WorkspaceContext,
     fileId: string,
   ): Promise<WorkspaceResponse> {
-    await this.replace(userId, context, fileId)
+    const isChanged = await this.replace(userId, context, fileId)
 
-    return this.workspacesService.get(context)
+    const response = await this.workspacesService.get(context)
+
+    if (isChanged) {
+      await this.workspacesService.announceUpdate(response.workspace)
+    }
+
+    return response
   }
 
-  removeIcon(userId: string, context: WorkspaceContext): Promise<void> {
-    return this.replace(userId, context, null)
+  async removeIcon(userId: string, context: WorkspaceContext): Promise<void> {
+    const isChanged = await this.replace(userId, context, null)
+
+    if (!isChanged) return
+
+    const { workspace } = await this.workspacesService.get(context)
+
+    await this.workspacesService.announceUpdate(workspace)
   }
 
   private async replace(
     userId: string,
     { workspace }: WorkspaceContext,
     fileId: string | null,
-  ): Promise<void> {
-    const replacedId = await this.prisma.runTransaction(async () => {
+  ): Promise<boolean> {
+    const { replacedId, isChanged } = await this.prisma.runTransaction(async () => {
       const locked = await this.workspacesRepository.lockIcon(workspace.id)
 
       if (!locked) throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE)
@@ -60,7 +72,7 @@ export class WorkspacesIconService {
 
       const { iconFileId } = locked
 
-      if (iconFileId === fileId) return null
+      if (iconFileId === fileId) return { replacedId: null, isChanged: false }
 
       await this.workspacesRepository.updateIconFile(workspace.id, fileId)
 
@@ -77,9 +89,11 @@ export class WorkspacesIconService {
         },
       })
 
-      return iconFileId
+      return { replacedId: iconFileId, isChanged: true }
     })
 
     if (replacedId) this.fileAssignmentService.queueRemoval(replacedId)
+
+    return isChanged
   }
 }

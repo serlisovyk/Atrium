@@ -84,5 +84,6 @@ export const MEMBER_BUS_EVENT = {
 } as const
 
 export const WORKSPACE_BUS_EVENT = {
+  UPDATED: 'workspace.updated',
   DELETED: 'workspace.deleted',
 } as const

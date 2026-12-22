@@ -55,7 +55,10 @@ import type {
   MemberRemovedPayload,
   MemberRoleChangedPayload,
 } from '@modules/workspaces/members'
-import type { WorkspaceDeletedPayload } from '@modules/workspaces/workspaces'
+import type {
+  WorkspaceDeletedPayload,
+  WorkspaceUpdatedPayload,
+} from '@modules/workspaces/workspaces'
 import type {
   INVITE_BUS_EVENT,
   LABEL_BUS_EVENT,
@@ -118,6 +121,7 @@ export interface BusEventMap {
   [INVITE_BUS_EVENT.ACCEPTED]: InviteAcceptedPayload
   [MEMBER_BUS_EVENT.ROLE_CHANGED]: MemberRoleChangedPayload
   [MEMBER_BUS_EVENT.REMOVED]: MemberRemovedPayload
+  [WORKSPACE_BUS_EVENT.UPDATED]: WorkspaceUpdatedPayload
   [WORKSPACE_BUS_EVENT.DELETED]: WorkspaceDeletedPayload
 }
 

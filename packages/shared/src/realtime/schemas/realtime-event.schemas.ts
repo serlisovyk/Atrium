@@ -10,12 +10,18 @@ import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
 import { userSchema } from '@/users/schemas'
 import { timeEntrySchema } from '@/time-entries/schemas'
 import { timerSchema } from '@/timers/schemas'
+import { workspaceSchema } from '@/workspaces/schemas'
 
 const idSchema = z.uuid()
 
 export const tabIdSchema = z.uuid()
 
 const originSchema = { originId: tabIdSchema.nullable() }
+
+export const workspaceEventSchema = z.object({
+  ...originSchema,
+  workspace: workspaceSchema.omit({ role: true }),
+})
 
 export const projectEventSchema = z.object({
   ...originSchema,

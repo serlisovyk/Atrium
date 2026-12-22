@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { WorkspaceEvent } from '@atrium/shared'
 import type { IconLink } from '@modules/platform/files/icons'
 import type { WorkspaceRow } from '@modules/workspaces/access'
 import type {
@@ -25,6 +26,11 @@ export interface WorkspaceDeletedPayload {
   workspaceId: string
   userIds: string[]
   projectIds: string[]
+}
+
+export interface WorkspaceUpdatedPayload {
+  workspaceId: string
+  workspace: WorkspaceEvent['workspace']
 }
 
 export interface WorkspaceViewRow extends WorkspaceRow, IconLink {}

@@ -7,6 +7,7 @@ export const SOCKET_EVENT = {
   JOIN_PROJECT: 'project:join',
   LEAVE_PROJECT: 'project:leave',
   PROJECT_PRESENCE: 'project:presence',
+  WORKSPACE_UPDATED: 'workspace:updated',
   PROJECT_CREATED: 'project:created',
   PROJECT_UPDATED: 'project:updated',
   PROJECT_ARCHIVED: 'project:archived',

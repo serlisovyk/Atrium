@@ -22,6 +22,7 @@ import type {
   TimeEntryDeletedEvent,
   TimeEntryEvent,
   TrashChangedEvent,
+  WorkspaceEvent,
 } from '@atrium/shared'
 import type { AuthUser } from '@modules/identity/auth'
 
@@ -67,6 +68,7 @@ export type AuthServer = Server<
 type EventData<Event> = Omit<Event, 'originId'>
 
 export interface WorkspaceEventData {
+  [SOCKET_EVENT.WORKSPACE_UPDATED]: EventData<WorkspaceEvent>
   [SOCKET_EVENT.PROJECT_CREATED]: EventData<ProjectEvent>
   [SOCKET_EVENT.PROJECT_UPDATED]: EventData<ProjectEvent>
   [SOCKET_EVENT.PROJECT_ARCHIVED]: EventData<ProjectEvent>

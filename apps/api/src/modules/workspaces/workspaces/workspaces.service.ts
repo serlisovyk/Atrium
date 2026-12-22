@@ -14,6 +14,7 @@ import {
   type DeleteWorkspaceRequest,
   type TransferWorkspaceRequest,
   type UpdateWorkspaceRequest,
+  type Workspace,
   type WorkspaceResponse,
   type WorkspaceRole,
   type WorkspacesResponse,
@@ -35,7 +36,11 @@ import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { WORKSPACE_BUS_EVENT } from '@shared/constants'
 import { WorkspacesRepository } from './workspaces.repository'
-import { toSlugTakenException, toWorkspace } from './workspaces.utils'
+import {
+  toSlugTakenException,
+  toWorkspace,
+  toWorkspaceUpdatedPayload,
+} from './workspaces.utils'
 import {
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
@@ -129,6 +134,11 @@ export class WorkspacesService {
 
       const updatedWorkspace = toWorkspace(view, role)
 
+      const isChanged =
+        updatedRow.name !== workspace.name || updatedRow.slug !== workspace.slug
+
+      if (isChanged) await this.announceUpdate(updatedWorkspace)
+
       return { workspace: updatedWorkspace }
     } catch (error) {
       if (!isUniqueConstraintError(error)) throw error
@@ -216,6 +226,12 @@ export class WorkspacesService {
     })
 
     return this.present(workspace, WORKSPACE_ROLE.ADMIN)
+  }
+
+  async announceUpdate(workspace: Workspace): Promise<void> {
+    const event = toWorkspaceUpdatedPayload(workspace)
+
+    await emitBusEvent(this.eventEmitter, WORKSPACE_BUS_EVENT.UPDATED, event)
   }
 
   private async present(

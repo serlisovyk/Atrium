@@ -27,6 +27,7 @@ import {
   timerStartedEventSchema,
   timerStoppedEventSchema,
   trashChangedEventSchema,
+  workspaceEventSchema,
 } from './realtime-event.schemas'
 import { SOCKET_EVENT } from '../constants'
 
@@ -114,6 +115,31 @@ describe('the project events', () => {
     expect(
       projectResyncEventSchema.safeParse({ originId: ID, projectId: ID }).success,
     ).toBe(true)
+  })
+})
+
+describe('the workspace event', () => {
+  const workspace = {
+    id: ID,
+    name: 'Site',
+    slug: 'site',
+    iconUrl: null,
+    createdAt: DATE,
+  }
+
+  test('carries the workspace without the role of whoever changed it', () => {
+    const event = { originId: ID, workspace: { ...workspace, role: 'owner' } }
+
+    expect(workspaceEventSchema.parse(event).workspace).toEqual(workspace)
+  })
+
+  test('rejects a missing workspace and a missing origin', () => {
+    expect(workspaceEventSchema.safeParse({ originId: null }).success).toBe(false)
+    expect(workspaceEventSchema.safeParse({ workspace }).success).toBe(false)
+  })
+
+  test('is sent under the name workspace:updated', () => {
+    expect(SOCKET_EVENT.WORKSPACE_UPDATED).toBe('workspace:updated')
   })
 })
 

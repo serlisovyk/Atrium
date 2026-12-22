@@ -1,2 +1,5 @@
 export { WorkspacesModule } from './workspaces.module'
-export type { WorkspaceDeletedPayload } from './workspaces.types'
+export type {
+  WorkspaceDeletedPayload,
+  WorkspaceUpdatedPayload,
+} from './workspaces.types'

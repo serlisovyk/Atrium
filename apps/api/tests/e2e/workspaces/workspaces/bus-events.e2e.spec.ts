@@ -17,6 +17,7 @@ import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
+import { addIconFile, giveWorkspaceIcon } from '@tests/support/seed/files'
 import { addProject } from '@tests/support/seed/projects'
 import { seedTeam } from '@tests/support/seed/workspaces'
 
@@ -81,6 +82,82 @@ describe('workspace events on the bus', () => {
       .delete(API_ROUTES.workspace().root, { name: NAME })
 
     expect(response.status).toBeGreaterThanOrEqual(400)
+    expect(bus.isSilent()).toBe(true)
+  })
+})
+
+describe('workspace updates on the bus', () => {
+  const path = () => API_ROUTES.workspace()
+
+  const updated = (teamId: string, fields: object) => ({
+    workspaceId: teamId,
+    workspace: {
+      id: teamId,
+      name: NAME,
+      slug: TEAM_SLUG,
+      iconUrl: null,
+      createdAt: expect.any(String),
+      ...fields,
+    },
+  })
+
+  test.each([
+    ['name', { name: 'Renamed' }],
+    ['slug', { slug: 'renamed' }],
+  ])('announces a new %s without the role of the caller', async (_, changes) => {
+    const { teamId, users } = seedTeam(TEAM_SLUG, NAME)
+
+    const response = await api.as(users[ADMIN].id).patch(path().root, changes)
+
+    expect(response.status).toBe(200)
+
+    expect(bus.sent(WORKSPACE_BUS_EVENT.UPDATED)).toStrictEqual([
+      updated(teamId, changes),
+    ])
+  })
+
+  test('announces nothing when the settings stay the same', async () => {
+    const { users } = seedTeam(TEAM_SLUG, NAME)
+
+    const response = await api
+      .as(users[OWNER].id)
+      .patch(path().root, { name: NAME, slug: TEAM_SLUG })
+
+    expect(response.status).toBe(200)
+    expect(bus.isSilent()).toBe(true)
+  })
+
+  test('announces a new icon once', async () => {
+    const { teamId, users } = seedTeam(TEAM_SLUG, NAME)
+
+    const file = addIconFile(teamId, { uploadedById: users[OWNER].id })
+
+    await api.as(users[OWNER].id).put(path().icon, { fileId: file.id })
+    await api.as(users[OWNER].id).put(path().icon, { fileId: file.id })
+
+    expect(bus.sent(WORKSPACE_BUS_EVENT.UPDATED)).toStrictEqual([
+      updated(teamId, { iconUrl: expect.stringContaining(file.key) }),
+    ])
+  })
+
+  test('announces a removed icon', async () => {
+    const { teamId, users } = seedTeam(TEAM_SLUG, NAME)
+
+    giveWorkspaceIcon(teamId)
+
+    const response = await api.as(users[OWNER].id).delete(path().icon)
+
+    expect(response.status).toBe(204)
+    expect(bus.sent(WORKSPACE_BUS_EVENT.UPDATED)).toStrictEqual([
+      updated(teamId, {}),
+    ])
+  })
+
+  test('announces nothing when there is no icon to remove', async () => {
+    const { users } = seedTeam(TEAM_SLUG, NAME)
+
+    await api.as(users[OWNER].id).delete(path().icon)
+
     expect(bus.isSilent()).toBe(true)
   })
 })

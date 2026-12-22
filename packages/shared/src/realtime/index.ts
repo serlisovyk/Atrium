@@ -36,6 +36,7 @@ export {
   timerStartedEventSchema,
   timerStoppedEventSchema,
   trashChangedEventSchema,
+  workspaceEventSchema,
 } from './schemas'
 export type {
   AccessRevokedEvent,
@@ -67,4 +68,5 @@ export type {
   TimerStartedEvent,
   TimerStoppedEvent,
   TrashChangedEvent,
+  WorkspaceEvent,
 } from './types'

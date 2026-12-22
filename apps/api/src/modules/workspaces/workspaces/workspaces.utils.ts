@@ -13,7 +13,7 @@ import {
   MAX_SLUG_ATTEMPTS,
   SLUG_TAKEN_MESSAGE,
 } from './workspaces.constants'
-import type { WorkspaceViewRow } from './workspaces.types'
+import type { WorkspaceUpdatedPayload, WorkspaceViewRow } from './workspaces.types'
 
 export function toSlugBase(name: string): string {
   return toSlug(name) || DEFAULT_SLUG
@@ -37,6 +37,17 @@ export function toWorkspace(row: WorkspaceViewRow, role: WorkspaceRole): Workspa
   const { createdAt, ...workspace } = row
 
   return { ...workspace, role, createdAt: createdAt.toISOString() }
+}
+
+export function toWorkspaceUpdatedPayload(
+  workspace: Workspace,
+): WorkspaceUpdatedPayload {
+  const { id, name, slug, iconUrl, createdAt } = workspace
+
+  return {
+    workspaceId: id,
+    workspace: { id, name, slug, iconUrl, createdAt },
+  }
 }
 
 export function toSlugTakenException(): ConflictException {
