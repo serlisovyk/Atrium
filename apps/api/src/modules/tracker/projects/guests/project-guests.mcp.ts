@@ -7,7 +7,7 @@ import {
   WorkspaceAccessService,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
-import type { ProjectToolInput } from '../projects.types'
+import type { ProjectToolInput } from '../access'
 import { ProjectGuestsService } from './project-guests.service'
 import {
   ProjectGuestsAddTool,

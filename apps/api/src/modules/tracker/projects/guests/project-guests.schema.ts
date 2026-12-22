@@ -1,5 +1,5 @@
 import { emailSchema } from '@atrium/shared'
-import { projectToolSchema } from '../projects.schema'
+import { projectToolSchema } from '../access'
 
 export const projectGuestToolSchema = projectToolSchema.extend({
   email: emailSchema.describe(

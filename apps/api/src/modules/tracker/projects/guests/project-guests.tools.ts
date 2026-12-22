@@ -1,6 +1,6 @@
 import { Tool } from '@nestjs/mcp'
 import { ACCESS_TOKEN_SCOPE } from '@atrium/shared'
-import { projectToolSchema } from '../projects.schema'
+import { projectToolSchema } from '../access'
 import { projectGuestToolSchema } from './project-guests.schema'
 
 export function ProjectGuestsListTool() {

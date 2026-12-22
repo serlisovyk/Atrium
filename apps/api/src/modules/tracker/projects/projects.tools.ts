@@ -2,10 +2,10 @@ import { Tool } from '@nestjs/mcp'
 import { ACCESS_TOKEN_SCOPE } from '@atrium/shared'
 import {
   createProjectToolSchema,
-  projectToolSchema,
   listProjectsToolSchema,
   updateProjectToolSchema,
 } from './projects.schema'
+import { projectToolSchema } from './access'
 
 export function ProjectsListTool() {
   return Tool({

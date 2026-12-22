@@ -18,10 +18,10 @@ import {
 } from './projects.tools'
 import type {
   CreateProjectToolInput,
-  ProjectToolInput,
   ListProjectsToolInput,
   UpdateProjectToolInput,
 } from './projects.types'
+import type { ProjectToolInput } from './access'
 
 @Injectable()
 export class ProjectsMcp {
