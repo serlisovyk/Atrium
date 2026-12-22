@@ -8,6 +8,7 @@ test('toWorkspaceTargets names a workspace by its slug and name', () => {
       id: WORKSPACE.slug,
       kind: 'workspace',
       name: WORKSPACE.name,
+      iconUrl: null,
       isArchived: false,
     },
   ])

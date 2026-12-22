@@ -6,4 +6,5 @@ export interface CommandTarget {
   code?: string
   name: string
   isArchived: boolean
+  iconUrl: string | null
 }

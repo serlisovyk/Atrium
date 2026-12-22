@@ -30,7 +30,7 @@ import { INVITES, stubMembersApi } from '@features/invites/testing'
 import { PROJECT, SECOND_PROJECT } from '@features/projects/testing'
 import { FOOTER_TASK, stubTasksApi } from '@features/tasks/testing'
 import { AUTH_RESPONSE } from '@features/auth/testing'
-import { WORKSPACE } from '@features/workspaces/testing'
+import { ICON_URL, WORKSPACE } from '@features/workspaces/testing'
 
 const MEMBERS_PATH = '/api/v1/workspaces/ada-lab/members'
 
@@ -125,6 +125,19 @@ describe('OverviewPage', () => {
     expect(members.getAllByText(ROLE_LABELS.admin)).toHaveLength(2)
     expect(members.getByText(ROLE_LABELS.member)).toBeVisible()
     expect(members.getByText(ROLE_LABELS.guest)).toBeVisible()
+  })
+
+  test('shows the icon of the workspace beside its name', async () => {
+    stubOverviewApi({ ...WORKSPACE, iconUrl: ICON_URL })
+
+    await renderRoute('/workspaces/ada-lab')
+
+    const workspace = screen.getByRole('region', { name: 'Ada Lab' })
+
+    expect(workspace.querySelector('[role="img"] img')).toHaveAttribute(
+      'src',
+      ICON_URL,
+    )
   })
 
   test.each(['owner', 'admin', 'member', 'guest'] as const)(

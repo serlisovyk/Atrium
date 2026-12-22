@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { renderWithRouter } from '@shared/testing/render-with-router'
-import { stubWorkspacesApi } from '../../testing'
+import { ICON_URL, WORKSPACE, stubWorkspacesApi } from '../../testing'
 import { WorkspaceSwitcher } from './workspace-switcher'
 
 const TRIGGER_NAME = 'Простори'
@@ -25,6 +25,19 @@ describe('WorkspaceSwitcher', () => {
     expect(
       screen.getByRole('menuitem', { name: 'Створити простір', hidden: true }),
     ).toBeInTheDocument()
+  })
+
+  test('shows the icon of a workspace in its item and keeps the name', async () => {
+    stubWorkspacesApi([{ ...WORKSPACE, iconUrl: ICON_URL }])
+
+    await renderWithRouter(<WorkspaceSwitcher />)
+
+    const item = await screen.findByRole('menuitemradio', {
+      name: 'Ada Lab',
+      hidden: true,
+    })
+
+    expect(item.querySelector('[role="img"] img')).toHaveAttribute('src', ICON_URL)
   })
 
   test('offers only the create item to a person without a workspace', async () => {

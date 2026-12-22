@@ -24,6 +24,7 @@ describe('toProjectTargets', () => {
         kind: 'project',
         code: 'OLD',
         name: 'Old site',
+        iconUrl: null,
         isArchived: true,
       },
     ])

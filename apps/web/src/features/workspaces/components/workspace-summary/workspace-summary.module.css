@@ -9,7 +9,15 @@
   box-shadow: var(--shadow-raised);
 }
 
+.heading {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
 .name {
+  min-width: 0;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);

@@ -9,6 +9,7 @@ const WEB: CommandTarget = {
   code: 'WEB',
   name: 'Website',
   isArchived: false,
+  iconUrl: null,
 }
 
 const MOB: CommandTarget = {
@@ -17,6 +18,7 @@ const MOB: CommandTarget = {
   code: 'MOB',
   name: 'Mobile app',
   isArchived: false,
+  iconUrl: null,
 }
 
 const INPUT: StepViewInput = { targets: [WEB, MOB], term: '', isPending: false }
@@ -46,6 +48,7 @@ describe('getStepView', () => {
       kind: 'workspace',
       name: 'Ada Lab',
       isArchived: false,
+      iconUrl: null,
     }
 
     expect(getStepView({ ...INPUT, targets: [workspace] }).groups[0]?.labelKey).toBe(
