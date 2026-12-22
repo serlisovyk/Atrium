@@ -285,3 +285,5 @@ the spec of the feature you change.
   board: inputs by key, name and email, sizes, errors.
 - [File upload in the API](2026-12-22-my-551-api-file-upload.md): MY-551, the four endpoints, the
   purposes with their types and sizes, the errors.
+- [MCP tools of labels and sprints](2026-12-22-my-810-mcp-labels-sprints.md): MY-810, the two read
+  tools, the `labels` and `sprint` inputs of the task tools, errors.
