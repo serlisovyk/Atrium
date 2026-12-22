@@ -149,7 +149,7 @@ describe('A time entry', () => {
     fireEvent.click(own.getByRole('button', EDIT))
 
     expect(own.getByLabelText('Тривалість')).toHaveValue('1г 30хв')
-    expect(own.getByRole('button', { name: /^Дата/ })).toHaveTextContent(
+    expect(own.getByRole('combobox', { name: 'Дата' })).toHaveTextContent(
       '10 груд. 2026 р.',
     )
     expect(own.getByLabelText('Нотатка')).toHaveValue('Review of the layout')

@@ -485,9 +485,9 @@ describe('Form date field', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: /^Дедлайн/ })).toHaveTextContent('31')
+    expect(screen.getByRole('combobox', { name: 'Дедлайн' })).toHaveTextContent('31')
 
-    fireEvent.click(screen.getByRole('button', { name: /^Дедлайн/ }))
+    fireEvent.click(screen.getByRole('combobox', { name: 'Дедлайн' }))
     fireEvent.click(screen.getByRole('button', { name: 'Очистити' }))
     submit()
 
@@ -1158,7 +1158,7 @@ describe('Form chip and title fields', () => {
 
     const panel = openChip(/^Дедлайн/)
 
-    fireEvent.click(panel.getByRole('button', { name: /^Дедлайн/ }))
+    fireEvent.click(panel.getByRole('combobox', { name: 'Дедлайн' }))
     fireEvent.click(screen.getByRole('button', { name: 'Завтра' }))
 
     expect(

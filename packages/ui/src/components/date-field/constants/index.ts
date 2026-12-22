@@ -8,6 +8,7 @@ export {
   FULL_DAY_FORMAT,
   MONTH_FORMAT,
   OPEN_STATE,
+  OPENING_KEY,
   SELECT_KEYS,
   WEEKS_IN_GRID,
 } from './date-field.constants'

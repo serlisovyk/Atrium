@@ -268,7 +268,7 @@ describe('TaskDetails', () => {
     expect(dialog.getByLabelText('Статус')).toHaveValue(FOOTER_TASK.statusId)
     expect(dialog.getByLabelText('Виконавець')).toHaveValue(REGULAR_MEMBER.userId)
     expect(dialog.getByLabelText('Пріоритет')).toHaveValue('high')
-    expect(dialog.getByRole('button', { name: /^Дедлайн/ })).toHaveTextContent(
+    expect(dialog.getByRole('combobox', { name: 'Дедлайн' })).toHaveTextContent(
       '31 груд. 2026 р.',
     )
     expect(getField('Оцінка', dialog)).toHaveValue('1г 30хв')

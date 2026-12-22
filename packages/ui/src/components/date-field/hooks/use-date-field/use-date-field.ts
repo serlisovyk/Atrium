@@ -15,6 +15,7 @@ import {
   CURSOR_DAY_SELECTOR,
   DAY_FORMAT,
   MONTH_FORMAT,
+  OPENING_KEY,
   OPEN_STATE,
   SELECT_KEYS,
 } from '../../constants'
@@ -71,9 +72,7 @@ export function useDateField(props: DateFieldProps) {
     close()
   }
 
-  const handleTriggerClick = (event: MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault()
-
+  const toggleCalendar = () => {
     const trigger = triggerRef.current
     const panel = panelRef.current
 
@@ -90,6 +89,22 @@ export function useDateField(props: DateFieldProps) {
     }
 
     start(trigger, panel)
+  }
+
+  const handleTriggerClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    toggleCalendar()
+  }
+
+  const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const isOpeningKey = event.key === OPENING_KEY
+    const isModified = event.ctrlKey || event.metaKey || event.shiftKey
+
+    if (!isOpeningKey || isModified) return
+
+    event.preventDefault()
+
+    if (!isOpen) toggleCalendar()
   }
 
   const handleToggle = (event: ToggleEvent<HTMLDivElement>) => {
@@ -164,6 +179,7 @@ export function useDateField(props: DateFieldProps) {
     monthTitle,
     valueText,
     handleTriggerClick,
+    handleTriggerKeyDown,
     handleToggle,
     handlePanelKeyDown,
     handleGridKeyDown,

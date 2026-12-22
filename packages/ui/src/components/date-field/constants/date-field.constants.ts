@@ -43,4 +43,6 @@ export const CURSOR_DAY_SELECTOR = '[data-cursor="true"]'
 
 export const OPEN_STATE = 'open'
 
+export const OPENING_KEY = 'ArrowDown'
+
 export const SELECT_KEYS = ['Enter', ' ']

@@ -36,6 +36,7 @@ export function DateField(props: DateFieldProps) {
     monthTitle,
     valueText,
     handleTriggerClick,
+    handleTriggerKeyDown,
     handleToggle,
     handlePanelKeyDown,
     handleGridKeyDown,
@@ -48,7 +49,6 @@ export function DateField(props: DateFieldProps) {
 
   const buttonId = `${fieldId}-button`
   const labelId = `${fieldId}-label`
-  const valueId = `${fieldId}-value`
   const panelId = `${fieldId}-panel`
   const titleId = `${fieldId}-title`
   const hintId = `${fieldId}-hint`
@@ -66,23 +66,21 @@ export function DateField(props: DateFieldProps) {
         ref={setTriggerRef}
         id={buttonId}
         type="button"
+        role="combobox"
         className={styles.trigger}
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={panelId}
-        aria-labelledby={`${labelId} ${valueId}`}
+        aria-labelledby={labelId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         data-autofocus={isAutoFocus || undefined}
         popoverTarget={panelId}
         onClick={handleTriggerClick}
+        onKeyDown={handleTriggerKeyDown}
       >
-        <span
-          id={valueId}
-          className={styles.value}
-          data-empty={!selected || undefined}
-        >
+        <span className={styles.value} data-empty={!selected || undefined}>
           {selected ? valueText : placeholder}
         </span>
         <CalendarDays

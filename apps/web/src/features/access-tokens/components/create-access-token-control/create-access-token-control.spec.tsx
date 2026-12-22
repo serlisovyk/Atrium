@@ -143,7 +143,7 @@ describe('CreateAccessTokenControl', () => {
 
     const dialog = createToken('custom')
 
-    expect(dialog.getByRole('button', { name: /^Дата завершення/ })).toBeVisible()
+    expect(dialog.getByRole('combobox', { name: 'Дата завершення' })).toBeVisible()
 
     submit()
 

@@ -99,7 +99,7 @@ describe('TimeEntryForm', () => {
 
     const { section, fetchMock } = await renderForm()
 
-    const dateButton = section.getByRole('button', { name: /^Дата/ })
+    const dateButton = section.getByRole('combobox', { name: 'Дата' })
 
     expect(dateButton).toHaveTextContent('15 груд. 2026 р.')
 

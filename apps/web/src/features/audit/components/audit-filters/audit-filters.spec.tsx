@@ -113,7 +113,7 @@ async function choose(field: string, option: string) {
 }
 
 function pickDay(label: string, day: string) {
-  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${label} `) }))
+  fireEvent.click(screen.getByRole('combobox', { name: label }))
 
   const calendar = screen.getByRole('dialog', { name: label, hidden: true })
 
@@ -145,8 +145,8 @@ describe('AuditFilters in the workspace log', () => {
 
     expect(screen.getByRole('combobox', { name: 'Тип події' })).toBeVisible()
     expect(screen.getByRole('combobox', { name: 'Автор' })).toBeVisible()
-    expect(screen.getByRole('button', { name: /^З / })).toBeVisible()
-    expect(screen.getByRole('button', { name: /^По / })).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'З' })).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'По' })).toBeVisible()
   })
 
   test('offers the groups of the events by their object, not the single types', async () => {
@@ -430,7 +430,7 @@ describe('AuditFilters in the workspace log', () => {
     await renderLog()
 
     openFilters()
-    fireEvent.click(screen.getByRole('button', { name: /^З / }))
+    fireEvent.click(screen.getByRole('combobox', { name: 'З' }))
 
     fireEvent.keyDown(screen.getByRole('button', { name: /^Попередній місяць/ }), {
       key: 'Escape',
@@ -495,8 +495,8 @@ describe('AuditFilters in the admin audit', () => {
     openFilters()
 
     expect(screen.getByRole('combobox', { name: 'Тип події' })).toBeVisible()
-    expect(screen.getByRole('button', { name: /^З / })).toBeVisible()
-    expect(screen.getByRole('button', { name: /^По / })).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'З' })).toBeVisible()
+    expect(screen.getByRole('combobox', { name: 'По' })).toBeVisible()
     expect(screen.queryByRole('combobox', { name: 'Автор' })).toBeNull()
   })
 

@@ -51,9 +51,6 @@ const A11Y_DELEGATED_CLICK_FILES = [
 const A11Y_EDIT_ON_DEMAND_FILES = [
   'apps/web/src/features/tasks/components/task-description/task-description.tsx',
 ]
-const A11Y_DATE_TRIGGER_FILES = [
-  'packages/ui/src/components/date-field/date-field.tsx',
-]
 
 const a11yBlocks = [
   {
@@ -131,10 +128,6 @@ const a11yBlocks = [
   {
     files: A11Y_EDIT_ON_DEMAND_FILES,
     rules: { 'jsx-a11y-x/no-autofocus': 'off' },
-  },
-  {
-    files: A11Y_DATE_TRIGGER_FILES,
-    rules: { 'jsx-a11y-x/role-supports-aria-props': 'off' },
   },
 ]
 

@@ -42,7 +42,7 @@ function Harness({ initial = '', onChange, ...rest }: Props) {
 function renderField(props: Props = {}) {
   render(<Harness {...props} />)
 
-  return screen.getByRole('button', { name: /^Deadline/ })
+  return screen.getByRole('combobox', { name: 'Deadline' })
 }
 
 function openField(props: Props = {}) {
@@ -78,7 +78,7 @@ describe('DateField', () => {
     test('shows the placeholder under the label when there is no date', () => {
       const trigger = renderField()
 
-      expect(trigger).toHaveAccessibleName('Deadline Pick a date')
+      expect(trigger).toHaveTextContent('Pick a date')
       expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
       expect(trigger).toHaveAttribute('aria-expanded', 'false')
     })
@@ -86,19 +86,30 @@ describe('DateField', () => {
     test('shows the chosen date in the locale', () => {
       const trigger = renderField({ initial: '2026-12-14' })
 
-      expect(trigger).toHaveAccessibleName('Deadline Dec 14, 2026')
+      expect(trigger).toHaveTextContent('Dec 14, 2026')
     })
 
     test('writes the date in Ukrainian for the uk locale', () => {
       const trigger = renderField({ initial: '2026-12-14', locale: 'uk' })
 
-      expect(trigger).toHaveAccessibleName('Deadline 14 груд. 2026 р.')
+      expect(trigger).toHaveTextContent('14 груд. 2026 р.')
     })
 
     test('treats a value that is not a real date as no date', () => {
       const trigger = renderField({ initial: '2026-02-30' })
 
-      expect(trigger).toHaveAccessibleName('Deadline Pick a date')
+      expect(trigger).toHaveTextContent('Pick a date')
+    })
+
+    test('is a combobox named by the label alone, the date is its value', () => {
+      const trigger = renderField({ initial: '2026-12-14' })
+
+      expect(trigger).toHaveAccessibleName('Deadline')
+      expect(trigger).toHaveTextContent('Dec 14, 2026')
+      expect(trigger).toHaveAttribute(
+        'aria-controls',
+        screen.getByRole('dialog', { hidden: true }).id,
+      )
     })
 
     test('describes the button by the hint', () => {
@@ -267,7 +278,7 @@ describe('DateField', () => {
       expect(onChange).toHaveBeenCalledWith('2026-12-14')
       expect(trigger).toHaveAttribute('aria-expanded', 'false')
       expect(trigger).toHaveFocus()
-      expect(trigger).toHaveAccessibleName('Deadline Dec 14, 2026')
+      expect(trigger).toHaveTextContent('Dec 14, 2026')
     })
 
     test('chooses a day of the neighbouring month', () => {
@@ -362,7 +373,7 @@ describe('DateField', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
 
       expect(onChange).toHaveBeenCalledWith('')
-      expect(trigger).toHaveAccessibleName('Deadline Pick a date')
+      expect(trigger).toHaveTextContent('Pick a date')
     })
 
     test.each([
@@ -473,6 +484,42 @@ describe('DateField', () => {
       expect(trigger).toHaveAttribute('aria-expanded', 'false')
     })
 
+    test.each([
+      ['ArrowDown', {}],
+      ['Alt+ArrowDown', { altKey: true }],
+    ])('%s on the field opens the calendar on the chosen day', (_name, keys) => {
+      const trigger = renderField({ initial: '2026-12-14' })
+
+      const isNotPrevented = fireEvent.keyDown(trigger, {
+        key: 'ArrowDown',
+        ...keys,
+      })
+
+      expect(isNotPrevented).toBe(false)
+      expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      expect(day('Monday, December 14, 2026')).toHaveFocus()
+    })
+
+    test('ArrowDown on the field leaves an open calendar open', () => {
+      const trigger = openField()
+
+      press('ArrowDown', trigger)
+
+      expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    test.each([
+      ['Ctrl', { ctrlKey: true }],
+      ['Meta', { metaKey: true }],
+      ['Shift', { shiftKey: true }],
+    ])('ArrowDown with %s does not open the calendar', (_name, keys) => {
+      const trigger = renderField()
+
+      fireEvent.keyDown(trigger, { key: 'ArrowDown', ...keys })
+
+      expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    })
+
     test('reopens on the chosen day after a move that was not chosen', () => {
       const trigger = openField({ initial: '2026-12-14' })
 
@@ -516,8 +563,8 @@ describe('DateField', () => {
     render(<Outside />)
     act(() => screen.getByRole('button', { name: 'Set' }).click())
 
-    expect(screen.getByRole('button', { name: /^Deadline/ })).toHaveAccessibleName(
-      'Deadline Dec 25, 2026',
+    expect(screen.getByRole('combobox', { name: 'Deadline' })).toHaveTextContent(
+      'Dec 25, 2026',
     )
   })
 })

@@ -650,7 +650,7 @@ describe('Backlog', () => {
 
       expect(within(dialog).getByLabelText('Мета')).toHaveValue('Be ready')
       expect(
-        within(dialog).getByRole('button', { name: /^Початок/ }),
+        within(dialog).getByRole('combobox', { name: 'Початок' }),
       ).toHaveTextContent('14 груд. 2026 р.')
 
       fireEvent.click(within(dialog).getByRole('button', { name: 'Почати' }))
