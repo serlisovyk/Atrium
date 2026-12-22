@@ -23,6 +23,9 @@ describe('resolveRedirect', () => {
     'tasks',
     '',
     ' /tasks',
+    '/.//evil.example',
+    '/a/..//evil.example',
+    '/%2e//evil.example',
   ])('falls back to the home page for %j', (value) => {
     expect(resolveRedirect(value)).toBe('/')
   })

@@ -8,7 +8,7 @@ export function resolveRedirect(value: unknown) {
 
   const { origin, pathname, search, hash } = new URL(value, REDIRECT_ORIGIN)
 
-  if (origin !== REDIRECT_ORIGIN) return ROUTES.HOME
+  if (origin !== REDIRECT_ORIGIN || pathname.startsWith('//')) return ROUTES.HOME
 
   return `${pathname}${search}${hash}`
 }
