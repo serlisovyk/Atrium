@@ -311,3 +311,4 @@ only the plan of the feature you change.
 - [API: task edit conflict](2026-12-21-my-698-api-task-edit-conflict.md): MY-698, optional `expectedUpdatedAt` on the task update, one conditional write on `updatedAt`, `409 TASK_EDIT_CONFLICT` with the current task, the steps.
 - [Process: coverage thresholds](2026-12-21-my-695-coverage-thresholds.md): MY-695, a threshold per package one point below the measured coverage, enforced by `verify:full` and CI, the steps.
 - [API: MCP endpoint](2026-12-21-my-544-api-mcp-endpoint.md): MY-544, `@nestjs/mcp` on NestJS 11, the library's auth gate with our verifier, `@Public()` past the JWT guard, the account tools, the steps.
+- [API: MCP tools of workspaces](2026-12-22-my-545-mcp-workspace-tools.md): MY-545, five tools over the existing services, the roles of the REST routes, no `actorId`, the steps.
