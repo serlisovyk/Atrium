@@ -611,6 +611,7 @@ export {
   createWorkspaceFileRequestSchema,
   FILE_LINKS_MAX,
   FILE_PURPOSE,
+  FILE_RULES,
   FILE_STATUS,
   fileLinksRequestSchema,
   fileLinksResponseSchema,

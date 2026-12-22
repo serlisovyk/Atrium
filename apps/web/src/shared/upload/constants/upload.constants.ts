@@ -1,0 +1,1 @@
+export const UPLOAD_PROGRESS_MAX = 100

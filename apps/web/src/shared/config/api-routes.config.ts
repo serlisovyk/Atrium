@@ -31,7 +31,15 @@ class ApiRoutes {
     return `${this.ADMIN_JOBS}/${encodeURIComponent(name)}/run`
   }
 
+  readonly FILES = '/files'
+
+  fileConfirm(fileId: string) {
+    return `${this.FILES}/${encodeURIComponent(fileId)}/confirm`
+  }
+
   readonly ACCOUNT = '/account'
+
+  readonly AVATAR = `${this.ACCOUNT}/avatar`
 
   readonly PASSWORD = `${this.ACCOUNT}/password`
   readonly LOGOUT_ALL = `${this.ACCOUNT}/logout-all`
@@ -268,6 +276,14 @@ class ApiRoutes {
 
   workspaceAudit(slug: string) {
     return `${this.workspace(slug)}/audit`
+  }
+
+  workspaceFiles(slug: string) {
+    return `${this.workspace(slug)}/files`
+  }
+
+  workspaceFileConfirm(slug: string, fileId: string) {
+    return `${this.workspaceFiles(slug)}/${encodeURIComponent(fileId)}/confirm`
   }
 
   workspaceSearch(slug: string) {

@@ -36,6 +36,7 @@ import { tasks } from './tasks'
 import { timeReport } from './time-report'
 import { titles } from './titles'
 import { trash } from './trash'
+import { upload } from './upload'
 import { watching } from './watching'
 import { workspaces } from './workspaces'
 
@@ -48,6 +49,7 @@ export const uk = {
   preferences,
   accessTokens,
   account,
+  upload,
   auth,
   passwordReset,
   roles,
