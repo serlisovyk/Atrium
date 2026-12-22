@@ -15,8 +15,14 @@ export function ProjectGuestList({
 
   return (
     <ul className={styles.list}>
-      {guests.map(({ userId, name, email }) => (
-        <ProjectGuestRow key={userId} userId={userId} name={name} email={email}>
+      {guests.map(({ userId, name, email, avatarUrl }) => (
+        <ProjectGuestRow
+          key={userId}
+          userId={userId}
+          name={name}
+          email={email}
+          avatarUrl={avatarUrl}
+        >
           <Button
             variant="secondary"
             disabled={isPending}

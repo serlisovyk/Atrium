@@ -53,7 +53,11 @@ export function BoardCardContent(props: BoardCardContentProps) {
         )}
         {assignee && (
           <span className={styles.assignee}>
-            <Avatar id={assignee.userId} name={assignee.name} />
+            <Avatar
+              id={assignee.userId}
+              name={assignee.name}
+              src={assignee.avatarUrl}
+            />
           </span>
         )}
       </div>

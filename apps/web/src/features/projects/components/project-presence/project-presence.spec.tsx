@@ -75,6 +75,23 @@ describe('ProjectPresence', () => {
     ).not.toBeInTheDocument()
   })
 
+  test('shows the picture of a person who has one', async () => {
+    await openProject()
+
+    present([ME, { ...person(1), avatarUrl: 'https://s.test/a.webp' }, person(2)])
+
+    const group = await screen.findByRole('group', { name: GROUP_NAME })
+
+    const first = within(group).getByRole('img', { name: 'Person 1' })
+    const second = within(group).getByRole('img', { name: 'Person 2' })
+
+    expect(first.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://s.test/a.webp',
+    )
+    expect(second.querySelector('img')).toBeNull()
+  })
+
   test('shows four avatars and the rest as «+N»', async () => {
     await openProject()
 

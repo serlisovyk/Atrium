@@ -8,11 +8,11 @@ export function MemberItem(props: MemberItemProps) {
 
   const { t } = useTranslation()
 
-  const { userId, name, email, role } = member
+  const { userId, name, email, avatarUrl, role } = member
 
   return (
     <li className={styles.item} data-row-motion={motion}>
-      <Avatar id={userId} name={name} />
+      <Avatar id={userId} name={name} src={avatarUrl} />
       <div className={styles.identity}>
         <p className={styles.name}>{name}</p>
         <p className={styles.email}>{email}</p>

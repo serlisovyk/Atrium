@@ -26,7 +26,7 @@ export function AdminUserItem(props: AdminUserItemProps) {
     isError: isLinkFailed,
   } = useResetLinkMutation()
 
-  const { id, name, email, createdAt, bannedAt, banReason } = user
+  const { id, name, email, avatarUrl, createdAt, bannedAt, banReason } = user
 
   const isBanned = bannedAt !== null
   const canBan = !isOwn && !isBanned
@@ -35,7 +35,7 @@ export function AdminUserItem(props: AdminUserItemProps) {
 
   return (
     <li className={styles.item} data-row-motion={motion}>
-      <Avatar id={id} name={name} />
+      <Avatar id={id} name={name} src={avatarUrl} />
       <div className={styles.details}>
         <p className={styles.name}>
           <Highlight text={name} query={searchTerm} />

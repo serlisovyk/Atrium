@@ -15,5 +15,11 @@ export function ProjectPresence() {
 
   const names = others.map(({ name }) => name).join(', ')
 
-  return <AvatarStack users={others} label={t('projects.presence', { names })} />
+  const users = others.map(({ id, name, avatarUrl }) => ({
+    id,
+    name,
+    src: avatarUrl,
+  }))
+
+  return <AvatarStack users={users} label={t('projects.presence', { names })} />
 }

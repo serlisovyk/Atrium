@@ -18,6 +18,23 @@ describe('UserLink', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
+  test('shows the picture of the user', async () => {
+    const avatarUrl = 'https://s.test/a.webp'
+
+    stubFetchHandler(() =>
+      Response.json({
+        ...AUTH_RESPONSE,
+        user: { ...AUTH_RESPONSE.user, avatarUrl },
+      }),
+    )
+
+    await renderWithRouter(<UserLink />)
+
+    const avatar = await screen.findByRole('img', { name: 'Ada' })
+
+    expect(avatar.querySelector('img')).toHaveAttribute('src', avatarUrl)
+  })
+
   test('renders nothing without a session', async () => {
     await renderWithRouter(<UserLink />)
 

@@ -12,6 +12,7 @@ import {
   DOCS_LABEL,
   LABELS,
 } from '@features/labels/testing'
+import { REGULAR_MEMBER } from '@features/members/testing'
 import { PROJECT } from '@features/projects/testing'
 import {
   CONTACT_TASK,
@@ -78,6 +79,29 @@ function makeTasks(count: number) {
 }
 
 const SPRINT_PROJECT = { ...PROJECT, sprintsEnabled: true }
+
+describe('The assignee in the list', () => {
+  test('has the picture from the loaded members', async () => {
+    stubMatchMedia(true)
+    stubTasksApi(WORKSPACE, [PROJECT], {
+      tasks: [FOOTER_TASK],
+      members: [{ ...REGULAR_MEMBER, avatarUrl: 'https://s.test/a.webp' }],
+    })
+
+    await renderRoute(LIST_URL)
+
+    const table = await screen.findByRole('table', TABLE)
+
+    const avatar = await within(table).findByRole('img', {
+      name: REGULAR_MEMBER.name,
+    })
+
+    expect(avatar.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://s.test/a.webp',
+    )
+  })
+})
 
 async function renderSprintList(tasks: readonly Task[], isTable = true) {
   stubMatchMedia(isTable)

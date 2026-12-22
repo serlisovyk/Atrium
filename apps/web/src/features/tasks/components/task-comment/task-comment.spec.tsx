@@ -83,6 +83,29 @@ async function bodiesOf(fetchMock: FetchMock, method: string) {
   return bodies
 }
 
+describe('The author of a comment', () => {
+  test('is shown with their picture', async () => {
+    stubMatchMedia(true)
+
+    const author = {
+      ...OWN_COMMENT.author,
+      id: ADMIN_MEMBER.userId,
+      name: ADMIN_MEMBER.name,
+      avatarUrl: 'https://s.test/a.webp',
+    }
+    const { section } = await renderFeed({
+      feed: [{ ...OWN_COMMENT, author }],
+    })
+
+    const avatar = section.getByRole('img', { name: ADMIN_MEMBER.name })
+
+    expect(avatar.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://s.test/a.webp',
+    )
+  })
+})
+
 describe('The comment form', () => {
   beforeEach(() => stubMatchMedia(true))
 

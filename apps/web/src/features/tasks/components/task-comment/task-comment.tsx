@@ -36,7 +36,7 @@ export function TaskComment(props: TaskCommentProps) {
       data-row-motion={isHighlighted ? 'new' : undefined}
       className={styles.comment}
     >
-      <Avatar id={author?.id ?? id} name={authorName} />
+      <Avatar id={author?.id ?? id} name={authorName} src={author?.avatarUrl} />
       <div className={styles.main}>
         <div className={styles.meta}>
           <span className={styles.author}>{authorName}</span>

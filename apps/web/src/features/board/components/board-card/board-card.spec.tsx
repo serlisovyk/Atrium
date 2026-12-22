@@ -10,6 +10,7 @@ import {
   DOCS_LABEL,
   LABELS,
 } from '@features/labels/testing'
+import { REGULAR_MEMBER } from '@features/members/testing'
 import { PROJECT } from '@features/projects/testing'
 import {
   CONTACT_TASK,
@@ -58,6 +59,29 @@ describe('BoardCard', () => {
   })
 
   afterEach(() => vi.useRealTimers())
+
+  test('shows the picture of the assignee from the loaded members', async () => {
+    stubTasksApi(WORKSPACE, [PROJECT], {
+      tasks: [FOOTER_TASK],
+      members: [{ ...REGULAR_MEMBER, avatarUrl: 'https://s.test/a.webp' }],
+    })
+
+    await renderRoute(PROJECT_URL)
+
+    const link = await screen.findByRole('link', { name: FOOTER_TASK.title })
+    const card = link.closest('li')
+
+    if (!card) throw new Error('No card')
+
+    const avatar = await within(card).findByRole('img', {
+      name: REGULAR_MEMBER.name,
+    })
+
+    expect(avatar.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://s.test/a.webp',
+    )
+  })
 
   test('shows the key, the title, the assignee, the priority and the deadline', async () => {
     const { card } = await renderCard(FOOTER_TASK)

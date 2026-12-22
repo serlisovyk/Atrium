@@ -63,6 +63,18 @@ function getListParams(fetchMock: FetchMock) {
   )
 }
 
+describe('The picture of an account', () => {
+  test('is shown in the list', async () => {
+    const avatarUrl = 'https://s.test/a.webp'
+
+    await renderScreen({ users: [{ ...ACTIVE_USER, avatarUrl }] })
+
+    const avatar = screen.getByRole('img', { name: ACTIVE_USER.name })
+
+    expect(avatar.querySelector('img')).toHaveAttribute('src', avatarUrl)
+  })
+})
+
 describe('AdminUsersScreen', () => {
   test('lists the accounts with their email', async () => {
     await renderScreen()

@@ -18,7 +18,7 @@ export function AuditItem({ event, motion }: AuditItemProps) {
   return (
     <li className={styles.item} data-row-motion={motion}>
       <AuditEventIcon type={type} />
-      <Avatar id={actor?.id ?? id} name={actorName} />
+      <Avatar id={actor?.id ?? id} name={actorName} src={actor?.avatarUrl} />
       <div className={styles.details}>
         <p className={styles.actor}>{actorName}</p>
         <p>{getEventText(event)}</p>

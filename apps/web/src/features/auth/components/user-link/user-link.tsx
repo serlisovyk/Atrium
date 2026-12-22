@@ -9,7 +9,7 @@ export function UserLink() {
 
   if (!user) return null
 
-  const { id, name } = user
+  const { id, name, avatarUrl } = user
 
   return (
     <ButtonLink
@@ -18,7 +18,7 @@ export function UserLink() {
       className={styles.link}
       aria-label={name}
     >
-      <Avatar id={id} name={name} />
+      <Avatar id={id} name={name} src={avatarUrl} />
       <span className={styles.name}>{name}</span>
     </ButtonLink>
   )

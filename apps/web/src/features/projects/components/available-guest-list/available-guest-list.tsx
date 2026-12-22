@@ -36,8 +36,14 @@ export function AvailableGuestList(props: AvailableGuestListProps) {
       {guests.length === 0 && <p>{t('projects.guests.allAdded')}</p>}
       {guests.length > 0 && (
         <ul aria-labelledby={headingId} className={styles.list}>
-          {guests.map(({ userId, name, email }) => (
-            <ProjectGuestRow key={userId} userId={userId} name={name} email={email}>
+          {guests.map(({ userId, name, email, avatarUrl }) => (
+            <ProjectGuestRow
+              key={userId}
+              userId={userId}
+              name={name}
+              email={email}
+              avatarUrl={avatarUrl}
+            >
               <Button
                 variant="secondary"
                 disabled={isPending}
