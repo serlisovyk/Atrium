@@ -8,7 +8,9 @@ export interface ReleasedFileRemovalJobData {
   fileId: string
 }
 
-export type FileRemovalJob = Pick<
-  Job<FileRemovalJobData | ReleasedFileRemovalJobData>,
-  'name' | 'data'
->
+export type DetachedFilesRemovalJobData = Record<string, never>
+
+export type AnyFileRemovalJobData =
+  FileRemovalJobData | ReleasedFileRemovalJobData | DetachedFilesRemovalJobData
+
+export type FileRemovalJob = Pick<Job<AnyFileRemovalJobData>, 'name' | 'data'>

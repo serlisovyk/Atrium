@@ -22,7 +22,11 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
-const uploads = { removeAbandoned: vi.fn(), removeOrphaned: vi.fn() }
+const uploads = {
+  removeAbandoned: vi.fn(),
+  removeOrphaned: vi.fn(),
+  removeDetached: vi.fn(),
+}
 
 const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
 
@@ -54,6 +58,7 @@ beforeEach(() => {
   trash.purgeExpired.mockResolvedValue(0)
   uploads.removeAbandoned.mockResolvedValue(0)
   uploads.removeOrphaned.mockResolvedValue(0)
+  uploads.removeDetached.mockResolvedValue(0)
   reminders.remindDueSoon.mockResolvedValue(0)
   reminders.remindOverdue.mockResolvedValue(0)
   vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)

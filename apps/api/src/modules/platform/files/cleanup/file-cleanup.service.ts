@@ -69,6 +69,16 @@ export class FileCleanupService {
     return removed
   }
 
+  async removeDetached(): Promise<number> {
+    await this.fileCleanupRepository.updateDetachedReleased(new Date())
+
+    const { removed, failed } = await this.removeAllReleased()
+
+    this.assertNothingLeft(failed)
+
+    return removed
+  }
+
   async removeOrphaned(now: Date): Promise<number> {
     const workspaceIds = await this.fileCleanupRepository.selectWorkspaceIds()
 
@@ -89,8 +99,17 @@ export class FileCleanupService {
     }
 
     await this.releaseUnused(now)
+    await this.fileCleanupRepository.updateDetachedReleased(now)
 
-    const released = await this.removeInBatches(
+    const released = await this.removeAllReleased()
+
+    this.assertNothingLeft(failed + released.failed)
+
+    return removed + released.removed
+  }
+
+  private removeAllReleased(): Promise<FileRemovalCount> {
+    return this.removeInBatches(
       (afterId) =>
         this.fileCleanupRepository.selectReleasedBatch({
           afterId,
@@ -98,10 +117,6 @@ export class FileCleanupService {
         }),
       (ids) => this.fileCleanupRepository.deleteManyByIds(ids),
     )
-
-    this.assertNothingLeft(failed + released.failed)
-
-    return removed + released.removed
   }
 
   private async releaseUnused(now: Date): Promise<void> {

@@ -3,8 +3,13 @@ import { Logger } from '@nestjs/common'
 import type { JobResult } from '@atrium/shared'
 import { logFailedJob, logWorkerError, type JobAttempt } from '@common/queue'
 import { FileCleanupService } from '../cleanup'
-import { toFileRemovalResult, toReleasedRemovalResult } from './file-removal.utils'
 import {
+  toDetachedRemovalResult,
+  toFileRemovalResult,
+  toReleasedRemovalResult,
+} from './file-removal.utils'
+import {
+  DETACHED_FILES_REMOVAL_JOB,
   FILE_REMOVAL_JOB,
   FILE_REMOVAL_QUEUE,
   RELEASED_FILE_REMOVAL_JOB,
@@ -31,6 +36,8 @@ export class FileRemovalProcessor extends WorkerHost {
       return this.removeReleased(data.fileId)
     }
 
+    if (name === DETACHED_FILES_REMOVAL_JOB) return this.removeDetached()
+
     return Promise.reject(new Error(`${UNKNOWN_FILE_REMOVAL_JOB_MESSAGE}: ${name}`))
   }
 
@@ -51,6 +58,12 @@ export class FileRemovalProcessor extends WorkerHost {
     )
 
     return toFileRemovalResult(count)
+  }
+
+  private async removeDetached(): Promise<JobResult> {
+    const count = await this.fileCleanupService.removeDetached()
+
+    return toDetachedRemovalResult(count)
   }
 
   private async removeReleased(fileId: string): Promise<JobResult> {

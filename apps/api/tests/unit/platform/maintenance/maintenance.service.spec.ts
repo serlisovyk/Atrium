@@ -20,7 +20,11 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
-const uploads = { removeAbandoned: vi.fn(), removeOrphaned: vi.fn() }
+const uploads = {
+  removeAbandoned: vi.fn(),
+  removeOrphaned: vi.fn(),
+  removeDetached: vi.fn(),
+}
 
 const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
 
@@ -51,6 +55,7 @@ beforeEach(() => {
   trash.purgeExpired.mockResolvedValue(6)
   uploads.removeAbandoned.mockResolvedValue(9)
   uploads.removeOrphaned.mockResolvedValue(5)
+  uploads.removeDetached.mockResolvedValue(2)
   reminders.remindDueSoon.mockResolvedValue(7)
   reminders.remindOverdue.mockResolvedValue(8)
 })
@@ -105,6 +110,7 @@ describe('MaintenanceService', () => {
 
       expect(count).toBe(6)
       expect(trash.purgeExpired).toHaveBeenCalledTimes(1)
+      expect(uploads.removeDetached).toHaveBeenCalled()
       expect(log).toHaveBeenCalledTimes(1)
       expect(log).toHaveBeenCalledWith('Purged trashed tasks: 6')
     })

@@ -13,3 +13,10 @@ export function toReleasedRemovalResult(count: number): JobResult {
     counts: { files: count },
   }
 }
+
+export function toDetachedRemovalResult(count: number): JobResult {
+  return {
+    summary: `Removed files of deleted attachments: ${count}`,
+    counts: { files: count },
+  }
+}

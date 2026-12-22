@@ -4,7 +4,7 @@ import { PrismaService } from '@common/prisma'
 import { lockFile } from '../files.sql'
 import { FILE_BY_ID_ORDER, FILE_SELECT } from '../files.constants'
 import type { FileRow } from '../files.types'
-import { UNUSED_FILE_WHERE } from './file-cleanup.constants'
+import { DETACHED_FILE_WHERE, UNUSED_FILE_WHERE } from './file-cleanup.constants'
 import type {
   AbandonedFiles,
   FileBatch,
@@ -73,6 +73,13 @@ export class FileCleanupRepository {
   async updateReleasedIfUnused(id: string, releasedAt: Date): Promise<void> {
     await this.prisma.db.file.updateMany({
       where: { ...UNUSED_FILE_WHERE, id },
+      data: { releasedAt },
+    })
+  }
+
+  async updateDetachedReleased(releasedAt: Date): Promise<void> {
+    await this.prisma.db.file.updateMany({
+      where: DETACHED_FILE_WHERE,
       data: { releasedAt },
     })
   }

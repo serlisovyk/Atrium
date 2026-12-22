@@ -298,6 +298,10 @@ describe('the icon of a deleted project', () => {
 
     expect(response.status).toBe(204)
     expect(releasedAtOf(file.id)).toBeInstanceOf(Date)
-    expectQueuedRemovalOf(file.id)
+    expect(queue().add).toHaveBeenCalledWith(
+      'remove-released-file',
+      { fileId: file.id },
+      { jobId: `remove-released-file-${file.id}` },
+    )
   })
 })

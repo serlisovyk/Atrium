@@ -6,6 +6,7 @@ export const UNUSED_FILE_WHERE = {
       FILE_PURPOSE.AVATAR,
       FILE_PURPOSE.WORKSPACE_ICON,
       FILE_PURPOSE.PROJECT_ICON,
+      FILE_PURPOSE.ATTACHMENT,
     ],
   },
   status: FILE_STATUS.READY,
@@ -13,6 +14,14 @@ export const UNUSED_FILE_WHERE = {
   avatarOf: null,
   workspaceIconOf: null,
   projectIconOf: null,
+  attachment: null,
+}
+
+export const DETACHED_FILE_WHERE = {
+  purpose: FILE_PURPOSE.ATTACHMENT,
+  attachedAt: { not: null },
+  releasedAt: null,
+  attachment: null,
 }
 
 export const ABANDONED_FILES_BATCH_SIZE = 100

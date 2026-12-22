@@ -10,6 +10,7 @@ import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { fakeStorage } from '@tests/support/fakes/fake-storage'
 import { addAvatarFile, addFile } from '@tests/support/seed/files'
 import { addProject } from '@tests/support/seed/projects'
+import { addTaskAttachment } from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace } from '@tests/support/seed/workspaces'
 
@@ -241,6 +242,31 @@ describe('FileCleanupService.removeReleased', () => {
   })
 })
 
+describe('FileCleanupService.removeDetached', () => {
+  test('removes the files whose attachment is gone, and no other', async () => {
+    const kept = await addStored('w', { attachedAt: ago(1) })
+    const uploaded = await addStored('w')
+    const gone = await addStored('w', { attachedAt: ago(1) })
+
+    addTaskAttachment('t', 'u', { fileId: kept.id })
+
+    await expect(service.removeDetached()).resolves.toBe(1)
+    expect(db.files).toEqual([kept, uploaded])
+    expect(fakeStorage.keys()).not.toContain(gone.key)
+    expect(fakeStorage.keys()).toHaveLength(2)
+  })
+
+  test('fails and keeps the row when an object stays', async () => {
+    const stuck = await addStored('w', { attachedAt: ago(1) })
+    fakeStorage.failRemovalOf(stuck.key)
+
+    await expect(service.removeDetached()).rejects.toThrow(
+      'Objects of files were not removed: 1',
+    )
+    expect(db.files).toEqual([stuck])
+  })
+})
+
 describe('FileCleanupService.removeOrphaned', () => {
   test('removes the files of the workspaces that no longer exist', async () => {
     const { id } = addWorkspace('team')
@@ -299,7 +325,12 @@ describe('FileCleanupService.removeOrphaned, the files nothing uses', () => {
   test('keeps an avatar in use, a young one and a file of another purpose', async () => {
     const used = await addStored({})
     const young = await addStored({ createdAt: ago(47) })
-    const attachment = await addStored({ purpose: 'attachment' })
+    const attachment = await addStored({
+      purpose: 'attachment',
+      attachedAt: ago(49),
+    })
+
+    addTaskAttachment('t', 'u', { fileId: attachment.id })
 
     addUser('Ada', { avatarFileId: used.id })
 
@@ -321,6 +352,26 @@ describe('FileCleanupService.removeOrphaned, the files nothing uses', () => {
     await expect(service.removeOrphaned(NOW)).resolves.toBe(0)
     expect(ids()).toEqual([workspaceIcon.id, projectIcon.id])
     expect(fakeStorage.keys()).toHaveLength(2)
+  })
+
+  test('removes an attachment that was never attached, after two days', async () => {
+    const young = await addStored({ purpose: 'attachment', createdAt: ago(47) })
+    await addStored({ purpose: 'attachment' })
+
+    await expect(service.removeOrphaned(NOW)).resolves.toBe(1)
+    expect(ids()).toEqual([young.id])
+  })
+
+  test('removes the file of a deleted attachment whatever its age', async () => {
+    await addStored({
+      purpose: 'attachment',
+      createdAt: ago(1),
+      attachedAt: ago(1),
+    })
+
+    await expect(service.removeOrphaned(NOW)).resolves.toBe(1)
+    expect(db.files).toEqual([])
+    expect(fakeStorage.keys()).toEqual([])
   })
 
   test('removes a released file whatever its age', async () => {

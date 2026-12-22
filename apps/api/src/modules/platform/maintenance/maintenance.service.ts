@@ -61,6 +61,8 @@ export class MaintenanceService {
 
     this.logger.log(formatPurgedTasks(count))
 
+    await this.fileCleanupService.removeDetached()
+
     return count
   }
 
