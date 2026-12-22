@@ -78,7 +78,11 @@ export class TasksService {
 
     this.tasksRelationsService.assertPointsFit(points, parentId)
 
-    await this.tasksRelationsService.assertSprint(project, sprintId, parentId)
+    await this.tasksRelationsService.assertSprint(
+      project,
+      sprintId ?? undefined,
+      parentId,
+    )
 
     if (parentId) {
       await this.tasksRelationsService.assertParent(projectId, parentId)
@@ -240,7 +244,11 @@ export class TasksService {
 
         await this.taskHistoryService.recordChanges(userId, prior, updated, category)
 
-        const movedSubtasks = await this.moveSubtasks(task.id, sprintId, userId)
+        const movedSubtasks = await this.taskCascadeService.setSubtasksSprint(
+          task.id,
+          sprintId,
+          userId,
+        )
 
         return { row: updated, prior, movedSubtasks }
       },
@@ -276,16 +284,6 @@ export class TasksService {
     if (parentId === undefined && statusId === undefined) return []
 
     return toDistinctIds([prior.parentId, row.parentId])
-  }
-
-  private async moveSubtasks(
-    taskId: string,
-    sprintId: string | null | undefined,
-    userId: string,
-  ): Promise<number> {
-    if (sprintId === undefined) return 0
-
-    return this.taskCascadeService.setSubtasksSprint(taskId, sprintId, userId)
   }
 
   private async findCategory(

@@ -29,7 +29,7 @@ import {
 } from './tasks.dto'
 
 const PARENT_OR_ASSIGNEE_DESCRIPTION =
-  'The parent is not a task of this project, is a subtask itself or would make a task with subtasks a subtask: `INVALID_PARENT`. Or the assignee cannot see the project: `INVALID_ASSIGNEE`. Or the points are for a subtask: `NOT_FOR_SUBTASK`.'
+  'The parent is not a task of this project, is a subtask itself or would make a task with subtasks a subtask: `INVALID_PARENT`. Or the assignee cannot see the project: `INVALID_ASSIGNEE`. Or points or a sprint are for a subtask (a change refuses `sprintId: null` too): `NOT_FOR_SUBTASK`.'
 
 const CONFLICT_UPDATE_DESCRIPTION = `${ARCHIVED_DESCRIPTION} Or the task changed after \`expectedUpdatedAt\`: \`TASK_EDIT_CONFLICT\`, \`details.task\` is the current task.`
 

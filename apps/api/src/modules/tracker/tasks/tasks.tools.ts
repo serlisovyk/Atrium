@@ -45,7 +45,7 @@ export function TasksUpdateTool() {
   return Tool({
     name: 'update-task',
     description:
-      'Change the fields of a task, such as WEB-12. Send only what changes. To change the description, read the task with get-task first. To change the status, use move-task. labels replaces all labels of the task: to add one, read the task with get-task and send its old names too, list-labels names its labelIds. sprint moves the task and its subtasks, null takes them out. A guest cannot use it.',
+      'Change the fields of a task, such as WEB-12. Send only what changes. To change the description, read the task with get-task first. To change the status, use move-task. labels replaces all labels of the task: to add one, read the task with get-task and send its old names too, list-labels names its labelIds. sprint moves the task and its subtasks, null takes them out; a subtask takes no sprint, null included: change its parent. A guest cannot use it.',
     inputSchema: updateTaskToolSchema,
     scopes: [ACCESS_TOKEN_SCOPE.TASKS_WRITE],
   })

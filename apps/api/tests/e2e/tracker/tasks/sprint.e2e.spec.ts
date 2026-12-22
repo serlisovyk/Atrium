@@ -238,6 +238,111 @@ describe('PATCH /api/v1/workspaces/:slug/projects/:key/tasks/:number, the sprint
       expect(createResponse.status).toBe(422)
     })
 
+    test.each(['a sprint', 'no sprint'])(
+      'refuses to take a subtask out of the sprint, its parent in %s, 422 NOT_FOR_SUBTASK',
+      async (place) => {
+        const { users, project, statusId, task } = seed()
+
+        const sprintId = place === 'a sprint' ? addSprint(project).id : null
+
+        task.sprintId = sprintId
+
+        const child = addTask(project, statusId, users[OWNER].id, {
+          parentId: task.id,
+          sprintId,
+        })
+
+        const response = await update(
+          users[OWNER].id,
+          { sprintId: null, title: 'Renamed' },
+          child.number,
+        )
+
+        expect(response.status).toBe(422)
+        expect(bodyOf(response).code).toBe('NOT_FOR_SUBTASK')
+        expect(child).toMatchObject({ sprintId, title: 'Task 2' })
+        expect(taskEventsOf(child.id)).toEqual([])
+      },
+    )
+
+    test('refuses null sent together with a new parent, as it refuses an id', async () => {
+      const { users, project, statusId, task } = seed()
+
+      const loose = addTask(project, statusId, users[OWNER].id)
+
+      const response = await update(
+        users[OWNER].id,
+        { parentId: task.id, sprintId: null },
+        loose.number,
+      )
+
+      expect(response.status).toBe(422)
+      expect(bodyOf(response).code).toBe('NOT_FOR_SUBTASK')
+      expect(loose.parentId).toBeNull()
+    })
+
+    test('takes a detached task out of the sprint in the same request', async () => {
+      const { users, project, statusId, task } = seed()
+
+      const sprint = addSprint(project)
+
+      task.sprintId = sprint.id
+
+      const child = addTask(project, statusId, users[OWNER].id, {
+        parentId: task.id,
+        sprintId: sprint.id,
+      })
+
+      const response = await update(
+        users[OWNER].id,
+        { parentId: null, sprintId: null },
+        child.number,
+      )
+
+      expect(response.status).toBe(200)
+      expect(child).toMatchObject({ parentId: null, sprintId: null })
+      expect(task.sprintId).toBe(sprint.id)
+    })
+
+    test('keeps the sprint of a subtask changed without one', async () => {
+      const { users, project, statusId, task } = seed()
+
+      const sprint = addSprint(project)
+
+      task.sprintId = sprint.id
+
+      const child = addTask(project, statusId, users[OWNER].id, {
+        parentId: task.id,
+        sprintId: sprint.id,
+      })
+
+      const response = await update(
+        users[OWNER].id,
+        { title: 'Renamed' },
+        child.number,
+      )
+
+      expect(response.status).toBe(200)
+      expect(taskResponseSchema.parse(response.body).task.sprintId).toBe(sprint.id)
+    })
+
+    test('creates a subtask sent with null in the sprint of its parent', async () => {
+      const { users, project, task } = seed()
+
+      const sprint = addSprint(project)
+
+      task.sprintId = sprint.id
+
+      const response = await create(users[OWNER].id, {
+        title: 'Child',
+        parentId: task.id,
+        sprintId: null,
+      })
+
+      expect(response.status).toBe(201)
+      expect(taskResponseSchema.parse(response.body).task.sprintId).toBe(sprint.id)
+    })
+
     test('changing the sprint of a parent moves its subtasks with an event each', async () => {
       const { users, project, statusId, task } = seed()
 

@@ -178,6 +178,33 @@ describe('MCP sprint of a task', () => {
     expect(rest.body).toMatchObject({ error: { message: textOf(result) } })
   })
 
+  test('refuses to take a subtask out of its sprint as REST does', async () => {
+    const { users, project, todo, planned } = seedSprintBoard()
+
+    const parent = addTask(project, todo.id, users.owner.id, {
+      sprintId: planned.id,
+    })
+    const subtask = addTask(project, todo.id, users.owner.id, {
+      parentId: parent.id,
+      sprintId: planned.id,
+    })
+
+    const rest = await api
+      .as(users.owner.id)
+      .patch(API_ROUTES.workspace().project().tasks(2), { sprintId: null })
+
+    const result = await callTool(users.owner.id, 'update-task', {
+      ...taskToolInput(2),
+      sprint: null,
+    })
+
+    expect(result.isError).toBe(true)
+    expect(rest.body).toMatchObject({
+      error: { code: 'NOT_FOR_SUBTASK', message: textOf(result) },
+    })
+    expect(subtask.sprintId).toBe(planned.id)
+  })
+
   test('update-task moves a task and its subtasks to a sprint and out', async () => {
     const { users, project, todo, planned } = seedSprintBoard()
 

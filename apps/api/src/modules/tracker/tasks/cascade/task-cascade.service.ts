@@ -110,9 +110,11 @@ export class TaskCascadeService {
 
   async setSubtasksSprint(
     parentId: string,
-    sprintId: string | null,
+    sprintId: string | null | undefined,
     actorId: string,
   ): Promise<number> {
+    if (sprintId === undefined) return 0
+
     const subtasks = await this.taskCascadeRepository.selectSubtasks(parentId)
 
     const changed = subtasks.filter((subtask) => subtask.sprintId !== sprintId)

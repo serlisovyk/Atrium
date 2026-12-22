@@ -117,7 +117,7 @@ export class TasksRelationsService {
     sprintId: string | null | undefined,
     parentId: string | null | undefined,
   ): Promise<void> {
-    if (sprintId === null || sprintId === undefined) return
+    if (sprintId === undefined) return
 
     if (parentId) {
       throw new UnprocessableEntityException({
@@ -125,6 +125,8 @@ export class TasksRelationsService {
         code: ERROR_CODE.NOT_FOR_SUBTASK,
       })
     }
+
+    if (sprintId === null) return
 
     await this.sprintsService.assertAssignable(project, sprintId)
   }
