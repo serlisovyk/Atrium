@@ -2,11 +2,15 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseApiError } from '@shared/api'
 import { toFormErrorKind } from '@shared/forms'
-import { UPLOAD_PROGRESS_MAX, useUploadFileMutation } from '@shared/upload'
-import { AVATAR_UPLOAD_TARGET } from '../../../../constants'
-import { useRemoveAvatarMutation, useSetAvatarMutation } from '../../../../queries'
+import { UPLOAD_PROGRESS_MAX } from '../../../../constants'
+import { useUploadFileMutation } from '../../../../queries'
+import type { PictureRemoval, PictureSave, UploadTarget } from '../../../../types'
 
-export function useAvatarSettings() {
+export function usePictureSettings(
+  target: UploadTarget,
+  save: PictureSave,
+  removal: PictureRemoval,
+) {
   const { t } = useTranslation()
 
   const changeButtonRef = useRef<HTMLButtonElement>(null)
@@ -17,41 +21,29 @@ export function useAvatarSettings() {
     progress,
     errorMessage,
     isPending: isUploading,
-  } = useUploadFileMutation(AVATAR_UPLOAD_TARGET)
-  const {
-    setAvatar,
-    isPending: isSaving,
-    error: saveError,
-    reset: resetSave,
-  } = useSetAvatarMutation()
-  const {
-    removeAvatar,
-    isPending: isRemoving,
-    isError: isRemoveFailed,
-    reset: resetRemove,
-  } = useRemoveAvatarMutation()
+  } = useUploadFileMutation(target)
 
   const [isEditing, setIsEditing] = useState(false)
   const [isConfirming, setIsConfirming] = useState(false)
 
-  const saveErrorKind = saveError && toFormErrorKind(parseApiError(saveError).code)
+  const saveErrorKind = save.error && toFormErrorKind(parseApiError(save.error).code)
   const saveErrorMessage = saveErrorKind && t(`errors.form.${saveErrorKind}`)
 
-  const zoneProgress = isSaving ? UPLOAD_PROGRESS_MAX : progress
+  const zoneProgress = save.isPending ? UPLOAD_PROGRESS_MAX : progress
   const zoneError = errorMessage ?? saveErrorMessage ?? undefined
-  const isBusy = isUploading || isSaving || isRemoving
+  const isBusy = isUploading || save.isPending || removal.isPending
 
   const focusChangeButton = () => changeButtonRef.current?.focus()
 
-  async function changeAvatar(file: File) {
-    resetSave()
-    resetRemove()
+  async function changePicture(file: File) {
+    save.reset()
+    removal.reset()
 
     const storedFile = await uploadFile(file)
 
     if (!storedFile) return
 
-    setAvatar(storedFile.id, {
+    save.setPicture(storedFile.id, {
       onSuccess: () => {
         setIsEditing(false)
         focusChangeButton()
@@ -62,7 +54,7 @@ export function useAvatarSettings() {
   function toggleEditing() {
     if (isEditing) {
       cancelUpload()
-      resetSave()
+      save.reset()
     }
 
     setIsEditing(!isEditing)
@@ -74,7 +66,7 @@ export function useAvatarSettings() {
   }
 
   function confirmRemoval() {
-    removeAvatar(undefined, { onSuccess: focusChangeButton })
+    removal.removePicture(undefined, { onSuccess: focusChangeButton })
   }
 
   function openConfirm() {
@@ -91,10 +83,9 @@ export function useAvatarSettings() {
     isConfirming,
     isUploading,
     isBusy,
-    isRemoveFailed,
     zoneProgress,
     zoneError,
-    changeAvatar,
+    changePicture,
     toggleEditing,
     cancel,
     confirmRemoval,

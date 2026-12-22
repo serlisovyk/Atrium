@@ -7,3 +7,11 @@ export type {
   UploadFileRequest,
   UploadTarget,
 } from './upload.types'
+export type {
+  PictureControlsProps,
+  PictureRemoval,
+  PictureSave,
+  PictureSettingsProps,
+  PictureTexts,
+  PictureUploadProps,
+} from './picture.types'

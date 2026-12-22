@@ -9,12 +9,8 @@ export const account = {
     submit: 'Save',
   },
   avatar: {
-    change: 'Change',
     changeLabel: 'Change avatar',
-    remove: 'Remove',
     removeLabel: 'Remove avatar',
-    drop: 'Choose a picture or drop it here',
-    limits: 'PNG, JPEG or WebP, up to {{size}} MB',
     removeTitle: 'Remove the avatar?',
     removeDescription: 'Your initials will show instead of the picture.',
   },

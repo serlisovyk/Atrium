@@ -4,6 +4,12 @@ import type { upload as ukUpload } from '../uk/upload'
 export const upload = {
   progress: 'Uploading the file',
   cancel: 'Cancel',
+  picture: {
+    change: 'Change',
+    remove: 'Remove',
+    drop: 'Choose a picture or drop it here',
+    limits: 'PNG, JPEG or WebP, up to {{size}} MB',
+  },
   errors: {
     type: 'This type of file does not fit',
     size: 'The file is too large: up to {{size}} MB',

@@ -1,6 +1,12 @@
 export const upload = {
   progress: 'Завантаження файлу',
   cancel: 'Скасувати',
+  picture: {
+    change: 'Змінити',
+    remove: 'Прибрати',
+    drop: 'Виберіть картинку або перетягніть її сюди',
+    limits: 'PNG, JPEG або WebP, до {{size}} МБ',
+  },
   errors: {
     type: 'Цей тип файлу не підходить',
     size: 'Файл завеликий: можна до {{size}} МБ',
