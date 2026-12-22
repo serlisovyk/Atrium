@@ -4,7 +4,7 @@
 | ------------------------- | ------------------------------------------------------------------ |
 | `features/auth`           | login, registration, `SessionsSection`, `UserLink`, route guards   |
 | `features/password-reset` | the reset-by-link screen                                           |
-| `features/account`        | the account page: the profile and password sections                |
+| `features/account`        | the account page: the profile with the avatar, the password        |
 | `features/access-tokens`  | personal access tokens: the list, create dialog, revoke, MCP guide |
 | `features/preferences`    | language, theme, accessibility settings                            |
 | `features/workspaces`     | `WorkspaceLayer`, the switcher, the workspace settings sections    |

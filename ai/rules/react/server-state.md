@@ -10,6 +10,10 @@
   the parsed answer. A payload that fails its schema is an error, not data. The `Bearer` header and
   the refresh on `401` belong to the axios instance (decision `axios-instance-and-shared-refresh`),
   never to a service.
+- A file goes to the storage through `useUploadFileMutation` of `shared/upload` (progress, cancel,
+  the text of the error), with the purpose and, in a workspace, the slug; the feature then puts the
+  confirmed file where it belongs. It is the one place that sends outside the API, by XHR (`fetch`
+  reports no upload progress) and without the token.
 - The feature's `queries/<name>.queries.ts` holds every hook over the service: `use<Name>Query` and
   `use<Name>Mutation`. A hook returns ready values (`{ user, isPending, isError, refetch }`,
   `{ login, isPending }`), never the result of `useQuery` / `useMutation`; a component never calls
