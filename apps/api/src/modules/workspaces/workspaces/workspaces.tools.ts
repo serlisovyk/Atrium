@@ -1,6 +1,11 @@
 import { Tool } from '@nestjs/mcp'
 import { ACCESS_TOKEN_SCOPE } from '@atrium/shared'
-import { workspaceAuditToolSchema, workspaceToolSchema } from './workspaces.schema'
+import {
+  createWorkspaceToolSchema,
+  updateWorkspaceToolSchema,
+  workspaceAuditToolSchema,
+  workspaceToolSchema,
+} from './workspaces.schema'
 
 export function WorkspacesListTool() {
   return Tool({
@@ -19,6 +24,25 @@ export function WorkspacesGetTool() {
     inputSchema: workspaceToolSchema,
     scopes: [ACCESS_TOKEN_SCOPE.WORKSPACES_READ],
     annotations: { readOnlyHint: true },
+  })
+}
+
+export function WorkspacesCreateTool() {
+  return Tool({
+    name: 'create-workspace',
+    description: 'Create a workspace. The token owner becomes its owner.',
+    inputSchema: createWorkspaceToolSchema,
+    scopes: [ACCESS_TOKEN_SCOPE.WORKSPACES_WRITE],
+  })
+}
+
+export function WorkspacesUpdateTool() {
+  return Tool({
+    name: 'update-workspace',
+    description:
+      'Rename a workspace or change its slug. Only its owner and admins may. Send only what changes.',
+    inputSchema: updateWorkspaceToolSchema,
+    scopes: [ACCESS_TOKEN_SCOPE.WORKSPACES_WRITE],
   })
 }
 
