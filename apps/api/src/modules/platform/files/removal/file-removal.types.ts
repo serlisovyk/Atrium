@@ -4,4 +4,11 @@ export interface FileRemovalJobData {
   workspaceId: string
 }
 
-export type FileRemovalJob = Pick<Job<FileRemovalJobData>, 'name' | 'data'>
+export interface ReleasedFileRemovalJobData {
+  fileId: string
+}
+
+export type FileRemovalJob = Pick<
+  Job<FileRemovalJobData | ReleasedFileRemovalJobData>,
+  'name' | 'data'
+>

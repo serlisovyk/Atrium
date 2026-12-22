@@ -14,6 +14,7 @@ import { EMAIL_TAKEN_MESSAGE } from './users.constants'
 import type {
   AdminAccount,
   AdminAccountPage,
+  LockedAvatar,
   NewUser,
   UserBanChanges,
   UserChanges,
@@ -65,6 +66,14 @@ export class UsersService {
     const row = await this.usersRepository.selectSummaryById(id)
 
     return row && this.avatarUrlsService.replaceFile(row)
+  }
+
+  reserveAvatar(id: string): Promise<LockedAvatar | null> {
+    return this.usersRepository.lockAvatar(id)
+  }
+
+  changeAvatar(id: string, avatarFileId: string | null): Promise<void> {
+    return this.usersRepository.updateAvatar(id, avatarFileId)
   }
 
   isKnown(id: string): Promise<boolean> {

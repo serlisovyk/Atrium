@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import type { Language } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { lockUserAvatar } from './users.sql'
 import { toSearchFilter } from './users.utils'
 import {
   ADMIN_USER_SELECT,
@@ -14,6 +15,7 @@ import {
 import type {
   AdminUserPage,
   AdminUserRow,
+  LockedAvatar,
   NewUser,
   PublicUserRow,
   UserBanChanges,
@@ -60,6 +62,16 @@ export class UsersRepository {
       where: { id },
       select: USER_SUMMARY_SELECT,
     })
+  }
+
+  async lockAvatar(id: string): Promise<LockedAvatar | null> {
+    const [row] = await this.prisma.db.$queryRaw<LockedAvatar[]>(lockUserAvatar(id))
+
+    return row ?? null
+  }
+
+  async updateAvatar(id: string, avatarFileId: string | null): Promise<void> {
+    await this.prisma.db.user.updateMany({ where: { id }, data: { avatarFileId } })
   }
 
   async exists(id: string): Promise<boolean> {

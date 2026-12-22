@@ -7,6 +7,7 @@ import { hash, verify } from 'argon2'
 import {
   AUDIT_EVENT_TYPE,
   FIELD_ERROR_CODE,
+  FILE_PURPOSE,
   type AccountResponse,
   type ChangePasswordRequest,
   type UpdateAccountRequest,
@@ -14,6 +15,7 @@ import {
 import { SessionsService, UNAUTHORIZED_MESSAGE } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
+import { FileAssignmentService } from '@modules/platform/files/assignment'
 import { PrismaService } from '@common/prisma'
 import { WRONG_PASSWORD_MESSAGE } from './account.constants'
 
@@ -24,6 +26,7 @@ export class AccountService {
     private readonly usersService: UsersService,
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
+    private readonly fileAssignmentService: FileAssignmentService,
   ) {}
 
   async getAccount(userId: string): Promise<AccountResponse> {
@@ -43,6 +46,16 @@ export class AccountService {
     if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
     return { user }
+  }
+
+  async setAvatar(userId: string, fileId: string): Promise<AccountResponse> {
+    await this.replaceAvatar(userId, fileId)
+
+    return this.getAccount(userId)
+  }
+
+  removeAvatar(userId: string): Promise<void> {
+    return this.replaceAvatar(userId, null)
   }
 
   async changePassword(
@@ -94,5 +107,33 @@ export class AccountService {
     })
 
     await this.sessionsService.announceEnded(userId)
+  }
+
+  private async replaceAvatar(userId: string, fileId: string | null): Promise<void> {
+    const replacedId = await this.prisma.runTransaction(async () => {
+      const user = await this.usersService.reserveAvatar(userId)
+
+      if (!user) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+      if (fileId) {
+        await this.fileAssignmentService.assertTakeable({
+          id: fileId,
+          uploadedById: userId,
+          purpose: FILE_PURPOSE.AVATAR,
+        })
+      }
+
+      const { avatarFileId } = user
+
+      if (avatarFileId === fileId) return null
+
+      await this.usersService.changeAvatar(userId, fileId)
+
+      if (avatarFileId) await this.fileAssignmentService.release(avatarFileId)
+
+      return avatarFileId
+    })
+
+    if (replacedId) this.fileAssignmentService.queueRemoval(replacedId)
   }
 }

@@ -61,8 +61,10 @@ export {
 } from './access-tokens'
 export {
   accountResponseSchema,
+  setAvatarRequestSchema,
   updateAccountRequestSchema,
   type AccountResponse,
+  type SetAvatarRequest,
   type UpdateAccountRequest,
 } from './account'
 export {

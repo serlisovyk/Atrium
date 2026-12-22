@@ -41,6 +41,8 @@ export const errors = {
     FILE_IMAGE_INVALID: 'The image cannot be read or is too large',
     FILE_CONFIRMATION_RUNNING:
       'The file is still being checked. Try again in a moment',
+    FILE_PURPOSE_MISMATCH: 'This file was uploaded for something else',
+    FILE_NOT_CONFIRMED: 'The upload is not finished. Upload the file again',
     GENERAL: 'Something went wrong. Try again',
   },
 } as const satisfies LocaleShape<typeof ukErrors>

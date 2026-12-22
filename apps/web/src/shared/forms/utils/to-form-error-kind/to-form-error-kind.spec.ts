@@ -66,6 +66,8 @@ describe('toFormErrorKind', () => {
     'FILE_TYPE_MISMATCH',
     'FILE_IMAGE_INVALID',
     'FILE_CONFIRMATION_RUNNING',
+    'FILE_PURPOSE_MISMATCH',
+    'FILE_NOT_CONFIRMED',
   ])('gives the upload error %s its own kind', (code) => {
     expect(toFormErrorKind(code)).toBe(code)
   })

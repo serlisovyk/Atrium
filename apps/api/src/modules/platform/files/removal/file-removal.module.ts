@@ -12,5 +12,6 @@ import { WorkspaceFilesListener } from './listeners/workspace.listener'
     FileCleanupModule,
   ],
   providers: [FileRemovalQueueService, FileRemovalProcessor, WorkspaceFilesListener],
+  exports: [FileRemovalQueueService],
 })
 export class FileRemovalModule {}

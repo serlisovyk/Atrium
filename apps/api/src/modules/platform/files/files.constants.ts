@@ -97,3 +97,13 @@ export const FILE_LINK_SELECT = {
 } as const
 
 export const FILE_BY_ID_ORDER = [{ id: 'asc' }] as const
+
+export const ASSIGNABLE_FILE_SELECT = {
+  purpose: true,
+  status: true,
+  releasedAt: true,
+} as const
+
+export const FILE_PURPOSE_MISMATCH_MESSAGE = 'The file is for another purpose'
+
+export const FILE_NOT_CONFIRMED_MESSAGE = 'The file is not confirmed'

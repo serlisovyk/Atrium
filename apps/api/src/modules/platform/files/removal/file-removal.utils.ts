@@ -6,3 +6,10 @@ export function toFileRemovalResult(count: number): JobResult {
     counts: { files: count },
   }
 }
+
+export function toReleasedRemovalResult(count: number): JobResult {
+  return {
+    summary: `Removed released files: ${count}`,
+    counts: { files: count },
+  }
+}

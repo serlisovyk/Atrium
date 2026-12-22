@@ -23,6 +23,13 @@ export class FileCleanupRepository {
     })
   }
 
+  selectReleased(id: string): Promise<FileRow | null> {
+    return this.prisma.db.file.findFirst({
+      where: { id, releasedAt: { not: null } },
+      select: FILE_SELECT,
+    })
+  }
+
   selectOfWorkspace(request: WorkspaceFiles): Promise<FileRow[]> {
     const { workspaceId, staleBefore, afterId, take } = request
 

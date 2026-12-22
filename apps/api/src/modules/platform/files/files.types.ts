@@ -1,10 +1,15 @@
 import type { FilePurpose } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
+  ASSIGNABLE_FILE_SELECT,
   FILE_LINK_SELECT,
   FILE_REJECTION_MESSAGE,
   FILE_SELECT,
 } from './files.constants'
+
+export type AssignableFile = Prisma.FileGetPayload<
+  SelectQuery<typeof ASSIGNABLE_FILE_SELECT>
+>
 
 export type FileRow = Prisma.FileGetPayload<SelectQuery<typeof FILE_SELECT>>
 
@@ -53,3 +58,9 @@ export interface RejectedFile {
 }
 
 export type FileContent = PlacedFile | RejectedFile
+
+export interface AssignableLookup {
+  id: string
+  uploadedById: string
+  workspaceId?: string
+}

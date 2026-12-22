@@ -1,1 +1,5 @@
-export { accountResponseSchema, updateAccountRequestSchema } from './account.schemas'
+export {
+  accountResponseSchema,
+  setAvatarRequestSchema,
+  updateAccountRequestSchema,
+} from './account.schemas'

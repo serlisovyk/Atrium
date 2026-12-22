@@ -45,6 +45,17 @@ export class FileCleanupService {
     return removed
   }
 
+  async removeReleased(id: string): Promise<number> {
+    const file = await this.fileCleanupRepository.selectReleased(id)
+
+    if (!file) return 0
+
+    await this.storageService.removeObject(file.key)
+    await this.fileCleanupRepository.deleteManyByIds([id])
+
+    return 1
+  }
+
   async removeOfWorkspace(workspaceId: string, now: Date): Promise<number> {
     const { removed, failed } = await this.removeFilesOf(workspaceId, now)
 

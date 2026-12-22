@@ -37,6 +37,8 @@ export const errors = {
     FILE_TYPE_MISMATCH: 'Вміст файлу не відповідає його типу',
     FILE_IMAGE_INVALID: 'Зображення не вдається прочитати або воно завелике',
     FILE_CONFIRMATION_RUNNING: 'Файл ще перевіряється. Спробуйте за хвилину',
+    FILE_PURPOSE_MISMATCH: 'Цей файл завантажено для іншого',
+    FILE_NOT_CONFIRMED: 'Завантаження не завершено. Завантажте файл ще раз',
     GENERAL: 'Щось пішло не так. Спробуйте ще раз',
   },
 } as const

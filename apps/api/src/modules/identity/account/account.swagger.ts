@@ -3,9 +3,11 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
 import { ErrorResponseDto } from '@common/errors'
@@ -55,6 +57,58 @@ export function AccountUpdateDocs() {
         'A field fails its rule (`details` maps it to a code), or none of the fields is given (no `details`). Nothing changes.',
       type: ErrorResponseDto,
     }),
+    ApiUnauthorizedResponse({
+      description:
+        'The token is missing, malformed or expired, or its user no longer exists.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AccountSetAvatarDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({
+      summary: 'Set the avatar',
+      description:
+        'Takes the id of a confirmed file with the purpose `avatar` that the caller uploaded through `POST /account/files`. The file of the previous avatar is removed afterwards; setting the current one again changes nothing.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The public fields of the user, with the link of the avatar.',
+      type: AccountResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: '`fileId` is missing or not an id.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description:
+        'The token is missing, malformed or expired, or its user no longer exists.',
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description:
+        'No such file uploaded by the caller, or it was replaced or removed before.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnprocessableEntityResponse({
+      description:
+        '`FILE_PURPOSE_MISMATCH`: the file has another purpose. `FILE_NOT_CONFIRMED`: its upload is not confirmed. Nothing changes.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function AccountRemoveAvatarDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({
+      summary: 'Remove the avatar',
+      description:
+        'Clears the avatar of the caller; its file is removed afterwards. Answers the same without an avatar.',
+    }),
+    ApiNoContentResponse({ description: 'The account has no avatar.' }),
     ApiUnauthorizedResponse({
       description:
         'The token is missing, malformed or expired, or its user no longer exists.',

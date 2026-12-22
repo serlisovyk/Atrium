@@ -3,10 +3,11 @@ import { Logger } from '@nestjs/common'
 import type { JobResult } from '@atrium/shared'
 import { logFailedJob, logWorkerError, type JobAttempt } from '@common/queue'
 import { FileCleanupService } from '../cleanup'
-import { toFileRemovalResult } from './file-removal.utils'
+import { toFileRemovalResult, toReleasedRemovalResult } from './file-removal.utils'
 import {
   FILE_REMOVAL_JOB,
   FILE_REMOVAL_QUEUE,
+  RELEASED_FILE_REMOVAL_JOB,
   UNKNOWN_FILE_REMOVAL_JOB_MESSAGE,
 } from './file-removal.constants'
 import type { FileRemovalJob } from './file-removal.types'
@@ -20,13 +21,17 @@ export class FileRemovalProcessor extends WorkerHost {
   }
 
   process(job: FileRemovalJob): Promise<JobResult> {
-    if (job.name !== FILE_REMOVAL_JOB) {
-      return Promise.reject(
-        new Error(`${UNKNOWN_FILE_REMOVAL_JOB_MESSAGE}: ${job.name}`),
-      )
+    const { name, data } = job
+
+    if (name === FILE_REMOVAL_JOB && 'workspaceId' in data) {
+      return this.removeOfWorkspace(data.workspaceId)
     }
 
-    return this.removeOfWorkspace(job.data.workspaceId)
+    if (name === RELEASED_FILE_REMOVAL_JOB && 'fileId' in data) {
+      return this.removeReleased(data.fileId)
+    }
+
+    return Promise.reject(new Error(`${UNKNOWN_FILE_REMOVAL_JOB_MESSAGE}: ${name}`))
   }
 
   @OnWorkerEvent('failed')
@@ -46,5 +51,11 @@ export class FileRemovalProcessor extends WorkerHost {
     )
 
     return toFileRemovalResult(count)
+  }
+
+  private async removeReleased(fileId: string): Promise<JobResult> {
+    const count = await this.fileCleanupService.removeReleased(fileId)
+
+    return toReleasedRemovalResult(count)
   }
 }

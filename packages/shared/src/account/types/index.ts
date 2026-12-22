@@ -1,1 +1,5 @@
-export type { AccountResponse, UpdateAccountRequest } from './account.types'
+export type {
+  AccountResponse,
+  SetAvatarRequest,
+  UpdateAccountRequest,
+} from './account.types'

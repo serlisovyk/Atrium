@@ -88,7 +88,17 @@ function applyTimerDelete({ values }: RawStatement): { id: string }[] {
   return deletedTimers.map(({ id }) => ({ id }))
 }
 
+function applyAvatarLock({ values }: RawStatement): unknown[] {
+  return db.users
+    .filter(({ id }) => id === values[0])
+    .map(({ avatarFileId }) => ({ avatarFileId }))
+}
+
 function applyRawQuery(query: unknown): unknown[] {
+  if (isRawStatement(query) && query.sql.includes('"avatar_file_id"')) {
+    return applyAvatarLock(query)
+  }
+
   if (isRawStatement(query) && query.sql.includes('DELETE FROM task_timers')) {
     return applyTimerDelete(query)
   }

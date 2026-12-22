@@ -56,3 +56,7 @@ export interface AdminAccountPage {
   rows: AdminAccount[]
   total: number
 }
+
+export interface LockedAvatar {
+  avatarFileId: string | null
+}

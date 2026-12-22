@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { accountResponseSchema, updateAccountRequestSchema } from './account.schemas'
+import {
+  accountResponseSchema,
+  setAvatarRequestSchema,
+  updateAccountRequestSchema,
+} from './account.schemas'
 
 describe('accountResponseSchema', () => {
   const user = {
@@ -121,5 +125,17 @@ describe('updateAccountRequestSchema', () => {
     })
 
     expect(parsed).toEqual({ name: 'Ada' })
+  })
+})
+
+describe('setAvatarRequestSchema', () => {
+  const fileId = 'f3d6bd39-0b1f-4f5c-8a23-3a4a0d9d5d11'
+
+  test('accepts the id of a file and drops other fields', () => {
+    expect(setAvatarRequestSchema.parse({ fileId, name: 'Ada' })).toEqual({ fileId })
+  })
+
+  test.each([{}, { fileId: 'me' }, { fileId: null }])('rejects %j', (body) => {
+    expect(setAvatarRequestSchema.safeParse(body).success).toBe(false)
   })
 })

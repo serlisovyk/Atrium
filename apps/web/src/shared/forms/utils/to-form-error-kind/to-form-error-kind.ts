@@ -42,6 +42,10 @@ export function toFormErrorKind(code: string | undefined): FormErrorKind {
       return FORM_ERROR_KIND.FILE_IMAGE_INVALID
     case ERROR_CODE.FILE_CONFIRMATION_RUNNING:
       return FORM_ERROR_KIND.FILE_CONFIRMATION_RUNNING
+    case ERROR_CODE.FILE_PURPOSE_MISMATCH:
+      return FORM_ERROR_KIND.FILE_PURPOSE_MISMATCH
+    case ERROR_CODE.FILE_NOT_CONFIRMED:
+      return FORM_ERROR_KIND.FILE_NOT_CONFIRMED
     default:
       return FORM_ERROR_KIND.GENERAL
   }

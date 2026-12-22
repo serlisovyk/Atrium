@@ -24,3 +24,5 @@ export const updateAccountRequestSchema = z
   .refine((changes) =>
     Object.values<unknown>(changes).some((value) => value !== undefined),
   )
+
+export const setAvatarRequestSchema = z.object({ fileId: z.uuid() })

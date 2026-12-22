@@ -5,11 +5,16 @@ import { FileRemovalProcessor } from '@modules/platform/files/removal/file-remov
 
 const removeOfWorkspace = vi.fn(() => Promise.resolve(3))
 
+const removeReleased = vi.fn(() => Promise.resolve(1))
+
 async function createProcessor() {
   const moduleRef = await Test.createTestingModule({
     providers: [
       FileRemovalProcessor,
-      { provide: FileCleanupService, useValue: { removeOfWorkspace } },
+      {
+        provide: FileCleanupService,
+        useValue: { removeOfWorkspace, removeReleased },
+      },
     ],
   }).compile()
 
@@ -29,6 +34,21 @@ describe('FileRemovalProcessor', () => {
     expect(result).toEqual({
       summary: 'Removed files of a deleted workspace: 3',
       counts: { files: 3 },
+    })
+  })
+
+  test('removes the released file of the job', async () => {
+    const processor = await createProcessor()
+
+    const result = await processor.process({
+      name: 'remove-released-file',
+      data: { fileId: 'f' },
+    })
+
+    expect(removeReleased).toHaveBeenCalledWith('f')
+    expect(result).toEqual({
+      summary: 'Removed released files: 1',
+      counts: { files: 1 },
     })
   })
 

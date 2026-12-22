@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { FileCleanupService } from '@modules/platform/files/cleanup'
 import { FileCleanupRepository } from '@modules/platform/files/cleanup/file-cleanup.repository'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
@@ -145,6 +145,38 @@ describe('FileCleanupService.removeOfWorkspace', () => {
     )
     expect(db.files).toEqual([stuck])
     expect(fakeStorage.keys()).toEqual([stuck.key])
+  })
+})
+
+describe('FileCleanupService.removeReleased', () => {
+  const released = () =>
+    addFile({ key: 'users/u/old', status: 'ready', releasedAt: NOW })
+
+  test('removes the object of a released file, then its row', async () => {
+    const { id, key } = released()
+
+    await fakeStorage.putObject(key, new Uint8Array([1]), 'image/webp')
+
+    await expect(service.removeReleased(id)).resolves.toBe(1)
+    expect(db.files).toEqual([])
+    expect(fakeStorage.keys()).toEqual([])
+  })
+
+  test('keeps a file that was not released', async () => {
+    const { id } = addFile({ status: 'ready' })
+
+    await expect(service.removeReleased(id)).resolves.toBe(0)
+    expect(db.files).toHaveLength(1)
+  })
+
+  test('keeps the row when the object stays', async () => {
+    const { id } = released()
+    const down = new Error('down')
+
+    vi.spyOn(fakeStorage, 'removeObject').mockRejectedValueOnce(down)
+
+    await expect(service.removeReleased(id)).rejects.toThrow(down)
+    expect(db.files).toHaveLength(1)
   })
 })
 

@@ -1,11 +1,13 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
   Patch,
   Post,
+  Put,
   Res,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
@@ -18,11 +20,17 @@ import {
 import { getEnv, type AppEnv } from '@common/config'
 import { RateLimit } from '@common/throttler'
 import { AccountService } from './account.service'
-import { ChangePasswordRequestDto, UpdateAccountRequestDto } from './account.dto'
+import {
+  ChangePasswordRequestDto,
+  SetAvatarRequestDto,
+  UpdateAccountRequestDto,
+} from './account.dto'
 import {
   AccountChangePasswordDocs,
   AccountGetDocs,
   AccountLogOutAllDocs,
+  AccountRemoveAvatarDocs,
+  AccountSetAvatarDocs,
   AccountTagDocs,
   AccountUpdateDocs,
 } from './account.swagger'
@@ -53,6 +61,19 @@ export class AccountController {
     @Body() body: UpdateAccountRequestDto,
   ) {
     return this.accountService.changeAccount(user.id, body)
+  }
+
+  @AccountSetAvatarDocs()
+  @Put('avatar')
+  setAvatar(@CurrentUser() user: AuthUser, @Body() body: SetAvatarRequestDto) {
+    return this.accountService.setAvatar(user.id, body.fileId)
+  }
+
+  @AccountRemoveAvatarDocs()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete('avatar')
+  async removeAvatar(@CurrentUser() user: AuthUser) {
+    await this.accountService.removeAvatar(user.id)
   }
 
   @AccountChangePasswordDocs()
