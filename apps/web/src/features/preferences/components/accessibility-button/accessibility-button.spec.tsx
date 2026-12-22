@@ -20,6 +20,12 @@ describe('AccessibilityButton', () => {
     ).toBeInTheDocument()
   })
 
+  test('has a tooltip only where the header asks for it', async () => {
+    await renderWithRouter(<AccessibilityButton />)
+
+    expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument()
+  })
+
   test('links to the accessibility section of the help and closes on it', async () => {
     await renderWithRouter(<AccessibilityButton />)
 

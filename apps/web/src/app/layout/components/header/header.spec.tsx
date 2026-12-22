@@ -147,6 +147,22 @@ describe('Header', () => {
     ).not.toBeInTheDocument()
   })
 
+  test('gives the buttons whose labels can give way a tooltip with their name', async () => {
+    stubMatchMedia(true)
+    stubApi()
+
+    await renderWithRouter(<Header />)
+
+    const tooltips = screen.getAllByRole('tooltip', { hidden: true })
+
+    expect(tooltips.map((tooltip) => tooltip.textContent)).toEqual([
+      'Довідка',
+      'Мова',
+      'Тема',
+      'Доступність',
+    ])
+  })
+
   describe('search button', () => {
     beforeEach(() => stubMatchMedia(true))
 

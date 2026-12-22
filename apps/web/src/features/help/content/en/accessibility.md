@@ -32,6 +32,8 @@ Moving a card on the board is announced step by step: which card was picked up, 
 
 The theme (light, dark or system, which follows the setting of your OS) and the language (Ukrainian or English) are chosen in the menus in the header. On a narrow screen it is one menu, "Language and appearance".
 
+When the header of a wide screen runs out of room (a running timer, a lost connection, a larger text size), the labels of the buttons are hidden: the icons stay and a tooltip shows the name of a button.
+
 ## High contrast
 
 High contrast can be turned on in the accessibility settings; it also turns on by itself when the system asks for more contrast. In forced colours mode, for example in the Windows contrast themes, selected items take the system colours, and the coloured marks of statuses and labels get an outline so they stay visible.

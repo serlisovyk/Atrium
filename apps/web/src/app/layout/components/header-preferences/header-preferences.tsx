@@ -13,9 +13,9 @@ export function HeaderPreferences() {
 
   return (
     <>
-      <LanguageMenu />
-      <ThemeMenu />
-      <AccessibilityButton />
+      <LanguageMenu hasTooltip />
+      <ThemeMenu hasTooltip />
+      <AccessibilityButton hasTooltip />
     </>
   )
 }
