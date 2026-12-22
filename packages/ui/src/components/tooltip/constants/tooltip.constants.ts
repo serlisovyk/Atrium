@@ -6,3 +6,5 @@ export const TOOLTIP_OPTIONS: Partial<ComputePositionConfig> = {
   strategy: 'fixed',
   middleware: [offset(POPOVER_OFFSET), flip(), shift()],
 }
+
+export const MENU_SELECTOR = '[role="menu"]'

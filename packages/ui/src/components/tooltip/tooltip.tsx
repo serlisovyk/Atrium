@@ -9,8 +9,15 @@ export function Tooltip({
   placement = 'right',
   children,
 }: TooltipProps) {
-  const { tooltipId, anchorRef, tooltipRef, handleShow, handleHide, handleKeyDown } =
-    useTooltip(isDisabled, placement)
+  const {
+    tooltipId,
+    anchorRef,
+    tooltipRef,
+    handleShow,
+    handleFocus,
+    handleHide,
+    handleKeyDown,
+  } = useTooltip(isDisabled, placement)
 
   return (
     <>
@@ -19,7 +26,7 @@ export function Tooltip({
         className={styles.anchor}
         onMouseEnter={handleShow}
         onMouseLeave={handleHide}
-        onFocus={handleShow}
+        onFocus={handleFocus}
         onBlur={handleHide}
         onKeyDown={handleKeyDown}
       >

@@ -1,1 +1,1 @@
-export { TOOLTIP_OPTIONS } from './tooltip.constants'
+export { MENU_SELECTOR, TOOLTIP_OPTIONS } from './tooltip.constants'

@@ -128,6 +128,26 @@ describe('Menu', () => {
   })
 })
 
+describe('Menu tooltip', () => {
+  test('shows the given text next to the button only when asked for', () => {
+    const { rerender } = render(
+      <Menu label="Theme" trigger="icon">
+        <MenuItem onSelect={vi.fn()}>Light</MenuItem>
+      </Menu>,
+    )
+
+    expect(screen.queryByRole('tooltip', { hidden: true })).not.toBeInTheDocument()
+
+    rerender(
+      <Menu label="Theme" trigger="icon" tooltip="Theme">
+        <MenuItem onSelect={vi.fn()}>Light</MenuItem>
+      </Menu>,
+    )
+
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Theme')
+  })
+})
+
 describe('MenuGroup', () => {
   test('names a group of items by its visible label', () => {
     render(

@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, type FocusEvent, type KeyboardEvent } from 'react'
 import { usePopoverPlacement } from '@ui/hooks'
 import type { TooltipPlacement } from '@ui/types'
-import { TOOLTIP_OPTIONS } from '../../constants'
+import { MENU_SELECTOR, TOOLTIP_OPTIONS } from '../../constants'
 
 export function useTooltip(isDisabled: boolean, placement: TooltipPlacement) {
   const tooltipId = useId()
@@ -25,6 +25,14 @@ export function useTooltip(isDisabled: boolean, placement: TooltipPlacement) {
     start(anchor, tooltip)
   }
 
+  const handleFocus = ({ relatedTarget }: FocusEvent<HTMLSpanElement>) => {
+    const isBackFromMenu =
+      relatedTarget instanceof Element &&
+      relatedTarget.closest(MENU_SELECTOR) !== null
+
+    if (!isBackFromMenu) handleShow()
+  }
+
   const handleHide = () => {
     stop()
     tooltipRef.current?.togglePopover(false)
@@ -39,6 +47,7 @@ export function useTooltip(isDisabled: boolean, placement: TooltipPlacement) {
     anchorRef,
     tooltipRef,
     handleShow,
+    handleFocus,
     handleHide,
     handleKeyDown,
   }

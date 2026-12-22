@@ -69,6 +69,24 @@ describe('Tooltip', () => {
     expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
   })
 
+  test('stays hidden when the focus comes back from a menu that is closing', () => {
+    render(
+      <div role="menu">
+        <button type="button" role="menuitem">
+          Light
+        </button>
+      </div>,
+    )
+
+    const menuItem = screen.getByRole('menuitem')
+
+    const { trigger, tooltip } = renderTooltip()
+
+    fireEvent.focus(trigger, { relatedTarget: menuItem })
+
+    expect(tooltip).not.toHaveAttribute(OPEN_ATTRIBUTE)
+  })
+
   test('hides on Escape while the trigger keeps the focus', () => {
     const { trigger, tooltip } = renderTooltip()
 

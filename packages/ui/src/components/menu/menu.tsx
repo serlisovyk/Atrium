@@ -1,9 +1,12 @@
 import type { MenuProps } from '../../types'
 import { Button } from '../button'
+import { Tooltip } from '../tooltip'
 import { useMenu } from './hooks'
 import styles from './menu.module.css'
 
-export function Menu({ label, trigger, children }: MenuProps) {
+export function Menu(props: MenuProps) {
+  const { label, trigger, tooltip, children } = props
+
   const {
     menuId,
     triggerRef,
@@ -15,20 +18,30 @@ export function Menu({ label, trigger, children }: MenuProps) {
     handlePanelClick,
   } = useMenu()
 
+  const button = (
+    <Button
+      ref={triggerRef}
+      variant="ghost"
+      aria-label={label}
+      aria-haspopup="menu"
+      aria-expanded={isOpen}
+      aria-controls={menuId}
+      popoverTarget={menuId}
+      onClick={handleTriggerClick}
+    >
+      {trigger}
+    </Button>
+  )
+
   return (
     <>
-      <Button
-        ref={triggerRef}
-        variant="ghost"
-        aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={isOpen}
-        aria-controls={menuId}
-        popoverTarget={menuId}
-        onClick={handleTriggerClick}
-      >
-        {trigger}
-      </Button>
+      {tooltip ? (
+        <Tooltip label={tooltip} placement="bottom">
+          {button}
+        </Tooltip>
+      ) : (
+        button
+      )}
       <div
         ref={panelRef}
         id={menuId}
