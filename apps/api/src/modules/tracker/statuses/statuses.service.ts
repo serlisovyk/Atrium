@@ -26,10 +26,9 @@ import type { WorkspaceContext } from '@modules/workspaces/access'
 import { emitBusEvent } from '@common/events'
 import { PrismaService } from '@common/prisma'
 import { STATUS_BUS_EVENT } from '@shared/constants'
-import { withInitialRanks } from '@shared/utils'
+import { filterByName, withInitialRanks } from '@shared/utils'
 import { StatusesRepository } from './statuses.repository'
 import {
-  filterByName,
   getAmbiguousNameMessage,
   getUnknownNameMessage,
   hasRequiredStatuses,
