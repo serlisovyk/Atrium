@@ -1,14 +1,17 @@
 import { z } from 'zod'
 import {
+  createLabelRequestSchema,
   createStatusRequestSchema,
   createTaskRequestSchema,
   emailSchema,
   TASK_ASSIGNEE_FILTER,
   TASK_DEADLINE_FILTER,
+  TASK_LABELS_MAX,
   TASK_PRIORITY,
   TASK_SPRINT_FILTER,
   taskKeySchema,
   tasksQuerySchema,
+  updateSprintRequestSchema,
   updateTaskRequestSchema,
 } from '@atrium/shared'
 import { projectToolSchema } from '@modules/tracker/projects/access'
@@ -98,6 +101,12 @@ const parentToolSchema = taskKeyToolSchema.describe(
   'The task this one is a subtask of, such as WEB-3, of the same project.',
 )
 
+const labelsToolSchema = z
+  .array(createLabelRequestSchema.shape.name)
+  .max(TASK_LABELS_MAX)
+
+const sprintToolSchema = updateSprintRequestSchema.shape.name.unwrap()
+
 export const createTaskToolSchema = projectToolSchema.extend({
   title: createTaskRequestSchema.shape.title.describe('The title of the task.'),
   description: createTaskRequestSchema.shape.description.describe(
@@ -120,6 +129,14 @@ export const createTaskToolSchema = projectToolSchema.extend({
     'Story points; a subtask has none.',
   ),
   parent: parentToolSchema.optional(),
+  labels: labelsToolSchema
+    .optional()
+    .describe('The names of the labels of the task, as list-labels answers them.'),
+  sprint: sprintToolSchema
+    .optional()
+    .describe(
+      'The name of a planned or an active sprint, or active for the running one.',
+    ),
 })
 
 export const updateTaskToolSchema = taskToolSchema
@@ -140,6 +157,17 @@ export const updateTaskToolSchema = taskToolSchema
       'The new story points, or null to clear them; a subtask has none.',
     ),
     parent: parentToolSchema.nullable().optional(),
+    labels: labelsToolSchema
+      .optional()
+      .describe(
+        'The names of the labels, replacing all labels of the task; an empty list clears them.',
+      ),
+    sprint: sprintToolSchema
+      .nullable()
+      .optional()
+      .describe(
+        'The name of a planned or an active sprint, active for the running one, or null to take the task out of its sprint.',
+      ),
     expectedUpdatedAt: updateTaskRequestSchema.shape.expectedUpdatedAt.describe(
       'The updatedAt of the task as get-task answered it.',
     ),

@@ -232,7 +232,7 @@ export class SprintsService {
     return id
   }
 
-  private assertEnabled(isEnabled: boolean): void {
+  assertEnabled(isEnabled: boolean): void {
     if (isEnabled) return
 
     throw new ConflictException({

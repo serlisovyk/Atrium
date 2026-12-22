@@ -18,4 +18,6 @@ export const LABEL_SEED_SELECT = {
 
 export const LABEL_ID_SELECT = { id: true } as const
 
+export const LABEL_NAME_KEY_SELECT = { id: true, nameKey: true } as const
+
 export const LABEL_ORDER = [{ nameKey: 'asc' }, { id: 'asc' }] as const

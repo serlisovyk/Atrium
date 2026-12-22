@@ -5,3 +5,7 @@ export function toOptionalNameKey(name: string | undefined): string | undefined 
 
   return toNameKey(name)
 }
+
+export function getUnknownLabelMessage(name: string): string {
+  return `The project has no label named "${name}"`
+}

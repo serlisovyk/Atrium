@@ -4,6 +4,7 @@ import type {
   LABEL_SEED_SELECT,
   LABEL_SELECT,
   LABEL_ID_SELECT,
+  LABEL_NAME_KEY_SELECT,
 } from './labels.constants'
 
 export type LabelRow = Prisma.LabelGetPayload<SelectQuery<typeof LABEL_SELECT>>
@@ -13,6 +14,10 @@ export type LabelSeedRow = Prisma.LabelGetPayload<
 >
 
 export type LabelIdRow = Prisma.LabelGetPayload<SelectQuery<typeof LABEL_ID_SELECT>>
+
+export type LabelNameKeyRow = Prisma.LabelGetPayload<
+  SelectQuery<typeof LABEL_NAME_KEY_SELECT>
+>
 
 export interface NewLabel extends CreateLabelRequest {
   nameKey: string

@@ -5,10 +5,12 @@ import {
   LABEL_SEED_SELECT,
   LABEL_SELECT,
   LABEL_ID_SELECT,
+  LABEL_NAME_KEY_SELECT,
 } from './labels.constants'
 import type {
   LabelChanges,
   LabelIdRow,
+  LabelNameKeyRow,
   LabelRow,
   LabelSeedRow,
   NewLabel,
@@ -34,6 +36,16 @@ export class LabelsRepository {
     return this.prisma.db.label.findMany({
       where: { id: { in: [...labelIds] }, projectId },
       select: LABEL_SELECT,
+    })
+  }
+
+  selectByNameKeys(
+    projectId: string,
+    nameKeys: readonly string[],
+  ): Promise<LabelNameKeyRow[]> {
+    return this.prisma.db.label.findMany({
+      where: { projectId, nameKey: { in: [...nameKeys] } },
+      select: LABEL_NAME_KEY_SELECT,
     })
   }
 

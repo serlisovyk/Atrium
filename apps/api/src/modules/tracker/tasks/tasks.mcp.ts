@@ -2,7 +2,9 @@ import { BadRequestException, Injectable } from '@nestjs/common'
 import type { McpContext } from '@nestjs/mcp'
 import { TASK_ASSIGNEE_FILTER } from '@atrium/shared'
 import { getMcpUserId } from '@modules/identity/mcp'
+import { LabelsService } from '@modules/tracker/labels'
 import { ProjectAccessService } from '@modules/tracker/projects/access'
+import { SprintsLookupService, type SprintsProject } from '@modules/tracker/sprints'
 import { StatusesService } from '@modules/tracker/statuses'
 import {
   NON_GUEST_ROLES,
@@ -39,6 +41,8 @@ export class TasksMcp {
     private readonly tasksMoveService: TasksMoveService,
     private readonly taskTrashService: TaskTrashService,
     private readonly statusesService: StatusesService,
+    private readonly labelsService: LabelsService,
+    private readonly sprintsLookupService: SprintsLookupService,
     private readonly projectAccessService: ProjectAccessService,
     private readonly workspaceAccessService: WorkspaceAccessService,
   ) {}
@@ -98,14 +102,20 @@ export class TasksMcp {
 
   @TasksCreateTool()
   async createTask(input: CreateTaskToolInput, mcpContext: McpContext) {
-    const { slug, key, status, assignee, parent, ...fields } = input
+    const { slug, key, status, assignee, parent, labels, sprint, ...fields } = input
     const userId = getMcpUserId(mcpContext)
 
     const context = await this.workspaceAccessService.resolveMember(userId, slug, [
       ...NON_GUEST_ROLES,
     ])
 
-    const projectId = await this.findProjectId(context, userId, key)
+    const project = await this.projectAccessService.findForWrite(
+      context,
+      userId,
+      key,
+    )
+
+    const projectId = project.id
 
     const statusId = await this.findStatusId(projectId, status)
 
@@ -113,33 +123,50 @@ export class TasksMcp {
 
     const parentId = await this.findSiblingId(projectId, key, parent)
 
+    const labelIds = await this.findLabelIds(projectId, labels)
+
+    const sprintId = await this.findSprintId(project, sprint)
+
     return this.tasksService.create(context, userId, key, {
       ...fields,
       statusId,
       assigneeId: assigneeId ?? null,
       parentId: parentId ?? null,
-      sprintId: null,
+      labelIds,
+      sprintId: sprintId ?? null,
     })
   }
 
   @TasksUpdateTool()
   async updateTask(input: UpdateTaskToolInput, mcpContext: McpContext) {
-    const { slug, task, assignee, parent, ...changes } = input
+    const { slug, task, assignee, parent, labels, sprint, ...changes } = input
     const { projectKey, number } = parseTaskKey(task)
     const userId = getMcpUserId(mcpContext)
 
     const context = await this.workspaceAccessService.resolveMember(userId, slug)
 
-    const projectId = await this.findProjectId(context, userId, projectKey)
+    const project = await this.projectAccessService.findForWrite(
+      context,
+      userId,
+      projectKey,
+    )
+
+    const projectId = project.id
 
     const assigneeId = await this.findAssigneeId(context, assignee)
 
     const parentId = await this.findSiblingId(projectId, projectKey, parent)
 
+    const labelIds = await this.findLabelIds(projectId, labels)
+
+    const sprintId = await this.findSprintId(project, sprint)
+
     return this.tasksService.change(context, userId, projectKey, number, {
       ...changes,
       assigneeId,
       parentId,
+      labelIds,
+      sprintId,
     })
   }
 
@@ -207,6 +234,29 @@ export class TasksMcp {
     if (!email) return email
 
     return this.workspaceAccessService.resolveMemberIdByEmail(workspace.id, email)
+  }
+
+  private async findLabelIds(
+    projectId: string,
+    names: string[] | undefined,
+  ): Promise<string[] | undefined> {
+    if (!names) return
+
+    return this.labelsService.findIdsByNames(projectId, names)
+  }
+
+  private async findSprintId(
+    project: SprintsProject,
+    name: string | null | undefined,
+  ): Promise<string | null | undefined> {
+    if (!name) return name
+
+    const { id } = await this.sprintsLookupService.findAssignableByName(
+      project,
+      name,
+    )
+
+    return id
   }
 
   private async findSiblingId(

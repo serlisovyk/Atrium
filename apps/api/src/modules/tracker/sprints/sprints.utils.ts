@@ -1,6 +1,6 @@
-import type { Sprint } from '@atrium/shared'
-import { toDateOnly } from '@shared/utils'
-import { SPRINT_DEFAULT_NAME_PREFIX } from './sprints.constants'
+import { SPRINT_STATE, type Sprint } from '@atrium/shared'
+import { toDateOnly, toNameKey } from '@shared/utils'
+import { ACTIVE_SPRINT_NAME, SPRINT_DEFAULT_NAME_PREFIX } from './sprints.constants'
 import type { SprintRow } from './sprints.types'
 
 export function toSprint(row: SprintRow): Sprint {
@@ -13,6 +13,26 @@ export function toSprint(row: SprintRow): Sprint {
     createdAt: createdAt.toISOString(),
     updatedAt: updatedAt.toISOString(),
   }
+}
+
+export function isActiveSprintName(name: string): boolean {
+  return toNameKey(name.trim()) === ACTIVE_SPRINT_NAME
+}
+
+export function isOpenSprint({ state }: SprintRow): boolean {
+  return state !== SPRINT_STATE.COMPLETED
+}
+
+export function getUnknownSprintMessage(name: string): string {
+  return `The project has no sprint named "${name.trim()}"`
+}
+
+export function getAmbiguousSprintMessage(name: string): string {
+  return `Several sprints of the project are named "${name.trim()}": rename the planned ones in the web app, or send active for the running one`
+}
+
+export function getFinishedSprintMessage(name: string): string {
+  return `The sprint "${name.trim()}" is finished: a task goes only into a planned or a running sprint`
 }
 
 export function toSprintDate(value: string | null | undefined) {

@@ -1,3 +1,5 @@
+import { SPRINT_STATE } from '@atrium/shared'
+
 export const SPRINT_NOT_FOUND_MESSAGE = 'Sprint not found'
 
 export const SPRINT_NOT_OPEN_MESSAGE =
@@ -17,7 +19,12 @@ export const SPRINT_STATE_MESSAGE = 'The state of the sprint does not allow this
 
 export const SPRINTS_LIMIT_MESSAGE = 'The project has the most sprints it can have'
 
+export const NO_ACTIVE_SPRINT_MESSAGE =
+  'The project has no running sprint: start one in the web app or name a planned sprint'
+
 export const SPRINT_DEFAULT_NAME_PREFIX = 'Sprint'
+
+export const ACTIVE_SPRINT_NAME = SPRINT_STATE.ACTIVE
 
 export const SPRINT_SELECT = {
   id: true,

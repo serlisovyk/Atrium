@@ -20,7 +20,7 @@ import {
 import { LABEL_BUS_EVENT } from '@shared/constants'
 import { toNameKey } from '@shared/utils'
 import { LabelsRepository } from './labels.repository'
-import { toOptionalNameKey } from './labels.utils'
+import { getUnknownLabelMessage, toOptionalNameKey } from './labels.utils'
 import {
   LABEL_NAME_TAKEN_MESSAGE,
   LABEL_NOT_FOUND_MESSAGE,
@@ -59,6 +59,25 @@ export class LabelsService {
 
   findByIds(projectId: string, labelIds: readonly string[]): Promise<LabelRow[]> {
     return this.labelsRepository.selectByIds(projectId, labelIds)
+  }
+
+  async findIdsByNames(
+    projectId: string,
+    names: readonly string[],
+  ): Promise<string[]> {
+    const nameKeys = names.map(toNameKey)
+
+    const rows = await this.labelsRepository.selectByNameKeys(projectId, nameKeys)
+
+    const idsByNameKey = new Map(rows.map(({ id, nameKey }) => [nameKey, id]))
+
+    return names.map((name) => {
+      const id = idsByNameKey.get(toNameKey(name))
+
+      if (!id) throw new NotFoundException(getUnknownLabelMessage(name))
+
+      return id
+    })
   }
 
   async areInProject(
