@@ -29,6 +29,7 @@ import type {
   TaskPurgedPayload,
   TaskRestoredPayload,
 } from '../tasks.types'
+import { TaskCascadeService } from '../cascade'
 import { TaskHistoryService } from '../history'
 import { TaskTrashRepository } from './task-trash.repository'
 import { toTrashedTasks } from './task-trash.utils'
@@ -48,6 +49,7 @@ export class TaskTrashService {
     private readonly taskHistoryService: TaskHistoryService,
     private readonly usersService: UsersService,
     private readonly taskTimersService: TaskTimersService,
+    private readonly taskCascadeService: TaskCascadeService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -205,6 +207,14 @@ export class TaskTrashService {
           after: null,
         },
       ])
+
+      if (task.parent) {
+        await this.taskCascadeService.moveToSprint(
+          [task],
+          task.parent.sprintId,
+          userId,
+        )
+      }
 
       const row = await this.tasksRepository.selectInProject(projectId, task.id)
 

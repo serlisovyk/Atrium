@@ -3,7 +3,7 @@ import { TASK_EVENT_TYPE, type StatusCategory } from '@atrium/shared'
 import { isClosedCategory } from '../tasks-closed.utils'
 import { TaskHistoryService } from '../history'
 import { TaskCascadeRepository } from './task-cascade.repository'
-import type { AssignedTask, StatusRef } from './task-cascade.types'
+import type { AssignedTask, SprintTask, StatusRef } from './task-cascade.types'
 
 @Injectable()
 export class TaskCascadeService {
@@ -117,7 +117,15 @@ export class TaskCascadeService {
 
     const subtasks = await this.taskCascadeRepository.selectSubtasks(parentId)
 
-    const changed = subtasks.filter((subtask) => subtask.sprintId !== sprintId)
+    return this.moveToSprint(subtasks, sprintId, actorId)
+  }
+
+  async moveToSprint(
+    tasks: readonly SprintTask[],
+    sprintId: string | null,
+    actorId: string,
+  ): Promise<number> {
+    const changed = tasks.filter((task) => task.sprintId !== sprintId)
 
     if (changed.length === 0) return 0
 
@@ -127,11 +135,11 @@ export class TaskCascadeService {
     )
 
     await this.taskHistoryService.record(
-      changed.map((subtask) => ({
-        taskId: subtask.id,
+      changed.map((task) => ({
+        taskId: task.id,
         actorId,
         type: TASK_EVENT_TYPE.SPRINT_CHANGED,
-        before: { sprintId: subtask.sprintId },
+        before: { sprintId: task.sprintId },
         after: { sprintId },
       })),
     )

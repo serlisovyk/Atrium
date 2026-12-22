@@ -24,7 +24,8 @@ export const TRASHED_TASK_SELECT = {
 export const TRASHED_ACCESS_SELECT = {
   ...TASK_ACCESS_SELECT,
   deletedAt: true,
-  parent: { select: { deletedAt: true } },
+  sprintId: true,
+  parent: { select: { deletedAt: true, sprintId: true } },
 } as const
 
 export const TRASH_ORDER = [{ deletedAt: 'desc' }, { id: 'desc' }] as const

@@ -17,6 +17,7 @@ import {
   addProjectGuest,
   addStatuses,
 } from '@tests/support/seed/projects'
+import { addSprint } from '@tests/support/seed/sprints'
 import {
   addTask,
   addTaskLink,
@@ -172,6 +173,34 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/restore', ()
       { done: 0, total: 1 },
     )
   })
+
+  test.each(['another sprint', 'no sprint'])(
+    'brings a subtask back into the sprint of its parent, moved to %s meanwhile',
+    async (place) => {
+      const { users, project, trash, addLiveTask } = seedTrash()
+
+      const first = addSprint(project)
+
+      const sprintId = place === 'no sprint' ? null : addSprint(project).id
+
+      const parent = addLiveTask({ sprintId })
+
+      const child = trash({ parentId: parent.id, sprintId: first.id })
+
+      const sibling = addLiveTask({ parentId: parent.id, sprintId: first.id })
+
+      const response = await restore(users[OWNER].id, child.number)
+
+      expect(taskResponseSchema.parse(response.body).task.sprintId).toBe(sprintId)
+      expect(taskEventsOf(child.id)).toContainEqual({
+        type: 'sprint_changed',
+        actorId: users[OWNER].id,
+        before: { sprintId: first.id },
+        after: { sprintId },
+      })
+      expect(sibling.sprintId).toBe(first.id)
+    },
+  )
 
   test('answers 409 PARENT_IN_TRASH for a subtask whose parent is in the trash', async () => {
     const { users, trash } = seedTrash()
