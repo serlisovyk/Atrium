@@ -34,7 +34,9 @@
 - A property edited in place (a task dialog, an inspector) is not a `<Form>`: each field saves on its own
   when it is committed (a select at once, a text on blur or Enter, Escape discards), the mutation updates
   the cache optimistically and rolls back on error, and the value is held while the field has focus so a
-  refetch does not overwrite the typing.
+  refetch does not overwrite the typing. A text that others may edit too (a task title or
+  description) follows the server while untouched and, on an edit conflict, keeps the typed text,
+  warns at the field and saves nothing until the person picks a version.
 - The hook inside `shared/forms` imports no DOM API, axios or `@atrium/ui`, so the folder can move into
   a package; the axios part is passed in (`parseError`).
 
