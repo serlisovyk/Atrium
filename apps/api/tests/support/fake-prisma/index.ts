@@ -31,6 +31,7 @@ const models = {
   taskWatcher: createModel('taskWatcher'),
   notification: createModel('notification'),
   savedItem: createModel('savedItem'),
+  file: createModel('file'),
   auditEvent: createModel('auditEvent'),
 }
 

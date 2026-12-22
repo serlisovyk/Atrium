@@ -1,6 +1,7 @@
 import type {
   AccessToken,
   AuditEvent,
+  File,
   Invite,
   Label,
   Membership,
@@ -55,6 +56,7 @@ export const db = {
   auditEvents: table<AuditEvent>(),
   notifications: table<Notification>(),
   savedItems: table<SavedItem>(),
+  files: table<File>(),
   taskWatchers: table<TaskWatcher>(),
 }
 

@@ -63,6 +63,8 @@ function workspace(slug: string) {
     transfer: `${base}/transfer`,
     audit: `${base}/audit`,
     search: `${base}/search`,
+    files: `${base}/files`,
+    fileConfirm: (id: string) => `${base}/files/${id}/confirm`,
     myTasks: `${base}/my-tasks`,
     members: (userId?: string) => item(`${base}/members`, userId),
     invites: (id?: string) => item(`${base}/invites`, id),
@@ -102,6 +104,10 @@ export const API_ROUTES = {
     audit: `${ROOT}/admin/audit`,
     jobs: `${ROOT}/admin/jobs`,
     runJob: (name: string) => `${ROOT}/admin/jobs/${name}/run`,
+  },
+  files: {
+    root: `${ROOT}/files`,
+    confirm: (id: string) => `${ROOT}/files/${id}/confirm`,
   },
   invites: {
     link: (token: string) => `${ROOT}/invites/${token}`,

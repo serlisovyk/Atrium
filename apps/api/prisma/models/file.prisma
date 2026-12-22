@@ -1,0 +1,36 @@
+model File {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  uploadedById String       @map("uploaded_by_id") @db.Uuid
+  purpose      FILE_PURPOSE
+  key          String       @unique
+  name         String
+  mime         String
+  size         Int
+  status       FILE_STATUS  @default(pending)
+
+  workspaceId String? @map("workspace_id") @db.Uuid
+
+  claimedAt DateTime? @map("claimed_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([workspaceId])
+  @@index([uploadedById])
+  @@map("files")
+}
+
+enum FILE_PURPOSE {
+  avatar
+  workspace_icon
+  project_icon
+  attachment
+
+  @@map("file_purpose")
+}
+
+enum FILE_STATUS {
+  pending
+  ready
+
+  @@map("file_status")
+}

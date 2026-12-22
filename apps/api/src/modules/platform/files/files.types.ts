@@ -1,0 +1,47 @@
+import type { FilePurpose } from '@atrium/shared'
+import type { Prisma, SelectQuery } from '@common/prisma'
+import type { FILE_REJECTION_MESSAGE, FILE_SELECT } from './files.constants'
+
+export type FileRow = Prisma.FileGetPayload<SelectQuery<typeof FILE_SELECT>>
+
+export interface FileOwner {
+  uploadedById: string
+  workspaceId: string | null
+}
+
+export interface FileLookup extends FileOwner {
+  id: string
+}
+
+export interface NewFile extends FileOwner {
+  purpose: FilePurpose
+  key: string
+  name: string
+  mime: string
+  size: number
+}
+
+export interface FileClaim {
+  id: string
+  claimedAt: Date
+  staleBefore: Date
+}
+
+export interface PlacedFile {
+  key: string
+  mime: string
+  size: number
+}
+
+export interface ReadyFile extends PlacedFile {
+  id: string
+  claimedAt: Date
+}
+
+export type FileRejection = keyof typeof FILE_REJECTION_MESSAGE
+
+export interface RejectedFile {
+  rejection: FileRejection
+}
+
+export type FileContent = PlacedFile | RejectedFile

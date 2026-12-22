@@ -1,6 +1,7 @@
 import type { Row } from '../engine/types'
 import { db } from '../store'
 import { auditModels } from './audit'
+import { fileModels } from './files'
 import { identityModels } from './identity'
 import { notificationModels } from './notifications'
 import { projectModels } from './projects'
@@ -15,6 +16,7 @@ export const MODELS = {
   ...taskModels,
   ...notificationModels,
   ...savedModels,
+  ...fileModels,
   ...auditModels,
 }
 

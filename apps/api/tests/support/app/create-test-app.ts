@@ -9,11 +9,13 @@ import { FAILURE_KEY_PREFIX } from '@common/failure-limiter'
 import { LOG_STREAM } from '@common/logger'
 import { PrismaService } from '@common/prisma'
 import { COUNTER_KEY_PREFIX, RedisService } from '@common/redis'
+import { StorageService } from '@common/storage'
 import { THROTTLER_KEY_PREFIX } from '@common/throttler'
 import { setupApp } from '@shared/setup'
 import { readHttpServer } from '@tests/support/app/read-http-server'
 import { fakePrisma } from '@tests/support/fake-prisma'
 import { fakeRedis } from '@tests/support/fakes/fake-redis'
+import { fakeStorage } from '@tests/support/fakes/fake-storage'
 import { createApiClient, type ApiClient } from '@tests/support/http/api-client'
 import { createDiscardStream } from './log-capture'
 import { overrideConfig } from './override-config'
@@ -50,6 +52,8 @@ function createBuilder(options: TestAppOptions) {
   )
 
   if (hasFakeDatabase) builder.overrideProvider(PrismaService).useValue(fakePrisma)
+
+  builder.overrideProvider(StorageService).useValue(fakeStorage)
 
   builder
     .overrideProvider(LOG_STREAM)
