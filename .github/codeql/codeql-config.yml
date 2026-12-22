@@ -1,0 +1,12 @@
+queries:
+  - uses: security-extended
+
+paths-ignore:
+  - apps/api/src/common/prisma/generated
+  - apps/web/src/app/route-tree.gen.ts
+  - apps/api/tests
+  - apps/web/e2e
+  - '**/testing/**'
+  - '**/*.spec.ts'
+  - '**/*.spec.tsx'
+  - '**/*.spec.js'
