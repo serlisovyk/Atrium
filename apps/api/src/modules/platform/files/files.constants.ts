@@ -41,7 +41,7 @@ export const IMAGE_PIXELS_MAX = 50_000_000
 
 export const IMAGE_OUTPUT_MIME = 'image/webp'
 
-export const AVATAR_SIDE = 512
+export const AVATAR_SIDE = 256
 
 export const ICON_SIDE = 256
 
@@ -54,7 +54,7 @@ export const IMAGE_RESIZE = {
     width: AVATAR_SIDE,
     height: AVATAR_SIDE,
     fit: 'cover',
-    withoutEnlargement: true,
+    withoutEnlargement: false,
   },
   [FILE_PURPOSE.WORKSPACE_ICON]: {
     width: ICON_SIDE,

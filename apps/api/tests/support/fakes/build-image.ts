@@ -32,3 +32,19 @@ export function createPhotoWithPlace() {
     .jpeg()
     .toBuffer()
 }
+
+export async function createStripes() {
+  const stripe = (background: string) =>
+    sharp({ create: { width: 100, height: 100, channels: 3, background } })
+      .png()
+      .toBuffer()
+
+  const middle = await stripe('#0000ff')
+
+  return sharp({
+    create: { width: 300, height: 100, channels: 3, background: '#ff0000' },
+  })
+    .composite([{ input: middle, left: 100, top: 0 }])
+    .png()
+    .toBuffer()
+}

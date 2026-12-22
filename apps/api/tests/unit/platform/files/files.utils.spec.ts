@@ -5,7 +5,11 @@ import {
   reencodeImage,
 } from '@modules/platform/files/files.utils'
 import { HTML_BYTES } from '@tests/support/domain/files'
-import { createImage, createPhotoWithPlace } from '@tests/support/fakes/build-image'
+import {
+  createImage,
+  createPhotoWithPlace,
+  createStripes,
+} from '@tests/support/fakes/build-image'
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n')
 
@@ -138,7 +142,7 @@ describe('reencodeImage', () => {
   })
 
   test.each([
-    ['avatar', 512],
+    ['avatar', 256],
     ['workspace_icon', 256],
     ['project_icon', 256],
   ] as const)('crops %s to a square of at most %d', async (purpose, side) => {
@@ -150,6 +154,27 @@ describe('reencodeImage', () => {
       width: side,
       height: side,
     })
+  })
+
+  test.each([
+    ['a smaller', 100, 40],
+    ['a larger', 1200, 700],
+  ])('makes %s avatar exactly 256 by 256', async (_, width, height) => {
+    const image = await reencodeImage(await createImage({ width, height }), 'avatar')
+
+    await expect(sharp(image ?? Buffer.alloc(0)).metadata()).resolves.toMatchObject({
+      format: 'webp',
+      width: 256,
+      height: 256,
+    })
+  })
+
+  test('crops an avatar around the centre', async () => {
+    const image = await reencodeImage(await createStripes(), 'avatar')
+
+    const { channels } = await sharp(image ?? Buffer.alloc(0)).stats()
+
+    expect(channels.map(({ mean }) => Math.round(mean / 255))).toEqual([0, 0, 1])
   })
 
   test('keeps the proportions of an attachment within 4096', async () => {
