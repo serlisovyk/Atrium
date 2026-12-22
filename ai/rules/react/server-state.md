@@ -13,7 +13,8 @@
 - A file goes to the storage through `useUploadFileMutation` of `shared/upload` (progress, cancel,
   the text of the error), with the purpose and, in a workspace, the slug; the feature then puts the
   confirmed file where it belongs. It is the one place that sends outside the API, by XHR (`fetch`
-  reports no upload progress) and without the token.
+  reports no upload progress) and without the token. A picture a person can change or remove
+  (avatar, workspace and project icons) is the `PictureSettings` block of the same folder.
 - The feature's `queries/<name>.queries.ts` holds every hook over the service: `use<Name>Query` and
   `use<Name>Mutation`. A hook returns ready values (`{ user, isPending, isError, refetch }`,
   `{ login, isPending }`), never the result of `useQuery` / `useMutation`; a component never calls
