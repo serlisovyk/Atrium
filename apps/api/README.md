@@ -162,6 +162,8 @@ The tools, by the scope a token needs:
 | `projects:write`   | `add-project-guest`, `remove-project-guest`                              |
 | `projects:read`    | `list-statuses`                                                          |
 | `projects:write`   | `create-status`, `update-status`, `reorder-status`, `delete-status`      |
+| `tasks:read`       | `list-tasks`, `get-board`, `get-task`                                    |
+| `tasks:write`      | `create-task`, `update-task`, `move-task`, `delete-task`                 |
 | `members:read`     | `list-members`, `list-invites`                                           |
 | `members:write`    | `change-member-role`, `remove-member`, `create-invite`, `revoke-invite`  |
 
