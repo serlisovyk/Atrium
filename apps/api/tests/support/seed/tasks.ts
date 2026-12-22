@@ -3,6 +3,7 @@ import { rankBetween, WORKSPACE_ROLE, type TaskEventChange } from '@atrium/share
 import type {
   Project,
   Task,
+  TaskAttachment,
   TaskComment,
   TaskEvent,
   TaskLabel,
@@ -65,6 +66,25 @@ export function addTask(
   db.tasks.push(task)
 
   return task
+}
+
+export function addTaskAttachment(
+  taskId: string,
+  createdById: string,
+  changes: Partial<TaskAttachment> = {},
+) {
+  const attachment: TaskAttachment = {
+    id: randomUUID(),
+    taskId,
+    fileId: randomUUID(),
+    createdById,
+    createdAt: new Date(),
+    ...changes,
+  }
+
+  db.taskAttachments.push(attachment)
+
+  return attachment
 }
 
 export function addTaskLink(

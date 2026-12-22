@@ -173,6 +173,7 @@ export function stubTasksApi(
       parentKey: tasks.find(({ id }) => id === rest.parentId)?.key ?? null,
       subtaskProgress: { done: 0, total: 0 },
       isBlocked: false,
+      attachmentCount: 0,
       spentMinutes: 0,
       spentWithSubtasksMinutes: 0,
       sprintId: rest.sprintId ?? null,

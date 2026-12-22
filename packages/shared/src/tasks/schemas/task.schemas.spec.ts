@@ -44,6 +44,7 @@ const TASK = {
   parentKey: null,
   subtaskProgress: { done: 1, total: 3 },
   isBlocked: false,
+  attachmentCount: 0,
   labelIds: [OTHER_ID],
   closedAt: null,
   createdAt: '2026-12-08T10:00:00.000Z',

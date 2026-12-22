@@ -55,6 +55,7 @@ const TASK: Task = {
   parentId: null,
   parentKey: null,
   isBlocked: false,
+  attachmentCount: 0,
   subtaskProgress: { done: 0, total: 0 },
   labelIds: [],
   closedAt: null,

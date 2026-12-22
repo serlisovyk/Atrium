@@ -87,6 +87,7 @@ export const TASK_SELECT = {
   updatedAt: true,
   labels: { select: { labelId: true } },
   parent: { select: { number: true } },
+  _count: { select: { attachments: true } },
 } as const
 
 export const ASSIGNED_TASK_SELECT = { ...TASK_SELECT, projectId: true } as const

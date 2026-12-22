@@ -17,7 +17,16 @@ export function toTask(
   spent: TaskSpent,
   isBlocked: boolean,
 ): Task {
-  const { dueDate, closedAt, createdAt, updatedAt, labels, parent, ...task } = row
+  const {
+    dueDate,
+    closedAt,
+    createdAt,
+    updatedAt,
+    labels,
+    parent,
+    _count,
+    ...task
+  } = row
 
   const parentKey = parent ? toTaskKey(projectKey, parent.number) : null
 
@@ -28,6 +37,7 @@ export function toTask(
     dueDate: toDateOnly(dueDate),
     subtaskProgress,
     isBlocked,
+    attachmentCount: _count.attachments,
     ...spent,
     labelIds: toLabelIds(labels),
     closedAt: closedAt?.toISOString() ?? null,

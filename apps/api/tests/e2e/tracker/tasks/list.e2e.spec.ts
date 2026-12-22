@@ -10,7 +10,11 @@ import {
   addProjectGuest,
   addStatuses,
 } from '@tests/support/seed/projects'
-import { addTask, seedTaskProject } from '@tests/support/seed/tasks'
+import {
+  addTask,
+  addTaskAttachment,
+  seedTaskProject,
+} from '@tests/support/seed/tasks'
 import { addUser } from '@tests/support/seed/users'
 import { addWorkspace, join } from '@tests/support/seed/workspaces'
 
@@ -74,6 +78,7 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
         parentKey: null,
         subtaskProgress: { done: 0, total: 0 },
         isBlocked: false,
+        attachmentCount: 0,
         isSaved: false,
         isWatching: false,
         watcherCount: 0,
@@ -119,6 +124,28 @@ describe('GET /api/v1/workspaces/:slug/projects/:key/tasks', () => {
     ).toEqual([
       [watched.id, true, 2],
       [other.id, false, 1],
+    ])
+  })
+
+  test('counts the attachments of each task', async () => {
+    const { users, project, statuses } = seedTaskProject()
+
+    const statusId = statuses[0]?.id ?? ''
+
+    const filled = addTask(project, statusId, users[OWNER].id)
+
+    const empty = addTask(project, statusId, users[OWNER].id)
+
+    addTaskAttachment(filled.id, users[OWNER].id)
+    addTaskAttachment(filled.id, users[MEMBER].id)
+
+    const response = await list(users[MEMBER].id)
+
+    const { tasks } = tasksResponseSchema.parse(response.body)
+
+    expect(tasks.map(({ id, attachmentCount }) => [id, attachmentCount])).toEqual([
+      [filled.id, 2],
+      [empty.id, 0],
     ])
   })
 

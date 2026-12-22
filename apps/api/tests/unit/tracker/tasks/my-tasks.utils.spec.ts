@@ -22,6 +22,7 @@ function row(seed: Seed = {}): MyTask {
       number,
       key: `${key}-${number}`,
       isBlocked: false,
+      attachmentCount: 0,
       title: '',
       description: '',
       statusId: ID,

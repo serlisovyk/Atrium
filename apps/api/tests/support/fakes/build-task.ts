@@ -23,6 +23,7 @@ export function buildTask(change: Partial<Task> = {}): Task {
     parentKey: null,
     subtaskProgress: { done: 0, total: 0 },
     isBlocked: false,
+    attachmentCount: 0,
     labelIds: [],
     closedAt: null,
     createdAt: STAMP,
