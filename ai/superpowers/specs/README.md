@@ -281,3 +281,5 @@ the spec of the feature you change.
   two actions and what stands still meanwhile.
 - [MCP tools of statuses](2026-12-22-my-548-mcp-status-tools.md): MY-548, the MCP tools of the
   statuses of a project, chosen by name, scopes and errors.
+- [MCP tools of tasks](2026-12-22-my-549-mcp-task-tools.md): MY-549, the MCP tools of tasks and the
+  board: inputs by key, name and email, sizes, errors.

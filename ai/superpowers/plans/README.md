@@ -551,3 +551,5 @@ Read only the plan of the feature you change.
   services, a status by its name, the steps.
 - [API: file storage](2026-12-22-my-550-api-file-storage.md): MY-550, the S3 module, its variables,
   SeaweedFS for development and CI, the health check left alone, the steps.
+- [MCP tools of tasks](2026-12-22-my-549-mcp-task-tools.md): MY-549, tasks and the board over the
+  task services, a task by its key, bounded answers, the steps.
