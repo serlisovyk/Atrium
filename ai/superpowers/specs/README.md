@@ -293,3 +293,5 @@ the spec of the feature you change.
   `null` for a subtask, restoring one, completing a sprint.
 - [Avatar of an account in the API](2026-12-22-my-554-api-account-avatar.md): MY-554, setting and
   removing it, where `avatarUrl` is answered, the errors, the sweep.
+- [Web: the header on a phone](2026-12-22-my-812-web-phone-header.md): MY-812, the menu of language,
+  theme and accessibility, what happens without room.

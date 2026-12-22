@@ -567,3 +567,5 @@ Read only the plan of the feature you change.
   `null` refused for a subtask, restore and sprint completion keep the sprint, the steps.
 - [Avatar of an account in the API](2026-12-22-my-554-api-account-avatar.md): MY-554, the column,
   the two endpoints, `avatarUrl` in every answer, the removal and the sweep, the steps.
+- [Web: the header on a phone](2026-12-22-my-812-web-phone-header.md): MY-812, one menu for the
+  preferences, the logo steps back, a second row as the last resort.
