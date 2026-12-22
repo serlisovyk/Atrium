@@ -67,6 +67,9 @@
   browser, moving a card on the board, auto-scheduling, collaborative editing in two tabs. Another
   scenario needs the author's explicit yes; anything a unit or component test can prove stays out of
   the browser suite.
+- The scenarios check accessibility with `expectNoBlockingViolations` (axe, both colour schemes):
+  the sign-in page, the board and a task dialog. It runs once the screen shows its data. A violation
+  is fixed; an exemption is one rule on one element, listed in the helper with its reason.
 - A browser scenario prepares its data through the API, never the UI, and parses each answer with
   its shared schema. The browser's traffic reaches the API through the Vite proxy (pinned to the
   IPv4 loopback in the config) and shares its per-address rate limits (registration: 3 an hour), so

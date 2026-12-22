@@ -30,6 +30,6 @@
 | `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                  |
 | `public/`, `index.html`           | favicons, manifest, `robots.txt`; the meta tags                  |
 | `vite.config.ts`                  | plugins, module side effects, dev proxy; `vitest.config.ts`      |
-| `e2e/`                            | Playwright: the config (starts both servers), the scenarios      |
+| `e2e/`                            | Playwright: the config, the scenarios, the seed, the axe check   |
 
 Scripts: `apps/web/package.json`; `dev` listens on port 5173 and proxies `/api` to `API_URL`.

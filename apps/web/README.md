@@ -50,8 +50,9 @@ the language, the theme and the accessibility settings are kept on the account.
 ## 🎭 Browser tests
 
 Playwright runs three scenarios: login, inviting and joining by a link, and a card moved on the
-board seen in a second browser. They are outside `pnpm test` and need a throwaway database and
-Redis, which the run migrates and fills; nothing is cleaned up. Use ports of your own:
+board seen in a second browser. axe checks the sign-in page, the board and a task dialog in both
+colour schemes on the way. They are outside `pnpm test` and need a throwaway database and Redis,
+which the run migrates and fills; nothing is cleaned up. Use ports of your own:
 
 ```bash
 pnpm --filter @atrium/web exec playwright install chromium   # once

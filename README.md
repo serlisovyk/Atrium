@@ -32,7 +32,7 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 - zod and nestjs-zod, Swagger / OpenAPI
 - React 19 with the React Compiler, Vite, TanStack Router and Query, Zustand, i18next
 - CSS Modules and an own component library, no UI kit
-- Vitest, Testing Library, Supertest, Playwright
+- Vitest, Testing Library, Supertest, Playwright, axe
 - ESLint, Stylelint, Prettier, Husky, lint-staged, Docker Compose, GitHub Actions
 
 ## 🏁 Quick Start
@@ -109,7 +109,7 @@ are in its README.
 | `pnpm build`                       | builds every package; build before the tests                                        |
 | `pnpm dev`                         | the dev script of every package, in parallel                                        |
 | `pnpm typecheck`                   | `tsc --noEmit` in every package                                                     |
-| `pnpm lint`, `pnpm lint:fix`       | ESLint, strict type-checked rules, cached; `lint:fix` fixes what it can             |
+| `pnpm lint`, `pnpm lint:fix`       | ESLint: type-checked and accessibility rules, cached; `lint:fix` fixes              |
 | `pnpm lint:css`                    | Stylelint on every CSS file                                                         |
 | `pnpm docs:check`                  | size limits and relative links of the agent docs; limits: `ai/rules/docs.md`        |
 | `pnpm format`, `pnpm format:check` | applies Prettier; checks only; cached                                               |

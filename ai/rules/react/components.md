@@ -55,6 +55,11 @@
 - Every field has a visible `<label>` tied by `htmlFor` / `id`; every other control has an
   accessible name from its text or an `aria-label`. A placeholder is only an example of the input,
   never the label.
+- The visible text of a control is a part of its accessible name: an `aria-label` that replaces the
+  text repeats it (voice control users say what they see).
+- The lint (`jsx-a11y-x`) takes text, an expression, `aria-label`, `aria-labelledby` or a `text`
+  prop for a name, never a child component alone (an icon). A rule that does not fit a pattern is
+  set in `eslint.config.js` by file, never by a comment (decision `automatic-accessibility-checks`).
 - A field with an error is marked `aria-invalid` and linked to its message through
   `aria-describedby`; an inline form error is announced (`role="alert"`).
 - A disclosure control exposes `aria-expanded` and `aria-controls`. A modal is opened with
