@@ -70,6 +70,10 @@
   comparisons, directly: `return error.code === NOT_FOUND_ERROR_CODE`; a `const` would only repeat
   the function's name.
 
+- **A `Map` of built values is filled in a loop.** `new Map(list.map(…))` stays for a short pair
+  (`[id, url]`, `[row.id, row]`). When the value is an object literal or the pair wraps onto several
+  lines, declare the empty `Map`, go over the list with `for…of`, name what is computed and call
+  `set`; never a nested `return new Map(list.map(() => [id, { … }]))`.
 - **Named conditions:** a long condition becomes named `const`s or early returns, one idea per line.
 - Booleans start with `is`, `has`, `can` or `should` (`isPinned`, `hasDeadline`). A variable that
   holds a thing is a noun phrase that names it (`storedToken`, `storedUser`), never a bare adjective
