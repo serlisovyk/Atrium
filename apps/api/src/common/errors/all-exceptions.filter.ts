@@ -1,5 +1,6 @@
 import {
   Catch,
+  HttpException,
   HttpStatus,
   Logger,
   type ArgumentsHost,
@@ -13,7 +14,7 @@ import {
   toExceptionCode,
   toHttpError,
 } from './errors.utils'
-import { INTERNAL_ERROR_RESPONSE } from './errors.constants'
+import { HTTP_HOST_TYPE, INTERNAL_ERROR_RESPONSE } from './errors.constants'
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -22,6 +23,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
   constructor(private readonly httpAdapter: Pick<HttpServer, 'reply'>) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
+    if (host.getType() !== HTTP_HOST_TYPE) {
+      this.pass(exception)
+    }
+
     const response = host.switchToHttp().getResponse<unknown>()
 
     const httpError = toHttpError(exception)
@@ -48,5 +53,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
       INTERNAL_ERROR_RESPONSE,
       HttpStatus.INTERNAL_SERVER_ERROR,
     )
+  }
+
+  private pass(exception: unknown): never {
+    if (!(exception instanceof HttpException)) this.logger.error(exception)
+
+    throw exception
   }
 }

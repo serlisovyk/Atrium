@@ -1,6 +1,8 @@
 import { HttpStatus } from '@nestjs/common'
 import { ERROR_CODE, type ErrorCode, type ErrorResponse } from '@atrium/shared'
 
+export const HTTP_HOST_TYPE = 'http'
+
 export const INTERNAL_ERROR_RESPONSE: ErrorResponse = {
   error: { code: ERROR_CODE.INTERNAL, message: 'Internal server error' },
 }

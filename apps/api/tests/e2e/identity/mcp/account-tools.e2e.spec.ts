@@ -1,10 +1,19 @@
-import type { INestApplication } from '@nestjs/common'
+import { Logger, type INestApplication } from '@nestjs/common'
 import { connectMcpClient } from '@nestjs/mcp/testing'
 import { InsufficientScopeError } from '@modelcontextprotocol/client'
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 import { accountResponseSchema } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
-import { resetFakePrisma } from '@tests/support/fake-prisma'
+import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import { connectWithToken, createToken } from '@tests/support/http/mcp-client'
@@ -20,6 +29,8 @@ beforeAll(async () => {
 afterAll(() => app.close())
 
 beforeEach(resetFakePrisma)
+
+afterEach(() => vi.restoreAllMocks())
 
 function textOf(result: { content?: unknown }): string {
   const [item] = Array.isArray(result.content) ? result.content : []
@@ -137,6 +148,34 @@ describe('MCP tools of the account', () => {
 
     await client.close()
   })
+
+  test.each([
+    ['its own message', null, 'Authentication is required'],
+    ['no detail', new Error('connection lost'), 'Internal server error'],
+  ])(
+    'a failure of the service reaches the model with %s',
+    async (_label, failure, message) => {
+      const user = addUser('Ada')
+
+      const client = await connectWithToken(app, api, user.id, ['account:read'])
+
+      const logError = vi.spyOn(Logger.prototype, 'error')
+
+      if (failure) {
+        fakePrisma.user.findUnique.mockRejectedValueOnce(failure)
+      } else {
+        fakePrisma.user.findUnique.mockResolvedValueOnce(null)
+      }
+
+      const result = await client.callTool({ name: 'get-my-account', arguments: {} })
+
+      expect(result.isError).toBe(true)
+      expect(textOf(result)).toBe(message)
+      expect(logError.mock.calls).toEqual(failure ? [[failure]] : [])
+
+      await client.close()
+    },
+  )
 
   test('a token revoked after connecting is refused on the next call', async () => {
     const user = addUser('Ada')
