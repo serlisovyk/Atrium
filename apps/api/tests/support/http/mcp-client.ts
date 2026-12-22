@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common'
 import { connectMcpClient } from '@nestjs/mcp/testing'
+import type { CallToolResult } from '@modelcontextprotocol/client'
 import {
   createAccessTokenResponseSchema,
   type AccessTokenScope,
@@ -30,4 +31,10 @@ export async function connectWithToken(
   const { token } = await createToken(api, userId, scopes)
 
   return connectMcpClient(app, { token })
+}
+
+export function textOf({ content }: CallToolResult): string {
+  const [item] = content
+
+  return item?.type === 'text' ? item.text : ''
 }

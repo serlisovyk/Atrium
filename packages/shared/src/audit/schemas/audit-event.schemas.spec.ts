@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   auditEventSchema,
   auditEventsQuerySchema,
+  auditEventsWithoutActorQuerySchema,
   auditEventsResponseSchema,
   auditEventTypeSchema,
 } from './audit-event.schemas'
@@ -225,5 +226,25 @@ describe('auditEventsResponseSchema', () => {
     const response = { events: [], total: -1, page: 1, pageSize: 20 }
 
     expect(auditEventsResponseSchema.safeParse(response).success).toBe(false)
+  })
+})
+
+describe('auditEventsWithoutActorQuerySchema', () => {
+  test('drops the actor filter and keeps the rest of the query', () => {
+    const query = auditEventsWithoutActorQuerySchema.parse({
+      actorId: ACCOUNT.id,
+      searchTerm: 'ada',
+    })
+
+    expect(query).toEqual({ page: 1, pageSize: 20, searchTerm: 'ada' })
+  })
+
+  test('rejects dates in the wrong order', () => {
+    const result = auditEventsWithoutActorQuerySchema.safeParse({
+      from: '2026-12-02',
+      to: '2026-12-01',
+    })
+
+    expect(result.success).toBe(false)
   })
 })

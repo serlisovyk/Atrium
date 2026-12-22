@@ -50,16 +50,23 @@ export const auditEventSchema = z.object({
   createdAt: z.iso.datetime(),
 })
 
-export const auditEventsQuerySchema = createPageQuerySchema(
+const auditEventsFieldsSchema = createPageQuerySchema(
   AUDIT_EVENTS_PAGE_SIZE_DEFAULT,
+).extend({
+  searchTerm: z.string().trim().min(1).max(AUDIT_SEARCH_MAX_LENGTH).optional(),
+  type: auditTypeListSchema.optional(),
+  actorId: z.uuid().optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+})
+
+export const auditEventsQuerySchema = auditEventsFieldsSchema.refine(
+  areDatesInOrder,
+  AUDIT_DATES_ORDER_ISSUE,
 )
-  .extend({
-    searchTerm: z.string().trim().min(1).max(AUDIT_SEARCH_MAX_LENGTH).optional(),
-    type: auditTypeListSchema.optional(),
-    actorId: z.uuid().optional(),
-    from: z.iso.date().optional(),
-    to: z.iso.date().optional(),
-  })
+
+export const auditEventsWithoutActorQuerySchema = auditEventsFieldsSchema
+  .omit({ actorId: true })
   .refine(areDatesInOrder, AUDIT_DATES_ORDER_ISSUE)
 
 export const auditEventsResponseSchema = pageMetaSchema.extend({

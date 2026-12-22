@@ -72,14 +72,18 @@ export class WorkspacesService {
     return { workspaces, lastWorkspaceSlug }
   }
 
-  async open(userId: string, context: WorkspaceContext): Promise<WorkspaceResponse> {
+  get(context: WorkspaceContext): WorkspaceResponse {
     const { workspace, role } = context
 
-    await this.usersService.setLastWorkspace(userId, workspace.id)
+    const foundWorkspace = toWorkspace(workspace, role)
 
-    const openedWorkspace = toWorkspace(workspace, role)
+    return { workspace: foundWorkspace }
+  }
 
-    return { workspace: openedWorkspace }
+  async open(userId: string, context: WorkspaceContext): Promise<WorkspaceResponse> {
+    await this.usersService.setLastWorkspace(userId, context.workspace.id)
+
+    return this.get(context)
   }
 
   listAudit(

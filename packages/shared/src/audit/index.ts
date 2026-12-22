@@ -3,6 +3,7 @@ export {
   auditDetailsSchema,
   auditEventsQuerySchema,
   auditEventsResponseSchema,
+  auditEventsWithoutActorQuerySchema,
 } from './schemas'
 export type {
   AuditDetails,

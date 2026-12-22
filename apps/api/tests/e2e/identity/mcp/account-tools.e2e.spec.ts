@@ -16,7 +16,11 @@ import { createTestApp } from '@tests/support/app/create-test-app'
 import { fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
-import { connectWithToken, createToken } from '@tests/support/http/mcp-client'
+import {
+  connectWithToken,
+  createToken,
+  textOf,
+} from '@tests/support/http/mcp-client'
 import { addUser } from '@tests/support/seed/users'
 
 let app: INestApplication
@@ -32,12 +36,6 @@ beforeEach(resetFakePrisma)
 
 afterEach(() => vi.restoreAllMocks())
 
-function textOf(result: { content?: unknown }): string {
-  const [item] = Array.isArray(result.content) ? result.content : []
-
-  return typeof item?.text === 'string' ? item.text : ''
-}
-
 describe('MCP tools of the account', () => {
   test('lists both tools for a token of any scopes', async () => {
     const user = addUser('Ada')
@@ -46,10 +44,9 @@ describe('MCP tools of the account', () => {
 
     const { tools } = await client.listTools()
 
-    expect(tools.map(({ name }) => name).sort()).toEqual([
-      'get-my-account',
-      'update-my-settings',
-    ])
+    expect(tools.map(({ name }) => name)).toEqual(
+      expect.arrayContaining(['get-my-account', 'update-my-settings']),
+    )
 
     await client.close()
   })

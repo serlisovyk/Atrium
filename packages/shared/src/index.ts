@@ -35,6 +35,7 @@ export {
   auditDetailsSchema,
   auditEventsQuerySchema,
   auditEventsResponseSchema,
+  auditEventsWithoutActorQuerySchema,
   type AuditDetails,
   type AuditEvent,
   type AuditEventsQuery,
