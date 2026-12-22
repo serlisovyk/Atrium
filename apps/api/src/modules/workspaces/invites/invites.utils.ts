@@ -7,6 +7,7 @@ import {
 } from '@atrium/shared'
 import type { Prisma } from '@common/prisma'
 import { MS_PER_DAY } from '@shared/constants'
+import { INVITE_PAGE_PATH } from './invites.constants'
 import type {
   InviteMemberPreviewRow,
   InvitePreviewRow,
@@ -19,6 +20,10 @@ export function canInvite(actor: WorkspaceRole, role: WorkspaceRole): boolean {
 
 export function toExpiresAt(days: number, now: Date): Date {
   return new Date(now.getTime() + days * MS_PER_DAY)
+}
+
+export function toInviteUrl(webUrl: string, token: string): string {
+  return `${webUrl}${INVITE_PAGE_PATH}/${encodeURIComponent(token)}`
 }
 
 export function toInvite(row: InviteRow): Invite {

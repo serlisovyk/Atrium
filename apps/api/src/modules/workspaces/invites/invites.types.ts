@@ -1,5 +1,11 @@
+import type { z } from 'zod'
 import type { WorkspaceRole } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
+import type {
+  createInviteToolSchema,
+  listInvitesToolSchema,
+  revokeInviteToolSchema,
+} from './invites.schema'
 import type {
   INVITE_LINK_SELECT,
   INVITE_MEMBER_PREVIEW_SELECT,
@@ -36,3 +42,9 @@ export interface NewInvite {
   maxUses: number | null
   expiresAt: Date
 }
+
+export type ListInvitesToolInput = z.infer<typeof listInvitesToolSchema>
+
+export type CreateInviteToolInput = z.infer<typeof createInviteToolSchema>
+
+export type RevokeInviteToolInput = z.infer<typeof revokeInviteToolSchema>
