@@ -99,6 +99,14 @@ describe('Menu', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
+  test('returns the focus to its button after a choice', () => {
+    const button = openMenu()
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Second', hidden: true }))
+
+    expect(button).toHaveFocus()
+  })
+
   test('marks the checked radio item', () => {
     render(
       <Menu label="Theme" trigger="Theme">

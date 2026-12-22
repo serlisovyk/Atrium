@@ -47,7 +47,15 @@ export function useMenu() {
       event.target instanceof Element &&
       event.target.closest(MENU_ITEM_SELECTOR) !== null
 
-    if (isItem) panelRef.current?.hidePopover()
+    if (!isItem) return
+
+    const panel = panelRef.current
+
+    if (panel?.contains(document.activeElement)) {
+      triggerRef.current?.focus({ preventScroll: true })
+    }
+
+    panel?.hidePopover()
   }
 
   return {
