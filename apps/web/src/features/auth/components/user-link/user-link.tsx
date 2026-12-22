@@ -12,7 +12,12 @@ export function UserLink() {
   const { id, name } = user
 
   return (
-    <ButtonLink to={ROUTES.ACCOUNT} variant="ghost" aria-label={name}>
+    <ButtonLink
+      to={ROUTES.ACCOUNT}
+      variant="ghost"
+      className={styles.link}
+      aria-label={name}
+    >
       <Avatar id={id} name={name} />
       <span className={styles.name}>{name}</span>
     </ButtonLink>

@@ -1,3 +1,9 @@
+.link {
+  @media (width < 48rem) {
+    --button-padding-inline: 0;
+  }
+}
+
 .name {
   display: none;
   min-width: 0;

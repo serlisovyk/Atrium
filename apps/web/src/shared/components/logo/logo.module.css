@@ -5,6 +5,19 @@
   min-width: 0;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
+
+  @media (width < 48rem) {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0;
+    height: var(--brand-mark-size);
+    overflow: hidden;
+
+    &::before {
+      height: 100%;
+      content: '';
+    }
+  }
 }
 
 .mark {
@@ -32,4 +45,8 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+
+  @media (width < 48rem) {
+    margin-inline-start: var(--space-3);
+  }
 }

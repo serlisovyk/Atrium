@@ -4,10 +4,11 @@
   );
 
   display: flex;
-  gap: var(--space-1);
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
   align-items: center;
   min-width: 0;
-  padding-inline: var(--space-1);
+  padding: var(--space-1);
   container: header / inline-size;
 
   @container (width < 21rem) {
@@ -22,18 +23,20 @@
   @media (width >= 48rem) {
     --button-padding-inline: var(--space-4);
 
+    flex-wrap: nowrap;
     gap: var(--space-3);
     grid-area: header;
-    padding-inline: var(--space-3);
+    padding: 0 var(--space-3);
   }
 }
 
 .logo {
   display: flex;
+  flex: 1 1 0;
   min-width: 0;
 
-  @container (width < 19rem) {
-    display: none;
+  @media (width >= 48rem) {
+    flex: 0 1 auto;
   }
 }
 

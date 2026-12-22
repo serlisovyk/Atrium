@@ -1,11 +1,12 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--header-height) 1fr;
+  grid-template-rows: minmax(var(--header-height), auto) 1fr;
   min-height: 100dvh;
   padding: 0 var(--space-3) var(--space-3);
 
   @media (width >= 48rem) {
+    grid-template-rows: var(--header-height) 1fr;
     grid-template-areas:
       'header'
       'main';
