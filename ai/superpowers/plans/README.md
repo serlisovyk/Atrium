@@ -561,3 +561,5 @@ Read only the plan of the feature you change.
   tools, labels and a sprint of a task by name, the steps.
 - [File links and removal with a workspace](2026-12-22-my-552-api-file-links.md): MY-552, the
   presigned GET, the batch endpoint, the removal job, the nightly sweep, the steps.
+- [Automatic accessibility checks](2026-12-22-my-582-a11y-checks.md): MY-582, the JSX accessibility
+  lint, axe in the Playwright scenarios, the steps.
