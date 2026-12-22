@@ -4,6 +4,7 @@ import type { JobResult } from '@atrium/shared'
 import { logFailedJob, logWorkerError, type JobAttempt } from '@common/queue'
 import { MaintenanceService } from './maintenance.service'
 import {
+  toAbandonedUploadsResult,
   toCleanupResult,
   toDeadlineRemindersResult,
   toPurgedTasksResult,
@@ -34,6 +35,8 @@ export class MaintenanceProcessor extends WorkerHost {
         return this.runTrashPurge()
       case MAINTENANCE_JOB.DEADLINE_REMINDERS:
         return this.runDeadlineReminders()
+      case MAINTENANCE_JOB.REMOVE_ABANDONED_UPLOADS:
+        return this.runAbandonedUploadsRemoval()
       default:
         return Promise.reject(
           new Error(`${UNKNOWN_MAINTENANCE_JOB_MESSAGE}: ${job.name}`),
@@ -67,6 +70,12 @@ export class MaintenanceProcessor extends WorkerHost {
     const count = await this.maintenanceService.purgeTrash()
 
     return toPurgedTasksResult(count)
+  }
+
+  private async runAbandonedUploadsRemoval(): Promise<JobResult> {
+    const count = await this.maintenanceService.removeAbandonedUploads()
+
+    return toAbandonedUploadsResult(count)
   }
 
   private async runDeadlineReminders(): Promise<JobResult> {

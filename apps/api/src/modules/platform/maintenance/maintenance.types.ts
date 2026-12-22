@@ -17,5 +17,6 @@ export interface MaintenanceReport {
   cleanup: CleanupReport
   stoppedTimers: number
   purgedTasks: number
+  abandonedUploads: number
   deadlineReminders: DeadlineReminderReport
 }

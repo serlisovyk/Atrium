@@ -5,6 +5,7 @@ import { ConfigModule } from '@common/config'
 import { EventsModule } from '@common/events'
 import { PrismaModule } from '@common/prisma'
 import { RedisModule } from '@common/redis'
+import { StorageModule } from '@common/storage'
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { RedisModule } from '@common/redis'
     EventsModule,
     PrismaModule,
     RedisModule,
+    StorageModule,
     WorkspaceAccessModule,
     MaintenanceTasksModule,
   ],

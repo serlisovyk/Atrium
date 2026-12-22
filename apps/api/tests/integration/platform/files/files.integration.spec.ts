@@ -6,6 +6,7 @@ import {
   WORKSPACE_ROLE,
   type CreateFileUploadResponse,
 } from '@atrium/shared'
+import { FileCleanupService } from '@modules/platform/files/cleanup'
 import type { PrismaService } from '@common/prisma'
 import { StorageService } from '@common/storage'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
@@ -24,6 +25,8 @@ import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
 import type { Team } from '@tests/support/integration/types'
 
 const EMAIL_DOMAIN = '@files-integration.test'
+
+const DAY_AND_HOUR = 25 * 60 * 60 * 1000
 
 let app: INestApplication
 let prisma: PrismaService
@@ -232,5 +235,25 @@ describe('file upload on PostgreSQL and a real storage', () => {
     const ofColleague = await api.as(colleague).post(confirmPath(started.file.id))
 
     expect([elsewhere.status, ofColleague.status]).toEqual([404, 404])
+  })
+
+  test('removes an abandoned upload with its object', async () => {
+    const started = await uploadThroughForm(PDF_BYTES, 'application/pdf')
+    const young = await uploadThroughForm(PDF_BYTES, 'application/pdf')
+    await prisma.db.file.update({
+      where: { id: started.file.id },
+      data: { createdAt: new Date(Date.now() - DAY_AND_HOUR) },
+    })
+
+    const cleanup = app.get(FileCleanupService, { strict: false })
+    await cleanup.removeAbandoned(new Date())
+
+    const rows = await prisma.db.file.findMany({
+      where: { id: { in: [started.file.id, young.file.id] } },
+      select: { id: true },
+    })
+
+    expect(rows).toEqual([{ id: young.file.id }])
+    await expectNothingStored(started)
   })
 })

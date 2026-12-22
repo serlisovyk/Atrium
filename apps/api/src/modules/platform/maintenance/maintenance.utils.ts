@@ -19,17 +19,28 @@ export function formatPurgedTasks(count: number): string {
   return `Purged trashed tasks: ${count}`
 }
 
+export function formatAbandonedUploads(count: number): string {
+  return `Removed abandoned uploads: ${count}`
+}
+
 export function formatDeadlineReminders(report: DeadlineReminderReport): string {
   return `Sent deadline reminders: due_soon=${report.dueSoon}, overdue=${report.overdue}`
 }
 
 export function formatMaintenanceReport(report: MaintenanceReport): string {
-  const { cleanup, stoppedTimers, purgedTasks, deadlineReminders } = report
+  const {
+    cleanup,
+    stoppedTimers,
+    purgedTasks,
+    abandonedUploads,
+    deadlineReminders,
+  } = report
 
   return [
     formatCleanupReport(cleanup),
     formatStoppedTimers(stoppedTimers),
     formatPurgedTasks(purgedTasks),
+    formatAbandonedUploads(abandonedUploads),
     formatDeadlineReminders(deadlineReminders),
   ].join('\n')
 }
@@ -44,6 +55,10 @@ export function toStoppedTimersResult(count: number): JobResult {
 
 export function toPurgedTasksResult(count: number): JobResult {
   return { summary: formatPurgedTasks(count), counts: { tasks: count } }
+}
+
+export function toAbandonedUploadsResult(count: number): JobResult {
+  return { summary: formatAbandonedUploads(count), counts: { files: count } }
 }
 
 export function toDeadlineRemindersResult(

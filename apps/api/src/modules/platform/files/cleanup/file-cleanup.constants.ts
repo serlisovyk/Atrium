@@ -1,0 +1,1 @@
+export const ABANDONED_FILES_BATCH_SIZE = 100

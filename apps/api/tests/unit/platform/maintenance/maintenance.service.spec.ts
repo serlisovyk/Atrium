@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 import { NotificationRemindersService } from '@modules/activity/notifications/reminders'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
+import { FileCleanupService } from '@modules/platform/files/cleanup'
 import { MaintenanceService } from '@modules/platform/maintenance'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskPurgeService } from '@modules/tracker/tasks/purge'
@@ -19,6 +20,8 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
+const uploads = { removeAbandoned: vi.fn() }
+
 const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
 
 let service: MaintenanceService
@@ -33,6 +36,7 @@ beforeAll(async () => {
       { provide: TaskTimersService, useValue: timers },
       { provide: TaskPurgeService, useValue: trash },
       { provide: NotificationRemindersService, useValue: reminders },
+      { provide: FileCleanupService, useValue: uploads },
     ],
   }).compile()
 
@@ -45,6 +49,7 @@ beforeEach(() => {
   passwordReset.removeExpired.mockResolvedValue(1)
   timers.stopForgotten.mockResolvedValue(4)
   trash.purgeExpired.mockResolvedValue(6)
+  uploads.removeAbandoned.mockResolvedValue(9)
   reminders.remindDueSoon.mockResolvedValue(7)
   reminders.remindOverdue.mockResolvedValue(8)
 })
@@ -123,7 +128,7 @@ describe('MaintenanceService', () => {
   })
 
   describe('runAll', () => {
-    test('runs the cleanup, the stop of the forgotten timers, the purge of the trash and the deadline reminders', async () => {
+    test('runs the cleanup, the stop of the forgotten timers, the purge of the trash, the removal of abandoned uploads and the deadline reminders', async () => {
       vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
 
       const report = await service.runAll()
@@ -132,6 +137,7 @@ describe('MaintenanceService', () => {
         cleanup: { refreshTokens: 3, invites: 2, passwordResetLinks: 1 },
         stoppedTimers: 4,
         purgedTasks: 6,
+        abandonedUploads: 9,
         deadlineReminders: { dueSoon: 7, overdue: 8 },
       })
     })

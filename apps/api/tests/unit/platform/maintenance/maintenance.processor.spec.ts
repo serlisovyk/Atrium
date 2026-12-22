@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 import { NotificationRemindersService } from '@modules/activity/notifications/reminders'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
+import { FileCleanupService } from '@modules/platform/files/cleanup'
 import { MaintenanceService } from '@modules/platform/maintenance'
 import { MAINTENANCE_JOB } from '@modules/platform/maintenance/maintenance.constants'
 import { MaintenanceProcessor } from '@modules/platform/maintenance/maintenance.processor'
@@ -21,6 +22,8 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
+const uploads = { removeAbandoned: vi.fn() }
+
 const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
 
 let processor: MaintenanceProcessor
@@ -36,6 +39,7 @@ beforeAll(async () => {
       { provide: TaskTimersService, useValue: timers },
       { provide: TaskPurgeService, useValue: trash },
       { provide: NotificationRemindersService, useValue: reminders },
+      { provide: FileCleanupService, useValue: uploads },
     ],
   }).compile()
 
@@ -48,6 +52,7 @@ beforeEach(() => {
   passwordReset.removeExpired.mockResolvedValue(0)
   timers.stopForgotten.mockResolvedValue(0)
   trash.purgeExpired.mockResolvedValue(0)
+  uploads.removeAbandoned.mockResolvedValue(0)
   reminders.remindDueSoon.mockResolvedValue(0)
   reminders.remindOverdue.mockResolvedValue(0)
   vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
@@ -125,6 +130,20 @@ describe('MaintenanceProcessor', () => {
     await expect(processor.process(toJob('unknown'))).rejects.toThrow(
       'Unknown maintenance job: unknown',
     )
+  })
+
+  test('removes the abandoned uploads for their job and returns the count', async () => {
+    uploads.removeAbandoned.mockResolvedValue(9)
+
+    const result = await processor.process(
+      toJob(MAINTENANCE_JOB.REMOVE_ABANDONED_UPLOADS),
+    )
+
+    expect(uploads.removeAbandoned).toHaveBeenCalledExactlyOnceWith(expect.any(Date))
+    expect(result).toEqual({
+      summary: 'Removed abandoned uploads: 9',
+      counts: { files: 9 },
+    })
   })
 
   test('sends the reminders for the deadline-reminders job and returns both counts', async () => {

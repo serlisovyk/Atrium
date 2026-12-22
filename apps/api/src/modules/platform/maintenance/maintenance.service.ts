@@ -2,10 +2,12 @@ import { Injectable, Logger } from '@nestjs/common'
 import { NotificationRemindersService } from '@modules/activity/notifications/reminders'
 import { PasswordResetService } from '@modules/identity/password-reset'
 import { SessionsService } from '@modules/identity/sessions'
+import { FileCleanupService } from '@modules/platform/files/cleanup'
 import { TaskTimersService } from '@modules/tracker/task-timers'
 import { TaskPurgeService } from '@modules/tracker/tasks/purge'
 import { InvitesService } from '@modules/workspaces/invites'
 import {
+  formatAbandonedUploads,
   formatCleanupReport,
   formatDeadlineReminders,
   formatPurgedTasks,
@@ -28,6 +30,7 @@ export class MaintenanceService {
     private readonly taskTimersService: TaskTimersService,
     private readonly taskPurgeService: TaskPurgeService,
     private readonly notificationRemindersService: NotificationRemindersService,
+    private readonly fileCleanupService: FileCleanupService,
   ) {}
 
   async cleanupExpired(): Promise<CleanupReport> {
@@ -60,6 +63,14 @@ export class MaintenanceService {
     return count
   }
 
+  async removeAbandonedUploads(): Promise<number> {
+    const count = await this.fileCleanupService.removeAbandoned(new Date())
+
+    this.logger.log(formatAbandonedUploads(count))
+
+    return count
+  }
+
   async remindDeadlines(): Promise<DeadlineReminderReport> {
     const now = new Date()
 
@@ -81,8 +92,16 @@ export class MaintenanceService {
 
     const purgedTasks = await this.purgeTrash()
 
+    const abandonedUploads = await this.removeAbandonedUploads()
+
     const deadlineReminders = await this.remindDeadlines()
 
-    return { cleanup, stoppedTimers, purgedTasks, deadlineReminders }
+    return {
+      cleanup,
+      stoppedTimers,
+      purgedTasks,
+      abandonedUploads,
+      deadlineReminders,
+    }
   }
 }
