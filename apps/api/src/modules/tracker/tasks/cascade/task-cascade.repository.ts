@@ -92,16 +92,11 @@ export class TaskCascadeRepository {
     return parents.map(({ id }) => id)
   }
 
-  async selectSubtaskIdsInSprint(
-    sprintId: string,
-    parentIds: readonly string[],
-  ): Promise<string[]> {
-    const subtasks = await this.prisma.db.task.findMany({
-      where: { sprintId, parentId: { in: [...parentIds] }, ...ACTIVE_TASK },
-      select: { id: true },
+  selectSubtasksOfAll(parentIds: readonly string[]): Promise<SprintTask[]> {
+    return this.prisma.db.task.findMany({
+      where: { parentId: { in: [...parentIds] }, ...ACTIVE_TASK },
+      select: SPRINT_TASK_SELECT,
     })
-
-    return subtasks.map(({ id }) => id)
   }
 
   selectSubtasks(parentId: string): Promise<SprintTask[]> {

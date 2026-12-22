@@ -86,26 +86,11 @@ export class TaskCascadeService {
 
     if (parentIds.length === 0) return 0
 
-    const subtaskIds = await this.taskCascadeRepository.selectSubtaskIdsInSprint(
-      sprintId,
-      parentIds,
-    )
+    const subtasks = await this.taskCascadeRepository.selectSubtasksOfAll(parentIds)
 
-    const taskIds = [...parentIds, ...subtaskIds]
+    const parents = parentIds.map((id) => ({ id, sprintId }))
 
-    await this.taskCascadeRepository.updateSprint(taskIds, targetSprintId)
-
-    await this.taskHistoryService.record(
-      taskIds.map((taskId) => ({
-        taskId,
-        actorId,
-        type: TASK_EVENT_TYPE.SPRINT_CHANGED,
-        before: { sprintId },
-        after: { sprintId: targetSprintId },
-      })),
-    )
-
-    return taskIds.length
+    return this.moveToSprint([...parents, ...subtasks], targetSprintId, actorId)
   }
 
   async setSubtasksSprint(
