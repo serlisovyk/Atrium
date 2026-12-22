@@ -603,3 +603,21 @@ export {
   type Workspace,
   type WorkspaceRole,
 } from './workspaces'
+export {
+  createAccountFileRequestSchema,
+  createFileUploadResponseSchema,
+  createWorkspaceFileRequestSchema,
+  FILE_PURPOSE,
+  FILE_STATUS,
+  fileParamsSchema,
+  fileResponseSchema,
+  IMAGE_MIME_TYPES,
+  TEXT_MIME_TYPES,
+  workspaceFileParamsSchema,
+  type CreateAccountFileRequest,
+  type CreateFileUploadResponse,
+  type CreateWorkspaceFileRequest,
+  type FilePurpose,
+  type FileRecord,
+  type FileResponse,
+} from './files'
