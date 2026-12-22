@@ -50,7 +50,7 @@ export class FilesController {
 
   @FilesCreateInWorkspaceDocs()
   @RateLimit(FILE_UPLOAD_RATE_LIMIT)
-  @WorkspaceMember(...NON_GUEST_ROLES)
+  @WorkspaceMember()
   @Post('workspaces/:slug/files')
   createInWorkspace(
     @CurrentUser() user: AuthUser,
@@ -72,7 +72,7 @@ export class FilesController {
   }
 
   @FilesConfirmInWorkspaceDocs()
-  @WorkspaceMember(...NON_GUEST_ROLES)
+  @WorkspaceMember()
   @HttpCode(HttpStatus.OK)
   @Post('workspaces/:slug/files/:id/confirm')
   confirmInWorkspace(

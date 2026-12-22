@@ -295,8 +295,17 @@ describe('POST /api/v1/workspaces/:slug/files/:id/confirm', () => {
     expect(db.files).toEqual([expect.objectContaining({ status: 'pending' })])
   })
 
-  test('answers 403 to an uploader who became a guest', async () => {
+  test('confirms the attachment of a guest', async () => {
+    userId = team.users.guest.id
+
     const { id } = await upload(PDF_BYTES, 'application/pdf')
+
+    expect((await confirm(id)).status).toBe(200)
+  })
+
+  test('answers 403 for the icon of an uploader who became a guest', async () => {
+    const { id } = await upload(PDF_BYTES, 'application/pdf')
+    changeFiles({ purpose: 'workspace_icon' })
     const membership = db.memberships.find((row) => row.userId === userId)
     Object.assign(membership ?? {}, { role: 'guest' })
 

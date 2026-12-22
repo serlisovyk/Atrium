@@ -127,13 +127,35 @@ describe('POST /api/v1/workspaces/:slug/files', () => {
       'member',
       { ...ICON, purpose: 'project_icon' },
     ],
-    ['a guest asking for an attachment', 'guest', ATTACHMENT],
+    [
+      'a guest asking for an icon of the workspace',
+      'guest',
+      { ...ICON, purpose: 'workspace_icon' },
+    ],
+    [
+      'a guest asking for an icon of a project',
+      'guest',
+      { ...ICON, purpose: 'project_icon' },
+    ],
   ] as const)('answers 403 to %s', async (_, role, body) => {
     const response = await start(team.users[role].id, teamFiles, body)
 
     expect(response.status).toBe(403)
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.files).toEqual([])
+  })
+
+  test('starts the upload of an attachment for a guest', async () => {
+    const response = await start(team.users.guest.id, teamFiles, ATTACHMENT)
+
+    expect(response.status).toBe(201)
+    expect(db.files).toEqual([
+      expect.objectContaining({
+        uploadedById: team.users.guest.id,
+        workspaceId: team.teamId,
+        purpose: 'attachment',
+      }),
+    ])
   })
 
   test('answers 404 to a stranger', async () => {
