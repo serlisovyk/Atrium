@@ -27,6 +27,42 @@
     gap: var(--space-3);
     grid-area: header;
     padding: 0 var(--space-3);
+
+    &[data-fit~='labels'] {
+      --header-action-label-display: none;
+      --header-tooltip-visibility: visible;
+    }
+
+    &[data-fit~='brand'] {
+      --brand-name-gap: 0;
+      --brand-name-max-width: 0;
+    }
+
+    &[data-fit~='names'] {
+      --header-name-max-width: 4rem;
+    }
+
+    &[data-fit~='compact'] {
+      --button-padding-inline: calc(
+        (var(--control-height) - var(--icon-size)) / 2 - var(--border-width)
+      );
+      --header-account-size: var(--control-height);
+      --header-actions-align: center;
+      --header-actions-gap: var(--space-1);
+      --header-status-padding-inline: var(--space-2);
+      --header-status-gap: 0;
+      --header-status-text-max-width: 0;
+      --header-stop-padding-inline: var(--space-2);
+      --header-timer-gap: var(--space-1);
+      --header-timer-key-max-width: 0;
+
+      gap: var(--space-1);
+    }
+
+    &[data-fit~='wrap'] {
+      --header-actions-flex: 1 1 0;
+      --header-actions-wrap: wrap;
+    }
   }
 }
 
@@ -36,7 +72,7 @@
   min-width: 0;
 
   @media (width >= 48rem) {
-    flex: 0 1 auto;
+    flex: none;
   }
 }
 

@@ -13,6 +13,16 @@ import { ROUTES } from '@shared/config'
 
 export const LINK_SELECTOR = 'a'
 
+export const HEADER_FIT_ATTRIBUTE = 'data-fit'
+
+export const HEADER_FIT_STEPS = [
+  'labels',
+  'brand',
+  'names',
+  'compact',
+  'wrap',
+] as const
+
 export const SIDEBAR_CLOSING_ATTRIBUTE = 'data-closes-sidebar'
 
 export const SIDEBAR_CLOSING_SELECTOR = `${LINK_SELECTOR}, [${SIDEBAR_CLOSING_ATTRIBUTE}]`

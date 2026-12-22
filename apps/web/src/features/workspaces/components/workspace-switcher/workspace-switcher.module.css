@@ -7,7 +7,7 @@
 .name {
   display: none;
   min-width: 0;
-  max-width: 8rem;
+  max-width: var(--header-name-max-width, 8rem);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;

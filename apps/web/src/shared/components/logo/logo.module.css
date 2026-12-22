@@ -1,6 +1,6 @@
 .logo {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--brand-name-gap, var(--space-3));
   align-items: center;
   min-width: 0;
   font-size: var(--font-size-lg);
@@ -42,6 +42,7 @@
 
 .name {
   min-width: 0;
+  max-width: var(--brand-name-max-width, none);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;

@@ -7,7 +7,7 @@
 
 .link {
   display: inline-flex;
-  gap: var(--space-2);
+  gap: var(--header-timer-gap, var(--space-2));
   align-items: center;
   min-height: var(--control-height);
   color: var(--color-text);
@@ -30,7 +30,7 @@
   --button-min-height: var(--control-compact-height);
 
   @media (width >= 48rem) {
-    --button-padding-inline: var(--space-4);
+    --button-padding-inline: var(--header-stop-padding-inline, var(--space-4));
     --button-min-height: var(--control-height);
   }
 }
@@ -47,9 +47,9 @@
   @media (width >= 48rem) {
     position: static;
     width: auto;
+    max-width: var(--header-timer-key-max-width, none);
     height: auto;
     margin: 0;
-    overflow: visible;
     clip-path: none;
     font-weight: var(--font-weight-medium);
   }

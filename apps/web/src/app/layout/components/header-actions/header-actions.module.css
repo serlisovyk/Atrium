@@ -6,9 +6,19 @@
   min-width: 0;
   margin-inline-start: auto;
 
+  --tooltip-anchor-display: flex;
+  --tooltip-visibility: hidden;
+
   @media (width >= 48rem) {
-    flex: none;
-    flex-wrap: nowrap;
-    gap: var(--space-2);
+    flex: var(--header-actions-flex, none);
+    flex-wrap: var(--header-actions-wrap, nowrap);
+    align-items: var(--header-actions-align, stretch);
+    gap: var(--header-actions-gap, var(--space-2));
+
+    --tooltip-visibility: var(--header-tooltip-visibility, visible);
+
+    @container header (width >= 75rem) {
+      --tooltip-visibility: var(--header-tooltip-visibility, hidden);
+    }
   }
 }

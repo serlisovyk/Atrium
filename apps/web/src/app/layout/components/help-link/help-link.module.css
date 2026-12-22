@@ -8,6 +8,6 @@
   display: none;
 
   @container header (width >= 75rem) {
-    display: inline;
+    display: var(--header-action-label-display, inline);
   }
 }

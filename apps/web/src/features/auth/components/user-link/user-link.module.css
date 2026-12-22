@@ -2,12 +2,17 @@
   @media (width < 48rem) {
     --button-padding-inline: 0;
   }
+
+  @container header (width < 75rem) {
+    width: var(--header-account-size, auto);
+    height: var(--header-account-size, auto);
+  }
 }
 
 .name {
   display: none;
   min-width: 0;
-  max-width: 8rem;
+  max-width: var(--header-name-max-width, 8rem);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;

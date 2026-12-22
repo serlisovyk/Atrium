@@ -1,3 +1,4 @@
+export { useHeaderFit } from './use-header-fit'
 export { useIsDesktop } from './use-is-desktop'
 export { useIsSidebarCollapsed } from './use-is-sidebar-collapsed'
 export { useModalDialog } from './use-modal-dialog'

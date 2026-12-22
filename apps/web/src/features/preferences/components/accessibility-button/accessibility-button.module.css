@@ -8,7 +8,7 @@
   display: none;
 
   @container header (width >= 75rem) {
-    display: inline;
+    display: var(--header-action-label-display, inline);
   }
 
   @container auth (width >= 48rem) {
