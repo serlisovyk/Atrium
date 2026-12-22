@@ -57,6 +57,10 @@ const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
     labels: many('taskLabel', 'taskId'),
     attachments: many('taskAttachment', 'taskId'),
   },
+  taskAttachment: {
+    task: one('task', 'taskId'),
+    file: one('file', 'fileId'),
+  },
   taskLink: {
     from: one('task', 'fromTaskId'),
     to: one('task', 'toTaskId'),

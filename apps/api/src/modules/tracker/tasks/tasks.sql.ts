@@ -1,6 +1,10 @@
 import { Prisma } from '@common/prisma'
 import { toRankValues, type RankedId } from '@shared/sql'
 
+export function lockActiveTask(projectId: string, number: number): Prisma.Sql {
+  return Prisma.sql`SELECT "id" FROM "tasks" WHERE "project_id" = ${projectId}::uuid AND "number" = ${number} AND "deleted_at" IS NULL FOR NO KEY UPDATE`
+}
+
 export function updateTaskRanks(
   projectId: string,
   renumbered: readonly RankedId[],

@@ -11,6 +11,7 @@ import { SprintChartsModule } from '@modules/tracker/sprints/charts'
 import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TasksModule } from '@modules/tracker/tasks'
+import { TaskAttachmentsModule } from '@modules/tracker/tasks/attachments'
 import { TaskCommentsModule } from '@modules/tracker/tasks/comments'
 import { TaskFeedModule } from '@modules/tracker/tasks/feed'
 import { TaskTemplatesModule } from '@modules/tracker/tasks/templates'
@@ -32,6 +33,7 @@ import { TimeEntriesModule } from '@modules/tracker/time-entries'
     TaskTimersModule,
     TasksModule,
     TaskCommentsModule,
+    TaskAttachmentsModule,
     TaskFeedModule,
     SearchModule,
     SampleProjectModule,

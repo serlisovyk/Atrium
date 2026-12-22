@@ -148,6 +148,14 @@ export class TasksReadService {
     return task.id
   }
 
+  async holdId(projectId: string, number: number): Promise<string> {
+    const [task] = await this.tasksRepository.lockByNumber(projectId, number)
+
+    if (!task) throw new NotFoundException(TASK_NOT_FOUND_MESSAGE)
+
+    return task.id
+  }
+
   findNotificationTarget(taskId: string): Promise<TaskNotificationRow | null> {
     return this.tasksRepository.selectNotificationTarget(taskId)
   }

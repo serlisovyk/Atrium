@@ -15,6 +15,7 @@ import { ProjectListener } from './listeners/project.listener'
 import { SessionListener } from './listeners/session.listener'
 import { SprintListener } from './listeners/sprint.listener'
 import { StatusListener } from './listeners/status.listener'
+import { TaskAttachmentListener } from './listeners/task-attachment.listener'
 import { TaskCommentListener } from './listeners/task-comment.listener'
 import { TaskTemplateListener } from './listeners/task-template.listener'
 import { TaskTimeEntryListener } from './listeners/task-time-entry.listener'
@@ -36,6 +37,7 @@ import { WorkspaceListener } from './listeners/workspace.listener'
     RealtimeService,
     StatusListener,
     TaskListener,
+    TaskAttachmentListener,
     TaskCommentListener,
     TaskTimeEntryListener,
     TaskTimerListener,

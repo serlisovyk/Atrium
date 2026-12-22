@@ -46,6 +46,12 @@ export class FileAssignmentService {
     }
   }
 
+  async markAttached(id: string): Promise<void> {
+    const isMarked = await this.filesRepository.updateAttachedAt(id, new Date())
+
+    if (!isMarked) throw new NotFoundException(FILE_NOT_FOUND_MESSAGE)
+  }
+
   release(id: string): Promise<void> {
     return this.filesRepository.updateReleasedAt(id, new Date())
   }

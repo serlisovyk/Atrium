@@ -38,6 +38,10 @@ import type {
   TaskUpdatedPayload,
 } from '@modules/tracker/tasks'
 import type {
+  TaskAttachmentAddedPayload,
+  TaskAttachmentRemovedPayload,
+} from '@modules/tracker/tasks/attachments'
+import type {
   TaskCommentChangedPayload,
   TaskCommentDeletedPayload,
   TaskCommentMentionedPayload,
@@ -69,6 +73,7 @@ import type {
   SESSION_BUS_EVENT,
   SPRINT_BUS_EVENT,
   STATUS_BUS_EVENT,
+  TASK_ATTACHMENT_BUS_EVENT,
   TASK_BUS_EVENT,
   TASK_COMMENT_BUS_EVENT,
   TASK_TEMPLATE_BUS_EVENT,
@@ -103,6 +108,8 @@ export interface BusEventMap {
   [TASK_TIMER_BUS_EVENT.STARTED]: TaskTimerStartedPayload
   [TASK_TIMER_BUS_EVENT.STOPPED]: TaskTimerStoppedPayload
   [TASK_TIMER_BUS_EVENT.DISCARDED]: TaskTimerDiscardedPayload
+  [TASK_ATTACHMENT_BUS_EVENT.ADDED]: TaskAttachmentAddedPayload
+  [TASK_ATTACHMENT_BUS_EVENT.REMOVED]: TaskAttachmentRemovedPayload
   [TASK_COMMENT_BUS_EVENT.CREATED]: TaskCommentChangedPayload
   [TASK_COMMENT_BUS_EVENT.UPDATED]: TaskCommentChangedPayload
   [TASK_COMMENT_BUS_EVENT.DELETED]: TaskCommentDeletedPayload

@@ -4,7 +4,7 @@ import { toVisibleProjectsWhere } from '@modules/tracker/projects/access'
 import type { WorkspaceContext } from '@modules/workspaces/access'
 import { PrismaService, type Prisma } from '@common/prisma'
 import type { RankedId } from '@shared/sql'
-import { updateTaskRanks } from './tasks.sql'
+import { lockActiveTask, updateTaskRanks } from './tasks.sql'
 import {
   toOpenOrClosedSinceWhere,
   toPagination,
@@ -203,6 +203,10 @@ export class TasksRepository {
       where: { projectId, number, ...ACTIVE_TASK },
       select: TASK_ID_SELECT,
     })
+  }
+
+  lockByNumber(projectId: string, number: number): Promise<TaskIdRow[]> {
+    return this.prisma.db.$queryRaw<TaskIdRow[]>(lockActiveTask(projectId, number))
   }
 
   selectAccessByNumber(

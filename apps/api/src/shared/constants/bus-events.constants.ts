@@ -57,6 +57,11 @@ export const TASK_COMMENT_BUS_EVENT = {
   MENTIONED: 'comment.mentioned',
 } as const
 
+export const TASK_ATTACHMENT_BUS_EVENT = {
+  ADDED: 'attachment.added',
+  REMOVED: 'attachment.removed',
+} as const
+
 export const TASK_BUS_EVENT = {
   CREATED: 'task.created',
   UPDATED: 'task.updated',

@@ -14,6 +14,7 @@ function task(tasks: string, number: number) {
     root: base,
     move: `${base}/move`,
     comments: (id?: string) => item(`${base}/comments`, id),
+    attachments: (id?: string) => item(`${base}/attachments`, id),
     feed: `${base}/feed`,
     links: (id?: string) => item(`${base}/links`, id),
     timeEntries: (id?: string) => item(`${base}/time-entries`, id),

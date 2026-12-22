@@ -13,6 +13,8 @@ import type {
   StatusEvent,
   StatusMovedEvent,
   TaskChangedEvent,
+  TaskAttachmentEvent,
+  TaskAttachmentRemovedEvent,
   TaskCommentDeletedEvent,
   TaskCommentEvent,
   TaskDeletedEvent,
@@ -100,6 +102,8 @@ export interface ProjectEventData {
   [SOCKET_EVENT.COMMENT_CREATED]: EventData<TaskCommentEvent>
   [SOCKET_EVENT.COMMENT_UPDATED]: EventData<TaskCommentEvent>
   [SOCKET_EVENT.COMMENT_DELETED]: EventData<TaskCommentDeletedEvent>
+  [SOCKET_EVENT.ATTACHMENT_ADDED]: EventData<TaskAttachmentEvent>
+  [SOCKET_EVENT.ATTACHMENT_REMOVED]: EventData<TaskAttachmentRemovedEvent>
   [SOCKET_EVENT.TIME_ENTRY_CREATED]: EventData<TimeEntryEvent>
   [SOCKET_EVENT.TIME_ENTRY_UPDATED]: EventData<TimeEntryEvent>
   [SOCKET_EVENT.TIME_ENTRY_DELETED]: EventData<TimeEntryDeletedEvent>

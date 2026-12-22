@@ -45,6 +45,15 @@ export class FilesRepository {
     await this.prisma.db.file.updateMany({ where: { id }, data: { releasedAt } })
   }
 
+  async updateAttachedAt(id: string, attachedAt: Date): Promise<boolean> {
+    const { count } = await this.prisma.db.file.updateMany({
+      where: { id, attachedAt: null },
+      data: { attachedAt },
+    })
+
+    return count > 0
+  }
+
   selectReady(workspaceId: string, ids: string[]): Promise<LinkableFile[]> {
     return this.prisma.db.file.findMany({
       where: { id: { in: ids }, workspaceId, status: FILE_STATUS.READY },

@@ -102,6 +102,17 @@ function applyIconLock({ sql, values }: RawStatement): unknown[] {
     .map(({ iconFileId }) => ({ iconFileId }))
 }
 
+function applyTaskLock({ values }: RawStatement): { id: string }[] {
+  const [projectId, number] = values
+
+  return db.tasks
+    .filter(
+      (task) =>
+        task.projectId === projectId && task.number === number && !task.deletedAt,
+    )
+    .map(({ id }) => ({ id }))
+}
+
 function applyRawQuery(query: unknown): unknown[] {
   if (isRawStatement(query) && query.sql.includes('"avatar_file_id"')) {
     return applyAvatarLock(query)
@@ -109,6 +120,10 @@ function applyRawQuery(query: unknown): unknown[] {
 
   if (isRawStatement(query) && query.sql.includes('"icon_file_id"')) {
     return applyIconLock(query)
+  }
+
+  if (isRawStatement(query) && query.sql.includes('FOR NO KEY UPDATE')) {
+    return applyTaskLock(query)
   }
 
   if (isRawStatement(query) && query.sql.includes('DELETE FROM task_timers')) {
