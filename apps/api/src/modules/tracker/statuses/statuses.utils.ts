@@ -4,8 +4,30 @@ import {
   STATUS_CATEGORY,
   type StatusCategory,
 } from '@atrium/shared'
-import { withInitialRanks } from '@shared/utils'
-import type { MovePlan, RankedStatus, RequiredStatusCounts } from './statuses.types'
+import { toNameKey, withInitialRanks } from '@shared/utils'
+import type {
+  MovePlan,
+  RankedStatus,
+  RequiredStatusCounts,
+  StatusRow,
+} from './statuses.types'
+
+export function filterByName(
+  statuses: readonly StatusRow[],
+  name: string,
+): StatusRow[] {
+  const nameKey = toNameKey(name.trim())
+
+  return statuses.filter((status) => toNameKey(status.name.trim()) === nameKey)
+}
+
+export function getUnknownNameMessage(name: string): string {
+  return `The project has no status named "${name.trim()}"`
+}
+
+export function getAmbiguousNameMessage(name: string): string {
+  return `Several statuses of the project are named "${name.trim()}": rename one of them in the web app`
+}
 
 export function isOpenCategory(category: StatusCategory): boolean {
   const openCategories: readonly StatusCategory[] = OPEN_STATUS_CATEGORIES

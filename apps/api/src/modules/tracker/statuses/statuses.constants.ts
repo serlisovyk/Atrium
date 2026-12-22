@@ -2,6 +2,8 @@ import { STATUS_CATEGORY } from '@atrium/shared'
 
 export const STATUS_NOT_FOUND_MESSAGE = 'Status not found'
 
+export const NO_STATUS_CHANGES_MESSAGE = 'Give a new name, color or category'
+
 export const STATUS_REQUIRED_MESSAGE =
   'A project needs at least one open status and one done status'
 
@@ -9,7 +11,7 @@ export const MOVE_TO_INVALID_MESSAGE =
   'The status to move the tasks to is not another status of this project'
 
 export const MOVE_TO_REQUIRED_MESSAGE =
-  'The status holds tasks: name the status to move them to'
+  'The status holds tasks: name the status to move them to in moveTo'
 
 export const AFTER_INVALID_MESSAGE =
   'The status to put this one after is not another status of this project'

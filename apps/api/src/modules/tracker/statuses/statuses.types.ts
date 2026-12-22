@@ -1,7 +1,12 @@
 import type { z } from 'zod'
 import type { Status, StatusCategory } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
-import type { createStatusToolSchema } from './statuses.schema'
+import type {
+  createStatusToolSchema,
+  deleteStatusToolSchema,
+  reorderStatusToolSchema,
+  updateStatusToolSchema,
+} from './statuses.schema'
 import type {
   MOVE_TARGET_SELECT,
   NEW_TASK_STATUS_SELECT,
@@ -79,3 +84,9 @@ export interface StatusDeletedPayload {
 }
 
 export type CreateStatusToolInput = z.infer<typeof createStatusToolSchema>
+
+export type UpdateStatusToolInput = z.infer<typeof updateStatusToolSchema>
+
+export type ReorderStatusToolInput = z.infer<typeof reorderStatusToolSchema>
+
+export type DeleteStatusToolInput = z.infer<typeof deleteStatusToolSchema>

@@ -28,7 +28,13 @@ import { PrismaService } from '@common/prisma'
 import { STATUS_BUS_EVENT } from '@shared/constants'
 import { withInitialRanks } from '@shared/utils'
 import { StatusesRepository } from './statuses.repository'
-import { hasRequiredStatuses, planMove } from './statuses.utils'
+import {
+  filterByName,
+  getAmbiguousNameMessage,
+  getUnknownNameMessage,
+  hasRequiredStatuses,
+  planMove,
+} from './statuses.utils'
 import {
   AFTER_INVALID_MESSAGE,
   NEW_TASK_CATEGORIES,
@@ -73,6 +79,18 @@ export class StatusesService {
 
   findAll(projectId: string): Promise<StatusRow[]> {
     return this.statusesRepository.selectOfProject(projectId)
+  }
+
+  async findByName(projectId: string, name: string): Promise<StatusRow> {
+    const statuses = await this.findAll(projectId)
+
+    const [status, duplicate] = filterByName(statuses, name)
+
+    if (!status) throw new NotFoundException(getUnknownNameMessage(name))
+
+    if (duplicate) throw new ConflictException(getAmbiguousNameMessage(name))
+
+    return status
   }
 
   findOfProjects(projectIds: readonly string[]): Promise<StatusRow[]> {
