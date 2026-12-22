@@ -7,11 +7,11 @@ files: screenshots, documents, archives.
 
 Under `/api/v1/workspaces/:slug/projects/:key/tasks/:number/attachments`.
 
-| Method and path         | Body         | Answer                | Who                           |
-| ----------------------- | ------------ | --------------------- | ----------------------------- |
-| `GET /`                 | none         | `200` `{attachments}` | everyone who sees the task    |
-| `POST /`                | `{ fileId }` | `201` `{attachment}`  | everyone who may comment      |
-| `DELETE /:attachmentId` | none         | `204`                 | who added it; not a guest too |
+| Method and path         | Body         | Answer                | Who                          |
+| ----------------------- | ------------ | --------------------- | ---------------------------- |
+| `GET /`                 | none         | `200` `{attachments}` | everyone who sees the task   |
+| `POST /`                | `{ fileId }` | `201` `{attachment}`  | everyone who may comment     |
+| `DELETE /:attachmentId` | none         | `204`                 | who added it; all but guests |
 
 "Everyone who may comment" is every role in the projects they see, a guest included. An attachment
 is removed by the person who added it, and by an owner, an admin or a member, whoever added it.

@@ -8,13 +8,18 @@ feature with files adds a purpose there, never a second way of uploading.
 - The type a client declares is a claim: the confirmation checks the size of the object and the
   signature of its content. SVG, HTML and executables are never accepted as types.
 - Images are only PNG, JPEG and WebP and are always re-encoded, so no metadata (EXIF, GPS) is kept,
-  with a limit on the input pixels.
+  with a limit on the input pixels. A picture of an attachment also gets a WebP preview.
 - A text type has no signature to check: only a zero byte in the first 64 KiB refuses it, so its
   content is not proven.
 - A key is built by the server, never holds the name of the client's file, and a `ready` object is
   never overwritten. An answer holds a file id, never a key or a ready URL.
 - A feature takes a file through `files/assignment`, inside a transaction: own, confirmed, of its
   purpose, under a lock of the row. A replaced file is released and never taken again.
+- A guest uploads attachments only, and gets their links only with the attachments of a task they
+  see; the batch route of links stays closed to guests.
+- A removal takes every object of a file (`toObjectKeys`): the upload, the stored one, the preview.
+  An attachment dropped with its task or project keeps `attached_at` and no row: that state alone
+  marks its file for removal.
 - An answer carries `avatarUrl` only beside a person it already shows, and `iconUrl` only on a
   workspace or a project given as an object; MCP results carry neither.
 - An object is found by its row: the row is removed only after the object, and `files` has no

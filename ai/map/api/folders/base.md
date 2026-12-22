@@ -30,6 +30,7 @@ index is `README.md`.
 | `platform/files/assignment/`        | takes a confirmed file for an owner, releases the replaced one                |
 | `platform/files/avatars/`           | `AvatarUrlsService`: the link of the avatar of a person in an answer          |
 | `platform/files/icons/`             | `IconUrlsService`: the link of the icon of a workspace or a project           |
+| `platform/files/attachments/`       | `AttachmentUrlsService`: the link and the preview link of an attachment       |
 | `src/modules/activity/`             | `notifications/` (`queue/`, `preferences/`, `reminders/`), `saved/`           |
 | `prisma/`                           | `schema.prisma`, `models/` (a file per model), `migrations/`                  |
 | `tests/`                            | `e2e/`, `integration/`, `unit/`, helpers in `support/`                        |

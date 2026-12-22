@@ -27,7 +27,8 @@ Each model has one owner, each module one repository; other modules go through i
 | `task`                              | `tracker/tasks`                   | `tasks/{cascade,purge,trash,reports}` (own repos), `search`, `saved` |
 | `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)                 |
 | `taskWatcher`                       | `tasks/watchers`                  |                                                                      |
+| `taskAttachment`                    | `tasks/attachments`               | nested selects: the count of a task, the unused files of `cleanup`   |
 | `taskLink`                          | `tasks/links`                     | `tasks/linking`: the routes and the rules                            |
-| `file`                              | `platform/files` (and `cleanup`)  | nested selects of avatars and of icons                               |
+| `file`                              | `platform/files` (and `cleanup`)  | nested selects of avatars, of icons and of attachments               |
 | `timeEntry`                         | `tracker/time-entries`            | `TasksReadService`, `analytics`, `time-report`: the sums.            |
 | `taskTimer`                         | `tracker/task-timers`             |                                                                      |

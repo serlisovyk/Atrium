@@ -86,12 +86,12 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   `CANNOT_BAN_SELF`, `CANNOT_BAN_SERVER_ADMIN`, `PROJECT_ARCHIVED`, `STATUS_REQUIRED`,
   `INVALID_PARENT`, `PARENT_IN_TRASH`, `INVALID_ASSIGNEE`, `NOT_FOR_SUBTASK`, `SPRINTS_DISABLED`,
   `SPRINT_STATE`, `SPRINT_ALREADY_ACTIVE`, `SAMPLE_KEYS_EXHAUSTED`, `TASK_LINKS_LIMIT`,
-  `TASK_EDIT_CONFLICT`, `LABELS_LIMIT`, `STATUSES_LIMIT`, `SPRINTS_LIMIT`, `TASK_TEMPLATES_LIMIT`,
-  `PROJECT_GUESTS_LIMIT`, `PROJECTS_LIMIT`, `WORKSPACE_MEMBERS_LIMIT`, `NOT_FOUND`, `CONFLICT`,
-  `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`. A new code is added there first. A status
-  has one default code in `STATUS_TO_ERROR_CODE` (`common/errors/errors.constants.ts`); a service
-  that needs another code of the same status passes `code` in the exception's response object, as
-  `INVALID_CREDENTIALS` does for `401`.
+  `TASK_ATTACHMENTS_LIMIT`, `TASK_EDIT_CONFLICT`, `LABELS_LIMIT`, `STATUSES_LIMIT`, `SPRINTS_LIMIT`,
+  `TASK_TEMPLATES_LIMIT`, `PROJECT_GUESTS_LIMIT`, `PROJECTS_LIMIT`, `WORKSPACE_MEMBERS_LIMIT`,
+  `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL`. A new code is
+  added there first. A status has one default code in `STATUS_TO_ERROR_CODE`
+  (`common/errors/errors.constants.ts`); a service that needs another code of the same status passes
+  `code` in the exception's response object, as `INVALID_CREDENTIALS` does for `401`.
 - An archived project is read-only. Every write into a project or its content (tasks, comments,
   time) first calls `ProjectAccessService.findForWrite`: `404` when the caller may not see the
   project, `409` `PROJECT_ARCHIVED` when it is archived. It is a service method, not a guard; reads

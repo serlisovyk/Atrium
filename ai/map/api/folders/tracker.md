@@ -26,6 +26,7 @@ index is `README.md`.
 | `src/modules/tracker/tasks/templates/`      | task templates, a task made from one                             |
 | `src/modules/tracker/tasks/{board,my}/`     | the board (MCP tool), my tasks of a workspace                    |
 | `src/modules/tracker/tasks/comments/`       | comments of a task and their mentions                            |
+| `src/modules/tracker/tasks/attachments/`    | the files of a task: list, add, remove                           |
 | `src/modules/tracker/tasks/feed/`           | the feed of a task: events and comments                          |
 | `src/modules/tracker/tasks/history/`        | `TaskHistoryService`, `TaskHistoryRepository`                    |
 | `src/modules/tracker/tasks/cascade/`        | `TaskCascadeService`: task writes caused by statuses and members |
