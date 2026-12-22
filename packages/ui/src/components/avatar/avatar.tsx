@@ -3,7 +3,9 @@ import styles from './avatar.module.css'
 import { useAvatarImage } from './hooks'
 import { getAvatarTone, getInitials } from './utils'
 
-export function Avatar({ id, name, src, shape = 'circle' }: AvatarProps) {
+export function Avatar(props: AvatarProps) {
+  const { id, name, src, shape = 'circle', size = 'md' } = props
+
   const picture = src ?? undefined
 
   const { status, onLoad, onError } = useAvatarImage(picture)
@@ -17,6 +19,7 @@ export function Avatar({ id, name, src, shape = 'circle' }: AvatarProps) {
       aria-label={name}
       data-tone={tone}
       data-shape={shape}
+      data-size={size}
       data-image={picture && status}
       className={styles.avatar}
     >

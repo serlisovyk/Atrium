@@ -124,3 +124,17 @@ describe('Avatar', () => {
     })
   })
 })
+
+describe('Avatar size', () => {
+  test('is medium by default', () => {
+    render(<Avatar id="u1" name="Anna Smith" />)
+
+    expect(screen.getByRole('img')).toHaveAttribute('data-size', 'md')
+  })
+
+  test.each(['sm', 'lg'] as const)('is %s on request', (size) => {
+    render(<Avatar id="u1" name="Anna Smith" size={size} />)
+
+    expect(screen.getByRole('img')).toHaveAttribute('data-size', size)
+  })
+})

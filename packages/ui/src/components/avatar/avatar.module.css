@@ -19,8 +19,28 @@
     outline-offset: calc(-1 * var(--border-width));
   }
 
+  &[data-size='sm'] {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    font-size: var(--font-size-xs);
+  }
+
+  &[data-size='lg'] {
+    width: var(--avatar-size-lg);
+    height: var(--avatar-size-lg);
+    font-size: var(--font-size-lg);
+  }
+
   &[data-shape='square'] {
     border-radius: var(--radius-sm);
+
+    &[data-size='sm'] {
+      border-radius: calc(var(--radius-sm) / 2);
+    }
+
+    &[data-size='lg'] {
+      border-radius: var(--radius-md);
+    }
   }
 
   &[data-image='loaded'] .initials {

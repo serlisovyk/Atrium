@@ -32,6 +32,18 @@ export function AvatarSection() {
           src={SHOWCASE_BROKEN_IMAGE}
         />
       </ShowcaseExample>
+      <ShowcaseExample title="Sizes: beside a name, in a row, in the settings">
+        <Avatar id="small" name={samples.people[0] ?? ''} size="sm" />
+        <Avatar id="medium" name={samples.people[0] ?? ''} />
+        <Avatar id="large" name={samples.people[0] ?? ''} size="lg" />
+        <Avatar
+          id="large-square"
+          name={samples.options[2] ?? ''}
+          size="lg"
+          shape="square"
+          src={SHOWCASE_AVATAR_IMAGE}
+        />
+      </ShowcaseExample>
       <ShowcaseExample title="Square, for a workspace or a project icon">
         <Avatar id="square" name={samples.options[1] ?? ''} shape="square" />
         <Avatar

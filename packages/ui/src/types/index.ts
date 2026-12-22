@@ -1,4 +1,4 @@
-export type { AvatarShape, AvatarProps } from './avatar.types'
+export type { AvatarShape, AvatarSize, AvatarProps } from './avatar.types'
 export type {
   AvatarImageHandlers,
   AvatarImageState,
