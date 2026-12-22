@@ -79,7 +79,7 @@ spec, a new list is paged through `pagination` of `packages/shared` (`ai/rules/a
 11. **The MCP tools** of the module, when a user does the thing by hand: `<module>.mcp.ts`, a
     provider beside the controller that calls the same service, the user from `getMcpUserId`, and
     `<module>.tools.ts` with one `Tool(...)` decorator per tool (the `scopes` of the module);
-    `account.mcp.ts` is the model, its test is in `tests/e2e/identity/mcp/`. Never what decision
+    `account.mcp.ts` is the model, its test is in the e2e folder of the module. Never what decision
     `mcp-endpoint` forbids.
 12. **Docs**, in the `docs:` commit: the line of the module in `ai/map/api/folders/`, the owner of
     a new model in `ai/map/api/models.md`, the README only for what a user sees

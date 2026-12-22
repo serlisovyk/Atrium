@@ -90,6 +90,8 @@ The contract every endpoint keeps: validation, errors and responses. Why: decisi
   client error the body parser exposes (`413`, `415`), to its code, so an unknown route or a
   malformed body looks the same as any other error. A `4xx` without a code of its own keeps its
   status and gets `BAD_REQUEST`: a client error is never a `500` and never logged as one.
+- A failed MCP tool passes through the filter: the library answers the model with the message of an
+  HTTP exception, and `Internal server error` for anything else, which the filter logs.
 - Anything else is answered as `500` `INTERNAL` with a fixed message: no stack and no original
   message reach the client.
 
