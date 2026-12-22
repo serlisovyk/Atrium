@@ -569,3 +569,5 @@ Read only the plan of the feature you change.
   the two endpoints, `avatarUrl` in every answer, the removal and the sweep, the steps.
 - [Web: the header on a phone](2026-12-22-my-812-web-phone-header.md): MY-812, one menu for the
   preferences, the logo steps back, a second row as the last resort.
+- [Web: the header from 48 rem](2026-12-22-my-834-web-wide-header.md): MY-834, the header measures
+  its content and gives up labels, the word, the length of the names.

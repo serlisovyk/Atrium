@@ -295,3 +295,5 @@ the spec of the feature you change.
   removing it, where `avatarUrl` is answered, the errors, the sweep.
 - [Web: the header on a phone](2026-12-22-my-812-web-phone-header.md): MY-812, the menu of language,
   theme and accessibility, what happens without room.
+- [Web: the header from 48 rem](2026-12-22-my-834-web-wide-header.md): MY-834, what gives way and in
+  what order when the header has no room.
