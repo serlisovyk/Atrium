@@ -563,3 +563,5 @@ Read only the plan of the feature you change.
   presigned GET, the batch endpoint, the removal job, the nightly sweep, the steps.
 - [Automatic accessibility checks](2026-12-22-my-582-a11y-checks.md): MY-582, the JSX accessibility
   lint, axe in the Playwright scenarios, the steps.
+- [A subtask stays in the sprint of its parent](2026-12-22-my-811-api-subtask-sprint.md): MY-811,
+  `null` refused for a subtask, restore and sprint completion keep the sprint, the steps.
