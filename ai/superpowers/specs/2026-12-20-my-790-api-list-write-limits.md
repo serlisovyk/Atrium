@@ -22,8 +22,8 @@ project (MY-738); the board has no cap.
 - Rows of another workspace never count. Access is checked first: `404`, `401` and `403` are as
   before.
 - Deleting a project or removing a member frees a place at once. Reads and the creation of the
-  workspace itself (its owner is the first member) are not limited. `GET /projects` and `GET
-…/members` do not change.
+  workspace itself (its owner is the first member) are not limited. `GET /projects` and
+  `GET …/members` do not change.
 
 ## The board
 

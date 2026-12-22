@@ -1,20 +1,22 @@
 # Skills
 
 Repo-local skill playbooks. Plain Markdown: any AI agent reads them directly. Each file has `name` +
-`description` frontmatter so it maps to a matching skill entry when a tool supports one. A skill is a
-recipe; what must hold is in `ai/rules/`. The other docs are listed in `AGENTS.md`.
+`description` frontmatter so it maps to a matching skill entry when a tool supports one. A skill is
+a recipe; what must hold is in `ai/rules/`. The other docs are listed in `AGENTS.md`.
 
-A playbook is added when a pattern has been built once and will repeat (an API module, a web feature,
-a self-review pass), by the task that repeats or reshapes it, and gets a line here: a link, what the
-playbook walks through and when to open it.
+A playbook is added when a pattern has been built once and will repeat (an API module, a web
+feature, a self-review pass), by the task that repeats or reshapes it, and gets a line here: a link,
+what the playbook walks through and when to open it.
 
 A new playbook comes with its wrapper in the same change: `.claude/skills/<name>/SKILL.md` with the
-same `name` and `description` as the playbook and a one-line body, ``Read `ai/skills/<name>.md` and
-follow it.`` The content stays here; no symlinks (decision
+same `name` and `description` as the playbook and a one-line body,
+``Read `ai/skills/<name>.md` and follow it.`` The content stays here; no symlinks (decision
 `playbooks-in-ai-skills-wrapped-for-claude-code`).
 
-- [`api-repository.md`](api-repository.md): move the Prisma queries of one API module into a repository, behavior unchanged; open it for a "repository in <domain>" task.
-- [`scheduled-job.md`](scheduled-job.md): add a nightly or repeating job to a BullMQ queue; open it for a "scheduled cleanup" or "job" task.
+- [`api-repository.md`](api-repository.md): move the Prisma queries of one API module into a
+  repository, behavior unchanged; open it for a "repository in <domain>" task.
+- [`scheduled-job.md`](scheduled-job.md): add a nightly or repeating job to a BullMQ queue; open it
+  for a "scheduled cleanup" or "job" task.
 - [`web-feature.md`](web-feature.md): a new feature or screen of the web app, from an empty folder
   to a screen checked in the browser; open it for a "new web feature, screen or page" task.
 - [`merge.md`](merge.md): merge an approved task branch, or a Dependabot pull request, into `main`

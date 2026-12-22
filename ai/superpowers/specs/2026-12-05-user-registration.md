@@ -19,10 +19,11 @@ Unknown fields are ignored; a client never sends an id or a timestamp.
 ## Answers
 
 - `201` `{ "user": { "id", "email", "name" } }`: the email as stored (lowercase). No hash.
-- `400` `VALIDATION_FAILED`: a missing field, a malformed body or a value that fails its rule. `details`
-  maps each failed field to its message, for example `{ "password": "Too small: expected string to have >=8 characters" }`.
-- `409` `CONFLICT`: the email is taken, in any letter case. `details` is `{ "email": "Email is already taken" }`.
-  No new error code.
+- `400` `VALIDATION_FAILED`: a missing field, a malformed body or a value that fails its rule.
+  `details` maps each failed field to its message, for example
+  `{ "password": "Too small: expected string to have >=8 characters" }`.
+- `409` `CONFLICT`: the email is taken, in any letter case. `details` is
+  `{ "email": "Email is already taken" }`. No new error code.
 
 Both `details` use the shape of the envelope in `ai/rules/api.md`: a field name (a dotted path when
 nested) and its message, so the web app shows either under the field.
@@ -30,9 +31,8 @@ nested) and its message, so the web app shows either under the field.
 ## Data
 
 A `User` has an id (UUID), a unique email (stored trimmed and lowercase), a name, a password hash
-(argon2) and creation and update dates. The database unique
-constraint is the source of truth: two concurrent registrations of one email give one `201` and one
-`409`.
+(argon2) and creation and update dates. The database unique constraint is the source of truth: two
+concurrent registrations of one email give one `201` and one `409`.
 
 ## Not in this change
 

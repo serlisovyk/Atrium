@@ -22,13 +22,14 @@ The public user, as `register`, `login`, `refresh` and `GET /api/v1/auth/me` ans
 
 ## `GET /api/v1/account`
 
-Behind the guard. `200` `{ user }`, the public user of the token's owner. `401` `UNAUTHORIZED`: no or a
-bad access token, or its user no longer exists. There is no id in the path: only the caller's own data
-can be read.
+Behind the guard. `200` `{ user }`, the public user of the token's owner. `401` `UNAUTHORIZED`: no
+or a bad access token, or its user no longer exists. There is no id in the path: only the caller's
+own data can be read.
 
 ## `PATCH /api/v1/account`
 
-Behind the guard, JSON body, a partial update: any subset of the fields, a missing one stays as it is.
+Behind the guard, JSON body, a partial update: any subset of the fields, a missing one stays as it
+is.
 
 | Field      | Rule                                                    |
 | ---------- | ------------------------------------------------------- |
@@ -38,8 +39,9 @@ Behind the guard, JSON body, a partial update: any subset of the fields, a missi
 
 - `200` `{ user }` with the stored values.
 - `400` `VALIDATION_FAILED`: a value out of its rule (an empty or blank name `REQUIRED`, a name over
-  100 characters `TOO_LONG`, a language or a theme outside the list `INVALID`; `details` maps the field
-  to the code), or a body with none of the three fields: then `details` is absent. Nothing changes.
+  100 characters `TOO_LONG`, a language or a theme outside the list `INVALID`; `details` maps the
+  field to the code), or a body with none of the three fields: then `details` is absent. Nothing
+  changes.
 - `401` `UNAUTHORIZED`: as for `GET`.
 
 Other fields (`email`, `id`, a password hash) are ignored: the email is not changeable here. The

@@ -7,8 +7,7 @@ Spec: `ai/superpowers/specs/2026-12-22-my-701-web-task-edit-conflict.md`.
 ## Author's answers (2026-12-22), final
 
 - The version is sent only for the title and the description.
-- «Зберегти мою версію» repeats with the `updatedAt` of the `409` body, not
-  without a version.
+- «Зберегти мою версію» repeats with the `updatedAt` of the `409` body, not without a version.
 - While the warning is on screen the autosave of that field stands still.
 
 ## Open points, taken here
@@ -16,17 +15,16 @@ Spec: `ai/superpowers/specs/2026-12-22-my-701-web-task-edit-conflict.md`.
 - **Which version is sent.** The caller passes what the person saw: the text the edit started from
   and the `updatedAt` then. At send time, if the task in the cache still holds that text, the newest
   `updatedAt` goes, else the old one. A move or an own save of another field does not give a false
-  `409`; a changed text still does. «Зберегти мою версію» is the same rule with
-  the text and `updatedAt` of the `409`, so it sends exactly that version unless only other things
-  moved since.
+  `409`; a changed text still does. «Зберегти мою версію» is the same rule with the text and
+  `updatedAt` of the `409`, so it sends exactly that version unless only other things moved since.
 - **Order of saves.** A mutation `scope` per project in `useUpdateTaskMutation`. A save with a
   version picks it and patches the cache inside `mutationFn`, which runs when its turn comes;
   `onMutate` runs before the wait and would read a task the previous answer has not reached.
 - **A held field** remembers the text on its way (`sent`): it is the base of the next save.
 - **Drafts** keep the base text and version, else a draft restored after a conflict would be saved
   over the other text by closing the dialog.
-- **Getting the text back** after «Показати нову версію»: a note with a button.
-  The draft alone is reachable only by reopening the dialog, and the next keystroke replaces it.
+- **Getting the text back** after «Показати нову версію»: a note with a button. The draft alone is
+  reachable only by reopening the dialog, and the next keystroke replaces it.
 
 ## Changes
 

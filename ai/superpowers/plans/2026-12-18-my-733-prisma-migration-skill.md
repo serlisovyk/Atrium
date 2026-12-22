@@ -30,8 +30,8 @@ the schema in migrations is `prisma-orm`.
      the schema before the change, so the new migration meets rows.
   3. The integration spec first, then the model in `prisma/models/`, a mirrored enum of
      `packages/shared`, the fake Prisma.
-  4. `prisma migrate dev --create-only --name <what_it_does>`; what to read in the generated SQL
-     (a drop, a rename seen as drop and add, `NOT NULL` without a default, a missing index, the
+  4. `prisma migrate dev --create-only --name <what_it_does>`; what to read in the generated SQL (a
+     drop, a rename seen as drop and add, `NOT NULL` without a default, a missing index, the
      `ON DELETE`, an enum value used in the migration that adds it); hand-written SQL.
   5. The backfill: SQL in the migration, or a script.
   6. Apply on the seeded database, then on an empty one (`migrate reset` of the throwaway only), the
@@ -40,11 +40,11 @@ the schema in migrations is `prisma-orm`.
   7. `prisma generate`, the checks of `AGENTS.md`, the integration suite on the throwaway database.
   8. The commit of the migration, the map of models, the demo seed; stop the containers.
   9. The report: the runs, the drift check, the contract task.
-- **The wrapper** `.claude/skills/prisma-migration/SKILL.md`: the same `name` and `description`,
-  the one-line body. The `description` names the triggers: "change the schema", "add a field",
-  "new table", "new enum value", "migration".
-- **`ai/skills/README.md`**: one line for the playbook, appended after the existing ones (MY-731
-  and MY-732 append theirs after this branch is merged).
+- **The wrapper** `.claude/skills/prisma-migration/SKILL.md`: the same `name` and `description`, the
+  one-line body. The `description` names the triggers: "change the schema", "add a field", "new
+  table", "new enum value", "migration".
+- **`ai/skills/README.md`**: one line for the playbook, appended after the existing ones (MY-731 and
+  MY-732 append theirs after this branch is merged).
 - The Prisma 7 commands were checked against the installed CLI (`migrate dev --help`,
   `migrate diff --help`) and its upgrade notes: `migrate dev` no longer runs `generate` or the seed.
 

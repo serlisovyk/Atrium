@@ -13,8 +13,8 @@ tells the API who is calling.
   lifetime `ACCESS_TOKEN_TTL = '15m'`), like `ConfigModule`. The guard, `Public` and `CurrentUser`
   live in `modules/auth` with the rest of the feature; `AuthModule` registers the guard as
   `APP_GUARD`, and `SystemController` imports `Public` from `@modules/auth`.
-- The API tests are in `apps/api/tests/` by kind: the guard and the service are covered through
-  HTTP in e2e, the database cases in integration.
+- The API tests are in `apps/api/tests/` by kind: the guard and the service are covered through HTTP
+  in e2e, the database cases in integration.
 - The record on token lifetimes, cookies and CSRF is written once, in MY-407. This task fixes only
   the 15-minute lifetime, here and in the spec.
 
@@ -35,10 +35,10 @@ Commits on `my-406-login-access-token`, each test first and committed with its c
    `loginResponseSchema` `{ accessToken, user }`, `meResponseSchema` `{ user }`. Tests: the
    normalization, the password bounds, the hash left out of the user.
 3. **Own error codes.** `ERROR_CODE.INVALID_CREDENTIALS`; `AllExceptionsFilter` prefers the `code`
-   of an exception's response object when it is a known code. Tests: `toExceptionCode` unit tests and
-   the filter through HTTP in e2e.
-4. **`JWT_ACCESS_SECRET`.** A key of the flat env schema, `min(32)`, read as
-   `auth.jwtAccessSecret`; `.env.sample`, the test stubs and CI. Tests: `validateEnv`.
+   of an exception's response object when it is a known code. Tests: `toExceptionCode` unit tests
+   and the filter through HTTP in e2e.
+4. **`JWT_ACCESS_SECRET`.** A key of the flat env schema, `min(32)`, read as `auth.jwtAccessSecret`;
+   `.env.sample`, the test stubs and CI. Tests: `validateEnv`.
 5. **Login.** `common/jwt`: `JwtModule` registers `NestJwtModule` with `getJwtConfig` (secret from
    `getEnv`, `ACCESS_TOKEN_TTL`, `JWT_ALGORITHM`). `AuthService.login` verifies the password, an
    unknown email against a dummy hash computed once at construction, and throws one
@@ -47,9 +47,9 @@ Commits on `my-406-login-access-token`, each test first and committed with its c
    lives 15 minutes, `200`, `400` with details, the OpenAPI document.
 6. **Guard and `/me`.** `AuthGuard` checks the Bearer token and puts `{ id }` on the request;
    `AuthModule` provides it as `APP_GUARD`; `Public` and `CurrentUser`. `GET /auth/me`; `Public` on
-   the system, register and login routes; the bearer scheme in the OpenAPI document. Tests (e2e): no header, other scheme, malformed, expired, wrong
-   secret, other algorithm, valid token, a deleted user, public routes open; integration: the same
-   on PostgreSQL.
+   the system, register and login routes; the bearer scheme in the OpenAPI document. Tests (e2e): no
+   header, other scheme, malformed, expired, wrong secret, other algorithm, valid token, a deleted
+   user, public routes open; integration: the same on PostgreSQL.
 7. **Docs.** `README.md` (features, env, endpoints, error codes), `ai/map.md` (endpoints, env
    variable, folders, trimmed to stay within its limit), `ai/rules/architecture.md` (`common/jwt`,
    the module import rule), `ai/rules/api.md` (own codes) and `ai/rules/security.md` (the guard).

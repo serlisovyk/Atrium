@@ -1,17 +1,17 @@
 # The map is navigation only
 
 MY-725. No spec: no observable behavior changes. The author's decisions (final): a new record
-`map-is-navigation-only` partly supersedes `rules-and-maps-split-into-folders` (the split into folders
-stays; behavior lines leave the map because the map is not their place, not to meet a limit); the old
-record gets the status `partly superseded by <file>`, names the replaced point in its Decision and
-its index line is marked `(partly superseded)` (`only-decisions-in-force`).
+`map-is-navigation-only` partly supersedes `rules-and-maps-split-into-folders` (the split into
+folders stays; behavior lines leave the map because the map is not their place, not to meet a
+limit); the old record gets the status `partly superseded by <file>`, names the replaced point in
+its Decision and its index line is marked `(partly superseded)` (`only-decisions-in-force`).
 
 ## Why
 
 `ai/map.md` calls itself navigation only, and `ai/rules/docs.md` caps a list item at about 150
-characters, yet 44 lines are longer than 200. The web feature maps, `app.md` and `packages.md` retell
-behavior (optimistic updates, drafts, toasts, focus): the code and its tests say it, and it goes stale
-with every task.
+characters, yet 44 lines are longer than 200. The web feature maps, `app.md` and `packages.md`
+retell behavior (optimistic updates, drafts, toasts, focus): the code and its tests say it, and it
+goes stale with every task.
 
 ## What changes
 

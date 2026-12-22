@@ -10,12 +10,12 @@ the HTTP test already proves.
 
 ## Decision
 
-- Every API test lives in `apps/api/tests/`, grouped by kind: `e2e/` (the app built from
-  `AppModule` in-process, Prisma mocked), `integration/` (a real PostgreSQL), `unit/`.
+- Every API test lives in `apps/api/tests/`, grouped by kind: `e2e/` (the app built from `AppModule`
+  in-process, Prisma mocked), `integration/` (a real PostgreSQL), `unit/`.
 - A service, a guard, a filter or a controller is tested through HTTP in e2e. A unit test is for a
   pure function with many cases (`validateEnv`, `toErrorCode`).
-- `apps/web`, `packages/shared` and `packages/ui` keep their tests next to the code: their units
-  are components and functions that a test drives directly.
+- `apps/web`, `packages/shared` and `packages/ui` keep their tests next to the code: their units are
+  components and functions that a test drives directly.
 
 ## Consequences
 

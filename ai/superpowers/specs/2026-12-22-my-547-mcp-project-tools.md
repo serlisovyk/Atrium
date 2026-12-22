@@ -1,15 +1,15 @@
 # MCP tools of projects and project guests
 
-**Behavior change (new MCP tools).** An AI client with a personal access token finds the projects
-of a workspace and their keys, creates, changes, archives and restores a project, and manages its
+**Behavior change (new MCP tools).** An AI client with a personal access token finds the projects of
+a workspace and their keys, creates, changes, archives and restores a project, and manages its
 guests. The endpoint, the token and the errors are those of the MCP endpoint spec
 (`2026-12-21-my-544-api-mcp-endpoint.md`).
 
 ## Tools
 
-`slug` is the workspace slug and `key` the project key; no input takes an id. The result is the
-JSON of the REST answer as one text item; `remove-project-guest` answers no content, as the REST
-`204` does.
+`slug` is the workspace slug and `key` the project key; no input takes an id. The result is the JSON
+of the REST answer as one text item; `remove-project-guest` answers no content, as the REST `204`
+does.
 
 | Tool                   | Scope            | Roles        | Input                  | Hint        |
 | ---------------------- | ---------------- | ------------ | ---------------------- | ----------- |
@@ -34,8 +34,8 @@ JSON of the REST answer as one text item; `remove-project-guest` answers no cont
 
 ## Errors
 
-A tool error (`isError`) carries the message of the service; a token without the scope answers
-HTTP `403`.
+A tool error (`isError`) carries the message of the service; a token without the scope answers HTTP
+`403`.
 
 | Case                                                  | Message                         |
 | ----------------------------------------------------- | ------------------------------- |

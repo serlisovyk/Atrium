@@ -1,11 +1,11 @@
 # The web-feature skill: from an empty folder to a checked screen
 
-**Goal:** MY-732. A new feature or screen of the web app goes through the same steps every time,
-and they are spread over `ai/rules/react/`, `ai/rules/architecture/web-and-boundaries.md`,
+**Goal:** MY-732. A new feature or screen of the web app goes through the same steps every time, and
+they are spread over `ai/rules/react/`, `ai/rules/architecture/web-and-boundaries.md`,
 `ai/rules/css.md`, `ai/rules/i18n.md` and the decision records: an agent gathers them from the code
-of neighbouring features and misses one or another. A playbook lists the path in order and links
-to the rule of each step instead of restating it. Docs only: no code, no spec (no observable
-behavior changes).
+of neighbouring features and misses one or another. A playbook lists the path in order and links to
+the rule of each step instead of restating it. Docs only: no code, no spec (no observable behavior
+changes).
 
 **Decisions:** none new. The playbook mechanism is `playbooks-in-ai-skills-wrapped-for-claude-code`;
 the steps lean on `hooks-return-ispending`, `query-client-defaults`, `events-invalidate-the-cache`,
@@ -18,8 +18,7 @@ the steps lean on `hooks-return-ispending`, `query-client-defaults`, `events-inv
 2. The i18n rule exists (`ai/rules/i18n.md`, MY-728): the skill links to it.
 3. The manual check: walk the skill "on paper" over the web part of `saved` and list what the skill
    would miss or where it disagrees with the code. That code is not changed.
-4. The merge order of the batch: MY-733 → MY-731 → MY-732; the shared file is
-   `ai/skills/README.md`.
+4. The merge order of the batch: MY-733 → MY-731 → MY-732; the shared file is `ai/skills/README.md`.
 
 ## The samples
 
@@ -49,8 +48,8 @@ the steps lean on `hooks-return-ispending`, `query-client-defaults`, `events-inv
   and the nav link, the screen with pending, error and empty states on `@atrium/ui`, the form
   through `Form`, the key in `SHORTCUTS` and the palette, the help section, the map row, the check
   in the browser (desktop and 390 px, keyboard and mouse, both schemes).
-- Each step names its sample and links to its rule; no rule is restated. A step the feature does
-  not need is skipped.
+- Each step names its sample and links to its rule; no rule is restated. A step the feature does not
+  need is skipped.
 - Size: about the size of the other playbooks (about 60 lines), prose wrapped at 100 columns.
 
 ## Steps (each is a commit)

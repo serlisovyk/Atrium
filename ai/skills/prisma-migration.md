@@ -24,12 +24,13 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
    migration. What the migration touches and the sample lacks, it needs for itself: insert those
    rows by SQL on the throwaway database. The migration then meets rows, not empty tables.
 3. **The test, then the model.** The integration spec of the feature that needs the new shape comes
-   first and fails (`ai/rules/testing/`). Then edit `prisma/models/<group>/<model>.prisma`, or add a file
-   for a new model with its relation on both sides. An enum that `packages/shared` mirrors
-   (`NOTIFICATION_TYPE`) changes there too, with its schema spec. A new model or relation
-   updates the fake Prisma (`tests/support/fake-prisma/`): the config in `schema/`, the row in `store.ts`,
-   a delegate in `index.ts`, one row per relation in `cascade.ts` with its `onDelete`; a model it should not
-   hold goes into the list of `cascade.spec.ts`, which fails until one of the two is done.
+   first and fails (`ai/rules/testing/`). Then edit `prisma/models/<group>/<model>.prisma`, or add a
+   file for a new model with its relation on both sides. An enum that `packages/shared` mirrors
+   (`NOTIFICATION_TYPE`) changes there too, with its schema spec. A new model or relation updates
+   the fake Prisma (`tests/support/fake-prisma/`): the config in `schema/`, the row in `store.ts`, a
+   delegate in `index.ts`, one row per relation in `cascade.ts` with its `onDelete`; a model it
+   should not hold goes into the list of `cascade.spec.ts`, which fails until one of the two is
+   done.
 4. **Create the migration, do not apply it.** `prisma migrate dev --create-only --name <name>`, the
    name by the rule. A migration whose SQL is written by hand starts the same way, so its folder
    carries the real time; a folder is never made by hand. Read the whole `migration.sql`:
@@ -47,11 +48,10 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
    like `create_task_watchers`: only the rows the new shape covers, filtered by the same access the
    code applies, correct on any data. A script backfill (step 1) has run on every database before
    the contract task starts.
-6. **Run it on data, then on nothing.** `prisma migrate dev` applies the file to the database
-   with rows. A failure here is what the step is for: fix the SQL, start a new container and repeat
-   from step 2. Then `prisma migrate reset --force` (the throwaway database only) replays every
-   migration on an empty database. Last, the schema
-   and the migrations agree when this exits with `0`:
+6. **Run it on data, then on nothing.** `prisma migrate dev` applies the file to the database with
+   rows. A failure here is what the step is for: fix the SQL, start a new container and repeat from
+   step 2. Then `prisma migrate reset --force` (the throwaway database only) replays every migration
+   on an empty database. Last, the schema and the migrations agree when this exits with `0`:
    `prisma migrate diff --from-config-datasource --to-schema prisma --exit-code`.
 7. **The client and the tests.** `prisma generate`: the `migrate dev` of Prisma 7 does not run it.
    Then the checks of `AGENTS.md` and `test:integration` on the throwaway database
@@ -60,5 +60,5 @@ set in the shell, where it wins over `apps/api/.env` (`apps/api/README.md`).
    code and the tests that need them. After a rebase onto a `main` that got a migration of its own,
    repeat step 6 on a new container. The map of models (`ai/map/api/models.md`) changes when a model
    is added or removed or changes its owner. Stop the containers.
-9. **Report** which migrations ran on the database with rows and on the empty one, the drift check, the
-   integration run and the contract task, if there is one.
+9. **Report** which migrations ran on the database with rows and on the empty one, the drift check,
+   the integration run and the contract task, if there is one.

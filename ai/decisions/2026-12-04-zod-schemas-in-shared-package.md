@@ -25,5 +25,5 @@ tool.
   (`ai/rules/architecture/`).
 - An answer of the API that does not match its schema is an error on the web side, not silently
   accepted data.
-- Rejected: `class-validator` DTOs in the API with separate validation in the forms (two descriptions
-  of one shape that drift apart). No second validation library (`ai/rules/scope.md`).
+- Rejected: `class-validator` DTOs in the API with separate validation in the forms (two
+  descriptions of one shape that drift apart). No second validation library (`ai/rules/scope.md`).

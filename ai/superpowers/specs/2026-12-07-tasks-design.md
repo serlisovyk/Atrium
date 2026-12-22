@@ -13,10 +13,10 @@ projects; a project holds tasks on a kanban board and in a list; a team that wor
 them with story points, tracks the time it spends and sees its velocity and burndown. Every change
 reaches everyone looking at the same project at once.
 
-It serves the portfolio (drag-and-drop, optimistic updates, real-time sync, own charts) and the thesis
-(system and database structure, access control per project). It is also the base of the personal
-planner of phase 4: the planner places a person's tasks by their time estimate, deadline and priority,
-and needs to know when a task is done.
+It serves the portfolio (drag-and-drop, optimistic updates, real-time sync, own charts) and the
+thesis (system and database structure, access control per project). It is also the base of the
+personal planner of phase 4: the planner places a person's tasks by their time estimate, deadline
+and priority, and needs to know when a task is done.
 
 One phase, not split into a core and a scrum part **[author]**.
 
@@ -52,8 +52,8 @@ One phase, not split into a core and a scrum part **[author]**.
 
 ## Constraints
 
-- About 15 hours a week; the phase is about 100 hours and aims at 2027-02-07. If the stages do not fit,
-  the date moves and the order and the scope stay.
+- About 15 hours a week; the phase is about 100 hours and aims at 2027-02-07. If the stages do not
+  fit, the date moves and the order and the scope stay.
 - The rules of `ai/rules/` hold: isolation answers `404` for what the person may not see, the error
   envelope, zod contracts in `@atrium/shared`, the API layout, TDD.
 - The interface is Ukrainian first, English second.
@@ -74,8 +74,8 @@ WebSocket (reconnect, rooms and acknowledgements written by hand) and server-sen
 presence would need a second channel).
 
 Task description **[author]**: a textarea with a preview tab now, rendered by `react-markdown` (no
-raw HTML, safe by default); CodeMirror replaces the textarea in phase 5, and documents and chat reuse
-the same renderer. Rejected: CodeMirror now (phase 5 work done early, for one field).
+raw HTML, safe by default); CodeMirror replaces the textarea in phase 5, and documents and chat
+reuse the same renderer. Rejected: CodeMirror now (phase 5 work done early, for one field).
 
 Sprints **[author]**: inside a project, switched on in its settings; a project without sprints is a
 plain board. Rejected: sprints across a workspace (a team spread over projects is rare here, and a
@@ -83,13 +83,14 @@ sprint board would mix statuses of different projects).
 
 Charts **[author]**: velocity and burndown drawn as own SVG components, no chart library.
 
-Drag-and-drop **[author]**: dnd-kit, with its keyboard sensor. Order: own fractional index strings in
-`@atrium/shared`, written test-first.
+Drag-and-drop **[author]**: dnd-kit, with its keyboard sensor. Order: own fractional index strings
+in `@atrium/shared`, written test-first.
 
 ## Stages
 
-In this order; each ends shown in the browser. Each stage is a Linear milestone holding small issues,
-one branch each (decision `small-issues-one-branch`); each issue gets its plan when it starts.
+In this order; each ends shown in the browser. Each stage is a Linear milestone holding small
+issues, one branch each (decision `small-issues-one-branch`); each issue gets its plan when it
+starts.
 
 | #   | Stage                        | Shown at the end                                                             |
 | --- | ---------------------------- | ---------------------------------------------------------------------------- |
@@ -110,18 +111,18 @@ start in stage 12 for what exists by then; each later stage sends the events of 
 ## Projects
 
 - A project lives in one workspace: a name, a key, an optional description **[author]**.
-- The key is 2 to 5 Latin capital letters, unique in the workspace, suggested from the name and fixed
-  after creation, so `WEB-12` never changes its meaning **[proposed]**.
-- Owner, admin and member see every project of the workspace. A guest sees only the projects they were
-  added to; any other project answers `404` **[author]**.
+- The key is 2 to 5 Latin capital letters, unique in the workspace, suggested from the name and
+  fixed after creation, so `WEB-12` never changes its meaning **[proposed]**.
+- Owner, admin and member see every project of the workspace. A guest sees only the projects they
+  were added to; any other project answers `404` **[author]**.
 - Guests come into the workspace by the invite links of phase 2, unchanged; a project's settings add
-  and remove the workspace's guests. Inside a project a guest sees all of it: tasks, comments, history,
-  time totals **[proposed]**.
+  and remove the workspace's guests. Inside a project a guest sees all of it: tasks, comments,
+  history, time totals **[proposed]**.
 - Archive hides a project from the sidebar and makes it read-only for everyone: no task changes,
   comments or time entries; a running timer on its task stops and saves; its tasks leave "My tasks".
-  It stays in the projects list under "Archived", guests added to it still see it, and owner or admin
-  can restore it. Delete removes it with everything in it, confirmed by typing the name; its key is
-  free again **[proposed]**.
+  It stays in the projects list under "Archived", guests added to it still see it, and owner or
+  admin can restore it. Delete removes it with everything in it, confirmed by typing the name; its
+  key is free again **[proposed]**.
 - Creating a project gives it the default statuses; the creator may copy the statuses and labels of
   another project of the workspace, archived ones included, once at creation **[author]**.
 - The sidebar gets a "Projects" section with the active projects; the "Tasks" coming-soon item goes.
@@ -134,8 +135,8 @@ start in stage 12 for what exists by then; each later stage sends the events of 
   canceled **[author]**.
 - A new project gets Backlog · To do · In progress · Review · Done · Canceled, in those categories
   (Review is started).
-- Statuses can be renamed, added, reordered and deleted. Deleting a status that holds tasks asks where
-  to move them. A project always keeps at least one not-done status and one done status
+- Statuses can be renamed, added, reordered and deleted. Deleting a status that holds tasks asks
+  where to move them. A project always keeps at least one not-done status and one done status
   **[proposed]**.
 - A new task gets the first status of the backlog or unstarted category.
 
@@ -150,8 +151,8 @@ start in stage 12 for what exists by then; each later stage sends the events of 
 - A subtask is a task with a parent in the same project; one level only: a subtask has no subtasks.
   The parent shows its progress as done subtasks out of all **[author]**.
 - Points are set on top-level tasks only; a subtask follows its parent's sprint **[proposed]**.
-- A subtask has its own status and assignee and is a card of its own on the board, in the list and in
-  "My tasks", marked with its parent's key; moving the parent to done does not touch the subtasks
+- A subtask has its own status and assignee and is a card of its own on the board, in the list and
+  in "My tasks", marked with its parent's key; moving the parent to done does not touch the subtasks
   **[proposed]**.
 - A task keeps who created it; the rights of the roles table read the creator and the assignee of
   the task itself, a subtask included.
@@ -164,14 +165,14 @@ start in stage 12 for what exists by then; each later stage sends the events of 
 
 ## Board
 
-- One column per status, in the status order; cards ordered inside a column by a fractional index.
-  A task has one rank in its project: the board, the backlog and a sprint all sort by it, so a task
+- One column per status, in the status order; cards ordered inside a column by a fractional index. A
+  task has one rank in its project: the board, the backlog and a sprint all sort by it, so a task
   keeps its place when it moves between the backlog and a sprint **[proposed]**.
 - Cards move inside and between columns by mouse, touch and keyboard; columns reorder the same way.
-- A move is applied at once on the client and sent to the server; a refused move returns the card with
-  a toast.
-- With sprints on, the board shows the active sprint; without them, all tasks. Done and canceled tasks
-  closed more than 14 days ago leave the board and stay in the list **[proposed]**.
+- A move is applied at once on the client and sent to the server; a refused move returns the card
+  with a toast.
+- With sprints on, the board shows the active sprint; without them, all tasks. Done and canceled
+  tasks closed more than 14 days ago leave the board and stay in the list **[proposed]**.
 - A card shows the key, the title, the assignee, the priority, the deadline, the labels, the points
   and the subtask progress, as space allows.
 
@@ -180,8 +181,8 @@ start in stage 12 for what exists by then; each later stage sends the events of 
 - One Socket.IO connection per tab, authenticated by the access token on the handshake; an expired
   token reconnects with a fresh one.
 - Rooms: a project room joined while a project is open, a workspace room, a personal room. Joining a
-  room checks the same access as the API; a removed member or a guest removed from a project is taken
-  out of its rooms at once and the web app leaves the page with a toast.
+  room checks the same access as the API; a removed member or a guest removed from a project is
+  taken out of its rooms at once and the web app leaves the page with a toast.
 - After a write is saved, the server sends an event to the room; the web app patches or invalidates
   the TanStack Query cache. The tab that made the change ignores its own echo.
 - Presence: the avatars of the people who have the project open, on the board and the list.
@@ -193,15 +194,16 @@ start in stage 12 for what exists by then; each later stage sends the events of 
 - Labels belong to a project: a name and a colour from a fixed palette that keeps contrast in both
   themes. A task has any number of labels.
 - The history of a task lists who changed what and when: created, status, assignee, priority,
-  deadline, estimate, points, sprint, parent, labels, title, description (without a diff). It is shown
-  with the comments in one timeline in the task dialog.
+  deadline, estimate, points, sprint, parent, labels, title, description (without a diff). It is
+  shown with the comments in one timeline in the task dialog.
 
 ## List and filters
 
-- A table of the project's tasks: key, title, status, assignee, priority, deadline, estimate, points,
-  sprint, labels; sortable by any of them.
-- Filters: status or category, assignee, label, priority, sprint, deadline (overdue, this week, none);
-  a text search by title and key. Filters and sorting live in the address, validated by a zod schema.
+- A table of the project's tasks: key, title, status, assignee, priority, deadline, estimate,
+  points, sprint, labels; sortable by any of them.
+- Filters: status or category, assignee, label, priority, sprint, deadline (overdue, this week,
+  none); a text search by title and key. Filters and sorting live in the address, validated by a zod
+  schema.
 - Filtering and paging happen on the server.
 - "My tasks" in the workspace sidebar: the person's tasks across the projects of the workspace,
   grouped by status category.
@@ -234,8 +236,8 @@ start in stage 12 for what exists by then; each later stage sends the events of 
   Time can be logged on a task of a completed sprint, not on a task of an archived project. The
   running timer is a row on the server with its start time, so every tab and device shows it
   **[proposed]**.
-- Dates (deadline, entry date, "overdue", "this week", the days of the burndown) are calendar dates in
-  the browser's time zone; phase 4 brings a time zone on the account **[proposed]**.
+- Dates (deadline, entry date, "overdue", "this week", the days of the burndown) are calendar dates
+  in the browser's time zone; phase 4 brings a time zone on the account **[proposed]**.
 - The task shows spent against estimate. The sprint report shows time per person and for the team
   within the sprint dates on the sprint's tasks.
 - Totals per task are seen by everyone who sees the task; time per person is seen by owner and admin
@@ -273,8 +275,8 @@ app hides what a role cannot do.
 - Test-first for every service, guard, hook and component; the fractional index and the estimate
   parser as pure functions with their edge cases.
 - API integration tests on Postgres and Redis: a stranger and a guest not added get `404`; a guest's
-  limits; status deletion with tasks; sprint completion carry-over; a socket cannot join a room it may
-  not see; a removed member is taken out of rooms.
+  limits; status deletion with tasks; sprint completion carry-over; a socket cannot join a room it
+  may not see; a removed member is taken out of rooms.
 - Playwright: moving a card on the board, seen in a second browser context.
 
 ## Left to the builder

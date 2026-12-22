@@ -38,7 +38,8 @@
 | `ranks`          | fractional ranks (`rankBetween`, `initialRanks`)                      |
 
 - `tsconfig.json` `paths`: `@/*` is the package's own `src`; each app repeats it to typecheck.
-- `vite.config.ts`: the library build, one file `dist/index.js`; `package.json` `exports` point there.
+- `vite.config.ts`: the library build, one file `dist/index.js`; `package.json` `exports` point
+  there.
 
 ## UI package (`packages/ui`)
 
@@ -56,7 +57,8 @@ router, query or `@atrium/shared`. Icons: `lucide-react`.
 
 Components, by role:
 
-- Actions and display: `button`, `badge`, `card`, `avatar`, `avatar-stack`, `label-chip`, `highlight`.
+- Actions and display: `button`, `badge`, `card`, `avatar`, `avatar-stack`, `label-chip`,
+  `highlight`.
 - Feedback: `spinner`, `skeleton`, `skeleton-list`, `empty-state`, `load-error`, `toast`, `tooltip`.
 - Layout and overlays: `dialog`, `confirm-dialog`, `menu`, `popover-chip`, `scroll-table`,
   `segmented-switch`, `switch`, `visually-hidden`.

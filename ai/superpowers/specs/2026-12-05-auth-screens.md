@@ -9,8 +9,9 @@ user, the return to the original address and the logout button are MY-412.
 
 ## Field error codes (API contract)
 
-`details` of an error answer maps a field name (a dotted path when nested) to **one code**, the first
-issue of that field, instead of English text. The codes are `FIELD_ERROR_CODE` of `@atrium/shared`:
+`details` of an error answer maps a field name (a dotted path when nested) to **one code**, the
+first issue of that field, instead of English text. The codes are `FIELD_ERROR_CODE` of
+`@atrium/shared`:
 
 | Code            | Meaning                                                           |
 | --------------- | ----------------------------------------------------------------- |
@@ -32,10 +33,10 @@ issue of that field, instead of English text. The codes are `FIELD_ERROR_CODE` o
 
 ## Screens
 
-`/login` and `/register` are outside the shell: no header, no sidebar. A centered card holds the name
-Atrium, a title (the one `h1`), the form and a link to the other screen. The language and the theme
-menus of the header sit in the top corner of the page. The card works from 320 px wide, in both
-themes.
+`/login` and `/register` are outside the shell: no header, no sidebar. A centered card holds the
+name Atrium, a title (the one `h1`), the form and a link to the other screen. The language and the
+theme menus of the header sit in the top corner of the page. The card works from 320 px wide, in
+both themes.
 
 | Screen   | Fields                                                             | Button   |
 | -------- | ------------------------------------------------------------------ | -------- |
@@ -46,12 +47,12 @@ themes.
   hint. Autocomplete: login `email` and `current-password`; registration `name`, `email` and
   `new-password`.
 - The form is checked in the browser by the schema of the request (`loginRequestSchema`,
-  `registerRequestSchema`) on submit; nothing is sent while a field is invalid. Fields are re-checked
-  on change after the first submit. The first invalid field gets the focus.
+  `registerRequestSchema`) on submit; nothing is sent while a field is invalid. Fields are
+  re-checked on change after the first submit. The first invalid field gets the focus.
 - A field error shows under its field, in the current language, and is announced.
 - The server's `details` show at their own fields in the same way.
-- After a success, the app opens the home page `/`. No redirect for a signed-in visitor and no return
-  to the original address.
+- After a success, the app opens the home page `/`. No redirect for a signed-in visitor and no
+  return to the original address.
 
 ## Errors of a submit
 
@@ -62,18 +63,18 @@ themes.
 | `429` `TOO_MANY_REQUESTS`                   | an alert: too many attempts, try later                    |
 | network error, `5xx`, any unparsable answer | an alert: something went wrong, try again                 |
 
-The alert has `role="alert"` and is cleared when the next submit starts. An error without a
-parsable body is the general one.
+The alert has `role="alert"` and is cleared when the next submit starts. An error without a parsable
+body is the general one.
 
 ## While the request runs
 
-The submit button is disabled and shows a spinner; the form ignores a second submit (a click, Enter),
-so one request is sent.
+The submit button is disabled and shows a spinner; the form ignores a second submit (a click,
+Enter), so one request is sent.
 
 ## Translation
 
-Every string is a key in both locales (`uk` primary, `en`): titles, labels, buttons, links, the hint,
-the three alerts and each field error code. A field error is `errors.field.<code>`.
+Every string is a key in both locales (`uk` primary, `en`): titles, labels, buttons, links, the
+hint, the three alerts and each field error code. A field error is `errors.field.<code>`.
 
 ## Not in this change
 

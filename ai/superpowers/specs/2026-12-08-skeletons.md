@@ -1,16 +1,16 @@
 # Skeletons instead of spinners in lists
 
-Spec for MY-485: while a list loads, the screen shows grey placeholders of the shape of its rows, not a
-spinner, so the layout does not jump when the data arrives.
+Spec for MY-485: while a list loads, the screen shows grey placeholders of the shape of its rows,
+not a spinner, so the layout does not jump when the data arrives.
 
 ## Skeleton
 
 - A placeholder is grey and pulses; under `prefers-reduced-motion: reduce` it does not pulse.
-- Three shapes: a line (one line of text), a circle (the size of an avatar) and a block (the height of a
-  compact control). A line is as tall as the line of text it stands for.
-- A placeholder is hidden from assistive technology. The group of placeholders is one `status` named with
-  the loading label of the screen (the same labels as the spinner had) and marked `aria-busy`, so a screen
-  reader hears the label once, not the placeholders.
+- Three shapes: a line (one line of text), a circle (the size of an avatar) and a block (the height
+  of a compact control). A line is as tall as the line of text it stands for.
+- A placeholder is hidden from assistive technology. The group of placeholders is one `status` named
+  with the loading label of the screen (the same labels as the spinner had) and marked `aria-busy`,
+  so a screen reader hears the label once, not the placeholders.
 
 ## Where it shows
 
@@ -30,5 +30,5 @@ spinner, so the layout does not jump when the data arrives.
 
 ## Stays a spinner
 
-Where the content has no shape: the submit button, the link and invite checks (`invite`, password reset),
-the profile section, the project list and the members of the transfer dialog.
+Where the content has no shape: the submit button, the link and invite checks (`invite`, password
+reset), the profile section, the project list and the members of the transfer dialog.

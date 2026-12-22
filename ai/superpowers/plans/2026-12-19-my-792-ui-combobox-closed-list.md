@@ -9,14 +9,15 @@ chose the first option of the closed task list instead of submitting the form.
 browser rule `[popover]:not(:popover-open) { display: none }`, so the closed list (`opacity: 0`)
 stays in the layout over the controls beneath it and `elementFromPoint` returns its `li`.
 `multi-select-field.module.css`, `menu`, `date-field`, `tooltip`, `popover-chip` and the filters
-panel keep `display` off the base rule and are not affected. `mention-suggestions` (`popover="manual"`, no animation) has a base
-`display: grid` too: mounted only while open, but it breaks the rule below, so it is fixed the same way (orchestrator review).
+panel keep `display` off the base rule and are not affected. `mention-suggestions`
+(`popover="manual"`, no animation) has a base `display: grid` too: mounted only while open, but it
+breaks the rule below, so it is fixed the same way (orchestrator review).
 
 ## Decision (the author, 2026-12-19)
 
 `display: grid` moves to `&:popover-open` of the combobox list; the base rule keeps the closed look
-(`opacity: 0`, `scale`) and `display … allow-discrete` in the `transition`, so the browser rule hides
-the list once the exit ends and the animation (`@starting-style`) is the same. Not
+(`opacity: 0`, `scale`) and `display … allow-discrete` in the `transition`, so the browser rule
+hides the list once the exit ends and the animation (`@starting-style`) is the same. Not
 `pointer-events: none`: it hides the symptom while the closed list stays in the layout.
 
 ## Test
@@ -31,7 +32,8 @@ pick) and `elementFromPoint` at the button.
 
 ## Changes
 
-1. `combobox-field.module.css` and `mention-suggestions.module.css`: `display: grid` from the base `.list` to `&:popover-open`.
+1. `combobox-field.module.css` and `mention-suggestions.module.css`: `display: grid` from the base
+   `.list` to `&:popover-open`.
 2. `popover-display.spec.ts` in `packages/ui/src/styles`, next to `tokens.spec.ts`: the check above.
 3. `ai/rules/css.md`: one line, a popover's `display` only in its open state.
 

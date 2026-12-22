@@ -38,7 +38,8 @@ does not: `ai/rules/docs.md`.
 | `ai/superpowers/`                                    | the archive of plans and specs                         |
 | `.claude/skills/`                                    | a thin Claude Code skill per playbook of `ai/skills/`  |
 
-Git-ignored: `.claude/worktrees/`, `.claude/settings.local.json`, `.superpowers/`, `.playwright-mcp/`.
+Git-ignored: `.claude/worktrees/`, `.claude/settings.local.json`, `.superpowers/`,
+`.playwright-mcp/`.
 
 ## Packages
 
@@ -69,6 +70,7 @@ git-ignored. The API reads them through `getEnv(configService, 'app.port')`.
 
 ## Not in this project
 
-- A server-rendering framework, a backend-as-a-service, GraphQL or tRPC, a task runner: `ai/rules/scope.md`.
+- A server-rendering framework, a backend-as-a-service, GraphQL or tRPC, a task runner:
+  `ai/rules/scope.md`.
 - A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS.
 - Offline mode, a mobile app, a WYSIWYG editor; a public demo before phase 6.

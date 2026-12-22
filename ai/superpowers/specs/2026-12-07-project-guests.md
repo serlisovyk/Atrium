@@ -14,16 +14,16 @@ the endpoints of a project itself are in `2026-12-07-api-projects.md`.
 
 ## Visibility for a guest
 
-- `GET /api/v1/workspaces/:slug/projects` lists only the projects the caller was added to, oldest first,
-  active and archived together; a guest in no project gets an empty list.
+- `GET /api/v1/workspaces/:slug/projects` lists only the projects the caller was added to, oldest
+  first, active and archived together; a guest in no project gets an empty list.
 - `GET .../projects/:key` opens one of them; any other key, existing or not, is `404`.
-- The guest rows go with their project (a deleted project) and with the membership (the guest left, was
-  removed or the workspace was deleted), so the project answers `404` right after.
+- The guest rows go with their project (a deleted project) and with the membership (the guest left,
+  was removed or the workspace was deleted), so the project answers `404` right after.
 
 ## Role changes
 
-- Promoting a guest (to `member`, `admin` or by the ownership transfer to `owner`) deletes their guest
-  rows in the same transaction: a former guest holds no leftovers.
+- Promoting a guest (to `member`, `admin` or by the ownership transfer to `owner`) deletes their
+  guest rows in the same transaction: a former guest holds no leftovers.
 - Demoting a member to `guest` starts them with no projects: they see none until added.
 
 ## `GET /api/v1/workspaces/:slug/projects/:key/guests`
@@ -38,8 +38,8 @@ Owner and admin. Body `{ userId }`; `201` `{ guest }` (the same shape).
 - A user who is not a member of the workspace: `404`, as for a member route.
 - A member whose role is not `guest`: `422` `NOT_A_GUEST`, new in `ERROR_CODE`.
 - A guest already in the project: `409` `CONFLICT`; nothing is stored twice.
-- `project_guest_added` is written to the workspace audit log in the same transaction: `targetId` is the
-  guest, `details` `{ projectId, name, key }`.
+- `project_guest_added` is written to the workspace audit log in the same transaction: `targetId` is
+  the guest, `details` `{ projectId, name, key }`.
 
 ## `DELETE /api/v1/workspaces/:slug/projects/:key/guests/:userId`
 

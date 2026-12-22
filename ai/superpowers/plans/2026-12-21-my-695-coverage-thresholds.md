@@ -37,13 +37,13 @@ spec: the product does not change.
 
 1. **Thresholds.** `coverage.thresholds` in the `vitest.config` of each package. The `include` and
    `exclude` lists stay as they are: they already leave out specs, test helpers, `main.ts`, the
-   generated Prisma client and the generated route tree. Add `'src/**/*.d.ts'` to the `exclude` of
-   a package that has such a file, if the report counts it. The `text-summary` reporter stays, so
-   the report is in the CI log.
+   generated Prisma client and the generated route tree. Add `'src/**/*.d.ts'` to the `exclude` of a
+   package that has such a file, if the report counts it. The `text-summary` reporter stays, so the
+   report is in the CI log.
 2. **`verify:full`.** `buildTestStep` with `full: true` runs `pnpm test:coverage` instead of
    `pnpm test`; the detail says "with coverage thresholds". The root `test:coverage` also runs
-   `test:scripts`, as `test` does, so one command covers packages and scripts. `pnpm verify`
-   (the changed packages only, or everything on a root config change) stays on `pnpm test`.
+   `test:scripts`, as `test` does, so one command covers packages and scripts. `pnpm verify` (the
+   changed packages only, or everything on a root config change) stays on `pnpm test`.
 3. **CI.** The `check` job runs `pnpm test:coverage` instead of `pnpm test`. A threshold miss fails
    the job and the report is in the log.
 4. **Docs.** `ai/rules/testing/structure-and-mocking.md` ("Coverage"): the thresholds; they rise
@@ -59,5 +59,5 @@ spec: the product does not change.
    step, checked by running `pnpm test:coverage` on each package.
 3. One `docs:` commit.
 4. Check: `pnpm verify`, `pnpm verify:full`; the gate proved on a throwaway commit that deletes the
-   specs of one `packages/shared` folder (`verify:full` red on the threshold); drop it; `pnpm
-verify` green last.
+   specs of one `packages/shared` folder (`verify:full` red on the threshold); drop it;
+   `pnpm verify` green last.

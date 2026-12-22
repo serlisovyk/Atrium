@@ -4,8 +4,8 @@ Date: 2026-12-18 · Status: accepted
 
 ## Context
 
-`pnpm demo:seed` was about 4 000 lines of code plus 1 200 of tests: a runner, a scenario per area,
-a virtual clock and a repository that moved the dates of the demo rows into the past. It was needed
+`pnpm demo:seed` was about 4 000 lines of code plus 1 200 of tests: a runner, a scenario per area, a
+virtual clock and a repository that moved the dates of the demo rows into the past. It was needed
 once or twice for a showing, yet every module had to extend it, and it asked for service methods
 that nothing else called (cleanups by email suffix, slug prefix, workspace, a queue idle wait).
 

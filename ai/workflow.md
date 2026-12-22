@@ -49,8 +49,8 @@ moved; a _planned_ mark replaced by what was built); `ai/rules/*`, `ai/skills/*`
 
 ## 8. Verify
 
-- `pnpm verify` (`AGENTS.md`) runs **once**, last, after the fixes of steps 9–10;
-  an edit after it means one more run (decision `full-chain-once-one-review`). Changed behavior has a test.
+- `pnpm verify` (`AGENTS.md`) runs **once**, last, after the fixes of steps 9–10; an edit after it
+  means one more run (decision `full-chain-once-one-review`). Changed behavior has a test.
 - An API change: `test:integration:affected` and `ai/rules/testing/manual-api-check.md`, errors too.
 - A web change used in the browser: desktop and 390 px, keyboard and mouse, both schemes, loading,
   empty and error states; headless Chrome if the built-in browser refuses `localhost`; never skip.
@@ -61,9 +61,9 @@ Walk `ai/rules/definition-of-done.md` point by point; fix what fails.
 
 ## 10. Self-review
 
-Follow `ai/skills/self-review.md` over `git diff main...HEAD`, line by line: first whoever implements,
-before the report; in a batch the orchestrator then reads the whole diff again and stays the gate.
-Fixes are folded into their commits (`ai/rules/git.md`).
+Follow `ai/skills/self-review.md` over `git diff main...HEAD`, line by line: first whoever
+implements, before the report; in a batch the orchestrator then reads the whole diff again and stays
+the gate. Fixes are folded into their commits (`ai/rules/git.md`).
 
 ## 11. Author approval: required stop
 

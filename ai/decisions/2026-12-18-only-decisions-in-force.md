@@ -16,8 +16,8 @@ may take a replaced point for a current one.
 - A record replaced only in part stays, with the status `partly superseded by <file>`, and says
   which point was replaced. It is deleted when nothing in it is in force any more.
 - The records that named a deleted one drop the name ("the first design", "an earlier record").
-- The index lists only records in force. The statuses are `accepted`,
-  `accepted (not implemented)` and `partly superseded by <file>`.
+- The index lists only records in force. The statuses are `accepted`, `accepted (not implemented)`
+  and `partly superseded by <file>`.
 - Plans and specs in `ai/superpowers/` are history: they are not edited, even where they name a
   deleted record.
 

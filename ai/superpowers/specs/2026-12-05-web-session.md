@@ -1,16 +1,17 @@
 # Web Session
 
 Spec for MY-410: how the web app knows the user and calls the API with an access token. The wider
-behavior is in `2026-12-04-account-and-workspaces-design.md` ("Accounts and sessions"); the endpoints
-are in `2026-12-05-login-access-token.md` and `2026-12-05-refresh-sessions.md`; why the tokens are
-built this way is the decision `auth-tokens`, why the client is axios is `axios-base-service`. There
-is no screen in this change: login and registration screens are MY-411, protected routes and the
-logout button MY-412.
+behavior is in `2026-12-04-account-and-workspaces-design.md` ("Accounts and sessions"); the
+endpoints are in `2026-12-05-login-access-token.md` and `2026-12-05-refresh-sessions.md`; why the
+tokens are built this way is the decision `auth-tokens`, why the client is axios is
+`axios-base-service`. There is no screen in this change: login and registration screens are MY-411,
+protected routes and the logout button MY-412.
 
 ## What the app keeps
 
 - **The access token** is a module variable of `shared/api`, outside React. It is never React state
-  and never in `localStorage` or `sessionStorage`. A reload loses it; the refresh cookie restores it.
+  and never in `localStorage` or `sessionStorage`. A reload loses it; the refresh cookie restores
+  it.
 - **The user** is the data of one TanStack Query, the session query: `User` when signed in, `null`
   when anonymous. It is never `undefined` once the query has settled.
 
@@ -20,8 +21,8 @@ When the app mounts, the session query calls `POST /api/v1/auth/refresh` (the co
 it):
 
 - `200`: the token is kept, the query holds the `user` of the answer.
-- Anything else (`401` without a cookie, a network error, an answer that fails its schema): the query
-  holds `null`. A failed start is not an error state: the person is anonymous.
+- Anything else (`401` without a cookie, a network error, an answer that fails its schema): the
+  query holds `null`. A failed start is not an error state: the person is anonymous.
 
 The query is never stale and never retried on its own, so a window focus does not refresh again.
 
@@ -46,8 +47,8 @@ refreshed and repeated once:
 3. The repeated request carries the new token. If it gets `401` again it rejects: there is no second
    refresh and no loop.
 4. A request that carried no token, or got a `401` with another code (`INVALID_CREDENTIALS` for a
-   wrong password), is not refreshed; its error goes to the caller as it is. A `401` that arrives after
-   the session is already lost (no token) rejects without a repeat.
+   wrong password), is not refreshed; its error goes to the caller as it is. A `401` that arrives
+   after the session is already lost (no token) rejects without a repeat.
 5. The refresh request is sent by a client without these rules, so it can never trigger itself.
 
 If the refresh fails for any reason, the token is cleared, the **session lost** listeners are called
@@ -57,10 +58,10 @@ session query to `null`; the screens of MY-412 will react to that by going to th
 ## Tabs
 
 Tabs of one browser share the cookie, so the refresh runs under the Web Lock `atrium-refresh`
-(`navigator.locks`): a tab that gets `401` while another refreshes waits for the lock, then refreshes
-itself with the cookie the first tab has just received. The two never send the same cookie at the same
-moment; the API's 10-second window is the second guard (`auth-tokens`). Memory-only tokens are not
-shared between tabs: each tab ends with its own valid access token.
+(`navigator.locks`): a tab that gets `401` while another refreshes waits for the lock, then
+refreshes itself with the cookie the first tab has just received. The two never send the same cookie
+at the same moment; the API's 10-second window is the second guard (`auth-tokens`). Memory-only
+tokens are not shared between tabs: each tab ends with its own valid access token.
 
 ## Login, registration, logout
 
@@ -74,8 +75,8 @@ shared between tabs: each tab ends with its own valid access token.
 
 - axios' `fetch` adapter maps `withCredentials: true` to `credentials: 'include'`, so the cookie is
   sent with or without the dev proxy.
-- Web Locks are in every evergreen browser; the code uses them directly. jsdom has none, so the
-  test setup installs a small stub with the same one-at-a-time behavior.
+- Web Locks are in every evergreen browser; the code uses them directly. jsdom has none, so the test
+  setup installs a small stub with the same one-at-a-time behavior.
 
 ## Not in this change
 

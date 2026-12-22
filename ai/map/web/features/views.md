@@ -1,6 +1,7 @@
 # Map: web app, task views
 
-The views of a project page are chosen by `?view=` of the `_project` route; `my-tasks` is a workspace page.
+The views of a project page are chosen by `?view=` of the `_project` route; `my-tasks` is a
+workspace page.
 
 | Feature folder         | Holds                                                        |
 | ---------------------- | ------------------------------------------------------------ |

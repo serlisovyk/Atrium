@@ -10,10 +10,11 @@ with this plan), `auth-tokens`, `tanstack-query-for-server-state`, `zod-schemas-
 ## Author's decisions (final)
 
 - axios, with a `BaseService` class whose protected `get`, `post`, `patch` and `delete` take the zod
-  schema of the response, validate `data` and return the parsed value; a feature's service extends it.
+  schema of the response, validate `data` and return the parsed value; a feature's service extends
+  it.
 - The `Bearer` header and the refresh on `401` are interceptors of the instance in `shared/api`; the
-  refresh runs under `navigator.locks`, one in-flight promise serves all pending `401`s, a request is
-  repeated once, and the refresh request never triggers a refresh.
+  refresh runs under `navigator.locks`, one in-flight promise serves all pending `401`s, a request
+  is repeated once, and the refresh request never triggers a refresh.
 - The user lives in TanStack Query (a session query that resolves to `User | null`); the token is a
   module variable outside React; no Zustand.
 
@@ -57,17 +58,18 @@ Commits on `my-410-web-session`; each `feat:` test first and committed with its 
 1. **Docs.** This plan, the spec and the decision `axios-base-service`, with their index lines
    (`docs:`).
 2. **axios** in `apps/web` (`build:`).
-3. **`BaseService` and the instance.** `api-client` with the `Bearer` interceptor, `accessTokenStore`,
-   `BaseService`, the test helpers (the `Request` origin, a `fetch` handler stub, a request counter).
-   Tests: `BaseService` (parsed value, a schema failure rejects, a non-2xx rejects), `Bearer` present
-   and absent.
-4. **Refresh on `401`.** `refreshSession` (Web Lock, one in-flight promise), `sessionLostEmitter`, the
-   unauthorized handler, the `navigator.locks` stub. Tests: three parallel `401`s, a failed refresh,
-   a repeat that gets `401` again, the refresh never refreshing itself, no refresh without a token, a
-   late `401`, a repeated JSON body, the lock name.
+3. **`BaseService` and the instance.** `api-client` with the `Bearer` interceptor,
+   `accessTokenStore`, `BaseService`, the test helpers (the `Request` origin, a `fetch` handler
+   stub, a request counter). Tests: `BaseService` (parsed value, a schema failure rejects, a non-2xx
+   rejects), `Bearer` present and absent.
+4. **Refresh on `401`.** `refreshSession` (Web Lock, one in-flight promise), `sessionLostEmitter`,
+   the unauthorized handler, the `navigator.locks` stub. Tests: three parallel `401`s, a failed
+   refresh, a repeat that gets `401` again, the refresh never refreshing itself, no refresh without
+   a token, a late `401`, a repeated JSON body, the lock name.
 5. **Session service and query.** `AuthService`, `sessionQueryOptions`, `useSession`, the three
-   mutations and `openSession` / `closeSession`; `renderHookWithQuery` and an auth response fixture for the tests. Tests: the service (schemas, a failing answer), the
-   session query (user, `null`), login and register (token and cache), logout (both cleared).
+   mutations and `openSession` / `closeSession`; `renderHookWithQuery` and an auth response fixture
+   for the tests. Tests: the service (schemas, a failing answer), the session query (user, `null`),
+   login and register (token and cache), logout (both cleared).
 6. **Wire it.** `AuthProvider` in `Providers`: the start-up refresh and the session-lost listener;
    the default anonymous `fetch` stub in the setup. Tests: the provider (restores the user, sets
    `null` when the session is lost, unsubscribes).

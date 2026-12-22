@@ -8,15 +8,15 @@ rate limits a later issue.
 ## Access token
 
 A signed JWT (HS256) with `sub` set to the user id, valid for 15 minutes. The secret is the env
-variable `JWT_ACCESS_SECRET`, at least 32 characters; the API does not start without it. The web
-app keeps the token in memory and sends it as `Authorization: Bearer <token>`. `common/jwt` wraps
-the JWT library (its secret, lifetime and algorithm); `modules/auth` only signs tokens with it.
+variable `JWT_ACCESS_SECRET`, at least 32 characters; the API does not start without it. The web app
+keeps the token in memory and sends it as `Authorization: Bearer <token>`. `common/jwt` wraps the
+JWT library (its secret, lifetime and algorithm); `modules/auth` only signs tokens with it.
 
 ## Guard
 
-The guard lives in `modules/auth` and is global: every route needs a valid access token unless it
-is marked `@Public()`; `@CurrentUser()` reads the caller. The public routes are `GET /api/v1`, `GET /api/v1/health`, `POST /api/v1/auth/register` and
-`POST /api/v1/auth/login`.
+The guard lives in `modules/auth` and is global: every route needs a valid access token unless it is
+marked `@Public()`; `@CurrentUser()` reads the caller. The public routes are `GET /api/v1`,
+`GET /api/v1/health`, `POST /api/v1/auth/register` and `POST /api/v1/auth/login`.
 
 A missing header, another scheme than `Bearer`, a malformed, expired or wrongly signed token and a
 token without a user id are all `401` `UNAUTHORIZED` with the same message: the answer does not say
@@ -45,9 +45,8 @@ which one it was. The guard checks the token only; it does not read the database
 
 ## Errors
 
-`INVALID_CREDENTIALS` is a new code of `ERROR_CODE`. It shares the status `401` with
-`UNAUTHORIZED`, so an exception can name its own code, and the filter uses it before the code of the
-status.
+`INVALID_CREDENTIALS` is a new code of `ERROR_CODE`. It shares the status `401` with `UNAUTHORIZED`,
+so an exception can name its own code, and the filter uses it before the code of the status.
 
 ## Not in this change
 

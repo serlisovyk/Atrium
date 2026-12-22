@@ -1,17 +1,17 @@
 # @atrium/web
 
 🖥️ The Atrium web app: a Vite + React 19 single-page app (React Compiler, TanStack Router and Query,
-Zustand, i18next, CSS Modules on top of [`@atrium/ui`](../../packages/ui/README.md)). It parses every
-answer with the schemas of [`@atrium/shared`](../../packages/shared/README.md), and a WebSocket
-connection keeps what is open fresh when someone else changes it.
+Zustand, i18next, CSS Modules on top of [`@atrium/ui`](../../packages/ui/README.md)). It parses
+every answer with the schemas of [`@atrium/shared`](../../packages/shared/README.md), and a
+WebSocket connection keeps what is open fresh when someone else changes it.
 
 Where the code lives: [the map of the web app](../../ai/map/web/README.md).
 
 ## ⚙️ Environment and the proxy
 
-The dev server reads `apps/web/.env` when it exists: `API_URL` is the API it proxies `/api` (REST and
-`/api/socket.io`) to, for example `http://localhost:3000`. It has no default: without it nothing is
-proxied. `apps/web/.env.sample` describes it. In production the app and the API share one origin
+The dev server reads `apps/web/.env` when it exists: `API_URL` is the API it proxies `/api` (REST
+and `/api/socket.io`) to, for example `http://localhost:3000`. It has no default: without it nothing
+is proxied. `apps/web/.env.sample` describes it. In production the app and the API share one origin
 behind a reverse proxy, see [the API README](../api/README.md).
 
 ## 🚀 Scripts
@@ -49,9 +49,9 @@ the language, the theme and the accessibility settings are kept on the account.
 
 ## 🎭 Browser tests
 
-Playwright runs three scenarios: login, inviting and joining by a link, and a card moved on the board
-seen in a second browser. They are outside `pnpm test` and need a throwaway database and Redis, which
-the run migrates and fills; nothing is cleaned up. Use ports of your own:
+Playwright runs three scenarios: login, inviting and joining by a link, and a card moved on the
+board seen in a second browser. They are outside `pnpm test` and need a throwaway database and
+Redis, which the run migrates and fills; nothing is cleaned up. Use ports of your own:
 
 ```bash
 pnpm --filter @atrium/web exec playwright install chromium   # once

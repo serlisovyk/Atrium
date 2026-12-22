@@ -1,14 +1,14 @@
 # Auth Rate Limits
 
 Spec for MY-408: limits on registration, login and refresh per client address, and the `429` answer.
-The wider behavior is in `2026-12-04-account-and-workspaces-design.md` ("Accounts and sessions"); why
-the limits are built this way is the decision `auth-rate-limits`. Joining by invite and resetting a
-password get their limits with their own endpoints.
+The wider behavior is in `2026-12-04-account-and-workspaces-design.md` ("Accounts and sessions");
+why the limits are built this way is the decision `auth-rate-limits`. Joining by invite and
+resetting a password get their limits with their own endpoints.
 
 ## Limits
 
-Each route counts the requests of one client address on its own: a client that used up its logins can
-still register.
+Each route counts the requests of one client address on its own: a client that used up its logins
+can still register.
 
 | Route                        | Limit | Window     |
 | ---------------------------- | ----- | ---------- |
@@ -47,7 +47,8 @@ enabling `trust proxy` is part of putting a proxy in front, not of this change.
 ```
 
 The `Retry-After` header holds the whole seconds until the client may try again. Requests that pass
-carry the `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers of the library.
+carry the `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers of the
+library.
 
 A refused refresh does not clear the cookie: the session is not invalid, the client is early.
 

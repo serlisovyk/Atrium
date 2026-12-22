@@ -11,6 +11,7 @@
 | `features/ui-showcase`   | `UiShowcase`: the dev-only page of `@atrium/ui` components      |
 
 - The sidebars are in `app/layout` (`Sidebar`, `AccountSidebar`, `SidebarShell`, `useSidebarStore`).
-- `ShortcutsHost` is mounted by `BaseLayout`; `SearchPalette` is mounted by `BaseLayout`, opened by `SearchButton`.
-- The help section `saved` (`content/{uk,en}/saved.md`) describes the star of `SaveButton`, the `/saved` page and the
-  «Обране» group of `Sidebar`.
+- `ShortcutsHost` is mounted by `BaseLayout`; `SearchPalette` is mounted by `BaseLayout`, opened by
+  `SearchButton`.
+- The help section `saved` (`content/{uk,en}/saved.md`) describes the star of `SaveButton`, the
+  `/saved` page and the «Обране» group of `Sidebar`.

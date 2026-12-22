@@ -10,8 +10,8 @@ queues and the Socket.IO gateway.
 
 ## ⚙️ Environment
 
-The API reads `apps/api/.env` when it exists. `apps/api/.env.sample` lists every key with its meaning;
-every key is required, none has a default. Create the file with real values:
+The API reads `apps/api/.env` when it exists. `apps/api/.env.sample` lists every key with its
+meaning; every key is required, none has a default. Create the file with real values:
 
 ```bash
 NODE_ENV=development
@@ -26,7 +26,8 @@ ADMIN_EMAILS=
 ```
 
 The URLs point at the database and the Redis of `pnpm db:up`. The env is validated at startup: a
-missing, empty or malformed value stops the API at once and names every offending key, never its value.
+missing, empty or malformed value stops the API at once and names every offending key, never its
+value.
 
 ## 🐳 Docker and the database
 
@@ -38,14 +39,14 @@ them. A fresh database needs the Prisma migrations before the API can store anyt
 pnpm --filter @atrium/api exec prisma migrate deploy
 ```
 
-The Prisma CLI reads `DATABASE_URL` from `apps/api/.env` when the file exists; a `DATABASE_URL` set in
-the shell wins over it. After a change to a model in `prisma/models/`, `prisma migrate dev` creates a
-migration and `pnpm --filter @atrium/api exec prisma generate` refreshes the client.
+The Prisma CLI reads `DATABASE_URL` from `apps/api/.env` when the file exists; a `DATABASE_URL` set
+in the shell wins over it. After a change to a model in `prisma/models/`, `prisma migrate dev`
+creates a migration and `pnpm --filter @atrium/api exec prisma generate` refreshes the client.
 
 ## 🚀 Scripts
 
-Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scripts need the built API
-(`pnpm build`) and a reachable database.
+Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scripts need the built
+API (`pnpm build`) and a reachable database.
 
 | Script                      | What it does                                                                                                            |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -58,25 +59,28 @@ Run from the repo root as `pnpm --filter @atrium/api <script>`; the console scri
 | `test:integration:affected` | only the integration specs the diff against `main` can affect (all, if a shared file changed)                           |
 | `typecheck`                 | `tsc --noEmit`                                                                                                          |
 
-`ADMIN_EMAILS` lists the server admins, separated by a comma without spaces (an empty value means none; it replaces
-the old `ADMIN_EMAIL`: rename the line in an existing `.env`). `admin:reset-link` exists because the API refuses a
-reset link for an account of the list on purpose: an admin who cannot sign in makes theirs from the console.
+`ADMIN_EMAILS` lists the server admins, separated by a comma without spaces (an empty value means
+none; it replaces the old `ADMIN_EMAIL`: rename the line in an existing `.env`). `admin:reset-link`
+exists because the API refuses a reset link for an account of the list on purpose: an admin who
+cannot sign in makes theirs from the console.
 
-Integration tests take `DATABASE_URL` (and `REDIS_URL`) as a template: the run migrates that database, copies it for
-each of the four workers (`<name>_w<n>`, dropped at the end; the user must be allowed to create databases and the
-server must have a `postgres` database) and gives each worker a Redis database of its number (`/1` to `/4`, so
-keep those free). The tests do not read `apps/api/.env`, the variables come from the shell, and a variable they do
-not need to point somewhere gets a test value:
+Integration tests take `DATABASE_URL` (and `REDIS_URL`) as a template: the run migrates that
+database, copies it for each of the four workers (`<name>_w<n>`, dropped at the end; the user must
+be allowed to create databases and the server must have a `postgres` database) and gives each worker
+a Redis database of its number (`/1` to `/4`, so keep those free). The tests do not read
+`apps/api/.env`, the variables come from the shell, and a variable they do not need to point
+somewhere gets a test value:
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api test:integration
 ```
 
-On a branch `test:integration:affected` takes the same variables and runs the specs the changed files map to, the
-uncommitted ones included (`src/modules/<group>/<feature>` to `tests/integration/<group>/<feature>` and the
-`realtime-events` of the feature). It runs the whole suite when a changed file is in `src/common/`, `src/shared/`,
-`src/app.*`, `src/main.ts`, `prisma/`, `tests/support/`, `packages/shared/src/`, or is `vitest.config.mts`,
-`apps/api/package.json` or `pnpm-lock.yaml`. `main` after a merge and CI run the whole suite.
+On a branch `test:integration:affected` takes the same variables and runs the specs the changed
+files map to, the uncommitted ones included (`src/modules/<group>/<feature>` to
+`tests/integration/<group>/<feature>` and the `realtime-events` of the feature). It runs the whole
+suite when a changed file is in `src/common/`, `src/shared/`, `src/app.*`, `src/main.ts`, `prisma/`,
+`tests/support/`, `packages/shared/src/`, or is `vitest.config.mts`, `apps/api/package.json` or
+`pnpm-lock.yaml`. `main` after a merge and CI run the whole suite.
 
 ## 🌐 Production
 
@@ -143,28 +147,28 @@ The tools, by the scope a token needs:
 | `projects:write`   | `add-project-guest`, `remove-project-guest`                              |
 
 A call without a token, with a revoked or an expired one answers `401`; a tool the token has no
-scope for answers `403`. Behind the proxy also route `/.well-known/oauth-protected-resource/api/`
-to the API.
+scope for answers `403`. Behind the proxy also route `/.well-known/oauth-protected-resource/api/` to
+the API.
 
 ## 🔔 Real-time
 
-A Socket.IO server on the same port, at the path `/api/socket.io` (the dev server proxies it with the
-rest of `/api`; several API instances share the rooms through Redis). The client connects with the
-access token of the REST API in `auth: { token }`; a missing, invalid or expired token, a closed
+A Socket.IO server on the same port, at the path `/api/socket.io` (the dev server proxies it with
+the rest of `/api`; several API instances share the rooms through Redis). The client connects with
+the access token of the REST API in `auth: { token }`; a missing, invalid or expired token, a closed
 session and a banned account are refused with the `connect_error` message `UNAUTHORIZED`, and after
 a refresh the client connects again with the new token.
 
 - A connected client is in its personal room and asks for the others with `workspace:join`
-  `{ workspaceId }` (owner, admin or member) and `project:join` `{ projectId }` (a member, or a guest
-  added to that project); a join has no reply, and a refusal is silent, the same for a stranger's
-  room and an unknown one. `project:leave` leaves a project room.
+  `{ workspaceId }` (owner, admin or member) and `project:join` `{ projectId }` (a member, or a
+  guest added to that project); a join has no reply, and a refusal is silent, the same for a
+  stranger's room and an unknown one. `project:leave` leaves a project room.
 - Whenever a socket joins a project room, leaves it or disconnects, the room gets `project:presence`
   `{ projectId, users }`: everyone with a live socket in it, one entry per person.
-- After a change is saved, the API sends an event with the entity of the REST response to the room of
-  the workspace or the project, or to the personal room. Every payload sent for a request has
-  `originId`, the tab id the request carried in the `X-Tab-Id` header (a UUID the tab makes once), so
-  the tab that made the change can skip the event. The event names and payloads are in the `realtime`
-  topic of [`@atrium/shared`](../../packages/shared/README.md).
+- After a change is saved, the API sends an event with the entity of the REST response to the room
+  of the workspace or the project, or to the personal room. Every payload sent for a request has
+  `originId`, the tab id the request carried in the `X-Tab-Id` header (a UUID the tab makes once),
+  so the tab that made the change can skip the event. The event names and payloads are in the
+  `realtime` topic of [`@atrium/shared`](../../packages/shared/README.md).
 - A person who loses access (removed, demoted to guest, a guest removed from a project, a deleted
   project or workspace) leaves the rooms they lost and gets `access:revoked` in the personal room. A
   ban, a log out everywhere, a password change or reset and the expiry of the access token end the
@@ -185,9 +189,9 @@ are in the `errors` topic of [`@atrium/shared`](../../packages/shared/README.md)
 }
 ```
 
-An optional `details` maps a field to its field error code, for a failed validation, a taken email or
-slug and a wrong current password. A client error without a code of its own, such as a body over the
-size limit, keeps its status and gets `BAD_REQUEST`. An unexpected error is answered as `500`
+An optional `details` maps a field to its field error code, for a failed validation, a taken email
+or slug and a wrong current password. A client error without a code of its own, such as a body over
+the size limit, keeps its status and gets `BAD_REQUEST`. An unexpected error is answered as `500`
 `INTERNAL` with a fixed message: no stack trace reaches the client. A rate limit answers `429`
 `TOO_MANY_REQUESTS` with `Retry-After` in seconds.
 
@@ -195,20 +199,20 @@ size limit, keeps its status and gets `BAD_REQUEST`. An unexpected error is answ
 
 Every answer carries `X-Request-Id`: the UUID the client sent in that header, or a new one. The API
 writes one log line per request (method, path without the query string, status, time in ms, the
-request id, the user and the workspace when there are any) and the errors; bodies, cookies and tokens
-are never logged. In development a line is readable, in production every line is JSON. A successful
-`/health` is logged at `debug` only. The health check queries the database and Redis and answers
-`503` when one of them is down.
+request id, the user and the workspace when there are any) and the errors; bodies, cookies and
+tokens are never logged. In development a line is readable, in production every line is JSON. A
+successful `/health` is logged at `debug` only. The health check queries the database and Redis and
+answers `503` when one of them is down.
 
 ## 🌙 Background jobs
 
 The API process runs a BullMQ worker for the queue `maintenance`. Four jobs are scheduled in Redis,
-so each runs once a day however many API instances are up, at 03:00 UTC or, for the reminders, at 06:00 UTC (the schedule is registered
-on every start and never duplicated); a failed job is retried 3 times with a growing delay, and is
-logged with its error. If Redis is down when the API starts, the API still starts and the worker
-connects when Redis is back. BullMQ keeps its keys under the prefix `atrium` (`atrium-test` in
-tests) on the same `REDIS_URL`. The server admin sees the schedule, the last result and the last
-error of each job in the web app and can run one on demand.
+so each runs once a day however many API instances are up, at 03:00 UTC or, for the reminders, at
+06:00 UTC (the schedule is registered on every start and never duplicated); a failed job is retried
+3 times with a growing delay, and is logged with its error. If Redis is down when the API starts,
+the API still starts and the worker connects when Redis is back. BullMQ keeps its keys under the
+prefix `atrium` (`atrium-test` in tests) on the same `REDIS_URL`. The server admin sees the
+schedule, the last result and the last error of each job in the web app and can run one on demand.
 
 | Job                     | What it does                                                                                                                                                                                                                        |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -218,5 +222,5 @@ error of each job in the web app and can run one on demand.
 | `trash-purge`           | Deletes for good the tasks that have been in the trash for more than 30 days, with their subtasks, in batches of 500; one log line gives the total                                                                                  |
 
 The `notify` queue turns assignments, status changes, comments, mentions in comments, added guests
-and accepted invites into notifications, pushed to the open tab as `notification:created`.
-A user can turn a type off (`/account/notification-preferences`): the job then skips them for that type.
+and accepted invites into notifications, pushed to the open tab as `notification:created`. A user
+can turn a type off (`/account/notification-preferences`): the job then skips them for that type.

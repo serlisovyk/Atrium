@@ -1,8 +1,8 @@
 # MCP endpoint and the account tools
 
-**Behavior change (a new endpoint).** The API is an MCP server: an AI client (Claude Desktop,
-Claude Code, Cursor) connects with a personal access token (`atr_…`, MY-542) and calls tools. This
-task adds the endpoint, the token check with scopes and the first two tools, the account's.
+**Behavior change (a new endpoint).** The API is an MCP server: an AI client (Claude Desktop, Claude
+Code, Cursor) connects with a personal access token (`atr_…`, MY-542) and calls tools. This task
+adds the endpoint, the token check with scopes and the first two tools, the account's.
 
 ## Endpoint
 
@@ -24,8 +24,8 @@ task adds the endpoint, the token check with scopes and the first two tools, the
 
 ## Tools
 
-Names are kebab-case; the input is the shared zod schema; the result is the JSON of the REST
-answer as one text item. The user of every call is the owner of the token, never an argument.
+Names are kebab-case; the input is the shared zod schema; the result is the JSON of the REST answer
+as one text item. The user of every call is the owner of the token, never an argument.
 
 | Tool                 | Scope           | Input                                                  | Result            |
 | -------------------- | --------------- | ------------------------------------------------------ | ----------------- |
@@ -37,8 +37,8 @@ answer as one text item. The user of every call is the owner of the token, never
   service), so it is saved the same way.
 - A failure of a service (`HttpException`) reaches the model as a tool error with its message; a
   record of another user stays "not found".
-- `tools/list` shows both tools to every valid token, whatever its scopes; the scope is checked
-  when the tool is called.
+- `tools/list` shows both tools to every valid token, whatever its scopes; the scope is checked when
+  the tool is called.
 
 ## Never through MCP
 

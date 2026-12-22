@@ -18,24 +18,24 @@ non-goal and names this one exception, to be decided in a record.
   JWT `AuthGuard` leaves it to the gate; REST still refuses `atr_…`.
 - A tool is a method of a provider `<module>.mcp.ts` beside the controller, calls the same service
   and reads the user from the token (`getMcpUserId`), never from an argument. Tools are fewer than
-  endpoints and made for a model: they take slugs and keys, not uuids. A module that adds or
-  changes endpoints changes its tools in the same task (`ai/rules/definition-of-done.md`).
+  endpoints and made for a model: they take slugs and keys, not uuids. A module that adds or changes
+  endpoints changes its tools in the same task (`ai/rules/definition-of-done.md`).
 - Never through MCP: sign-in, registration, refresh, password change and reset, `logout-all`,
   sessions, token management, the server admin, deleting a workspace, handing over its ownership,
   deleting a project, accepting an invite. What a user does by hand otherwise has a tool.
-- `@nestjs/mcp` declares NestJS 12 as a peer; the API stays on 11
-  (decision `nest-decorator-metadata`) and the package runs on it (ESM, loaded by `require` on
-  Node 24). `peerDependencyRules` in `pnpm-workspace.yaml` accepts 11 for it; the move to NestJS 12
-  is a record of its own.
+- `@nestjs/mcp` declares NestJS 12 as a peer; the API stays on 11 (decision
+  `nest-decorator-metadata`) and the package runs on it (ESM, loaded by `require` on Node 24).
+  `peerDependencyRules` in `pnpm-workspace.yaml` accepts 11 for it; the move to NestJS 12 is a
+  record of its own.
 
 ## Consequences
 
 - The `scopes` of a tool work only with the gate, so the gate's OAuth shape shows: the metadata
   route `/.well-known/oauth-protected-resource/api/v1/mcp` names `WEB_URL` as the authorization
   server, which does not exist. A client with a valid token never reads it.
-- The gate needs an `expiresAt` in the verified token: it is the time of the check plus an hour;
-  the real expiry is checked in `findActive` on every request.
-- Rejected: an own guard with the scopes checked by hand (a missing scope would be a tool error,
-  not `403`, and every tool of every module would repeat the check); tools as decorators on REST
+- The gate needs an `expiresAt` in the verified token: it is the time of the check plus an hour; the
+  real expiry is checked in `findActive` on every request.
+- Rejected: an own guard with the scopes checked by hand (a missing scope would be a tool error, not
+  `403`, and every tool of every module would repeat the check); tools as decorators on REST
   endpoints (one per endpoint, uuids in the input, no room to shape them for a model); another MCP
   package (the NestJS docs use this one).

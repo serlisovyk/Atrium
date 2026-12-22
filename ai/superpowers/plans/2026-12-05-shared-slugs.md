@@ -9,11 +9,12 @@ MY-419) reuse one `toSlug`. A refactor: no behavior change, so no spec. Rules an
 
 - `slugs` holds the format (`SLUG_MIN_LENGTH`, `SLUG_MAX_LENGTH`, `SLUG_PATTERN`, `slugSchema`), the
   transliteration tables and patterns, and `toSlug(text)`.
-- `toSlug` transliterates, joins with hyphens, cuts to `SLUG_MAX_LENGTH` without a trailing hyphen; a
-  result shorter than `SLUG_MIN_LENGTH` is an empty string. The fallback `workspace` stays with the
-  caller.
+- `toSlug` transliterates, joins with hyphens, cuts to `SLUG_MAX_LENGTH` without a trailing hyphen;
+  a result shorter than `SLUG_MIN_LENGTH` is an empty string. The fallback `workspace` stays with
+  the caller.
 - `modules/workspaces` keeps only its own: `DEFAULT_SLUG`, the attempts, the `-2`, `-3` suffix
-  (`toSlugCandidate`), the `409` message, `WORKSPACE_SELECT`; `toSlugBase` is `toSlug(name) || DEFAULT_SLUG`.
+  (`toSlugCandidate`), the `409` message, `WORKSPACE_SELECT`; `toSlugBase` is
+  `toSlug(name) || DEFAULT_SLUG`.
 
 ## Findings
 
@@ -43,9 +44,9 @@ Commits on `my-442-shared-slugs`; each with its tests, the whole suite green.
 
 1. **Docs.** This plan (`docs:`).
 2. **Slugs topic.** The topic in `packages/shared`, the format moved out of `workspaces`, the API on
-   `toSlug` (one `feat:`). Test first: the `toSlug` spec (the
-   cases of `tests/unit/workspaces.utils.spec.ts`), seen failing because the module is missing; the
-   API keeps the `toSlugBase` and `toSlugCandidate` tests, e2e and integration are untouched.
+   `toSlug` (one `feat:`). Test first: the `toSlug` spec (the cases of
+   `tests/unit/workspaces.utils.spec.ts`), seen failing because the module is missing; the API keeps
+   the `toSlugBase` and `toSlugCandidate` tests, e2e and integration are untouched.
 3. **Docs.** `ai/map.md` (the `slugs` topic, the slimmer workspaces module), README only where it
    describes the moved code (`docs:`).
 

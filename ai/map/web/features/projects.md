@@ -9,6 +9,7 @@
 | `features/labels`              | the labels settings section, `useLabelsQuery`                |
 | `features/trash`               | the page `projects/$key/trash`                               |
 
-- `features/statuses` reads `useStatusesQuery` and `useTasksQuery` of `features/tasks`; `tasks` never imports it.
+- `features/statuses` reads `useStatusesQuery` and `useTasksQuery` of `features/tasks`; `tasks`
+  never imports it.
 - The sidebar section of projects (`SidebarProjects`) is in `app/layout`, not here.
 - `CreateSampleProjectButton` (`features/projects`) is used by `FirstSteps` (`features/onboarding`).

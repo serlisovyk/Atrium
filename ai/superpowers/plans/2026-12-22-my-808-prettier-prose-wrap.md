@@ -5,8 +5,8 @@ holds it instead. No spec: no user-visible behavior changes.
 
 ## Changes
 
-- `.prettierrc`: an `overrides` entry for `ai/**/*.md`, `AGENTS.md`, `CLAUDE.md` and `README.md`
-  (a glob without a slash matches the name in every folder) with `proseWrap: "always"`,
+- `.prettierrc`: an `overrides` entry for `ai/**/*.md`, `AGENTS.md`, `CLAUDE.md` and `README.md` (a
+  glob without a slash matches the name in every folder) with `proseWrap: "always"`,
   `printWidth: 100` and `embeddedLanguageFormatting: "off"`. Code files keep their settings.
 - The help articles and the privacy text of `apps/web` match no glob; `.claude` stays ignored.
 - `embeddedLanguageFormatting: "off"`: code blocks of a document follow its `printWidth`, so

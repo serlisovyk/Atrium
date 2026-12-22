@@ -15,8 +15,8 @@ language, and the forms validate fields with the same zod schemas on both sides.
 - `message` stays English, for developers and logs; the web app never shows it.
 - The web app validates form fields with the same zod schemas from `@atrium/shared` and its own
   translations of their issues.
-- Field `details` will carry a per-field code instead of English text when the first screen needs
-  it (MY-411, the login and registration screens). The contract does not change now.
+- Field `details` will carry a per-field code instead of English text when the first screen needs it
+  (MY-411, the login and registration screens). The contract does not change now.
 
 ## Consequences
 

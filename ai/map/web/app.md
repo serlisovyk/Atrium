@@ -34,7 +34,8 @@ The server admin's routes call `requireServerAdmin` (`features/auth`).
 
 ## Preload and prefetch
 
-`defaultPreload: 'intent'` in `app/router.ts`: hovering or focusing a link runs the route's loader. Loaders:
-`$slug` and `$key` (workspace, project, `notFound`), `_project` (`loadProjectView`: the board or the list),
-`my-tasks`, `tasks.$number`. Each warms the cache through the query options of its feature and awaits only on a
-preload. A task link (`TaskLink`) prefetches the dialog's feed, details and time (`prefetchTaskDialog`).
+`defaultPreload: 'intent'` in `app/router.ts`: hovering or focusing a link runs the route's loader.
+Loaders: `$slug` and `$key` (workspace, project, `notFound`), `_project` (`loadProjectView`: the
+board or the list), `my-tasks`, `tasks.$number`. Each warms the cache through the query options of
+its feature and awaits only on a preload. A task link (`TaskLink`) prefetches the dialog's feed,
+details and time (`prefetchTaskDialog`).

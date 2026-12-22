@@ -22,8 +22,8 @@ included, is `ai/skills/api-endpoint.md` and comes first. Skip a step the featur
    pass the response schema of `@atrium/shared` (`emptyResponseSchema` of `shared/api` for a `204`),
    exported as one instance (`savedService`); its spec covers what
    `ai/rules/testing/what-to-test.md` lists for a web service.
-5. **Keys and queries.** A key per query in `API_QUERY_KEYS` (with its case in the spec beside
-   it), then every hook in `queries/<name>.queries.ts`, returning ready values with `isPending`
+5. **Keys and queries.** A key per query in `API_QUERY_KEYS` (with its case in the spec beside it),
+   then every hook in `queries/<name>.queries.ts`, returning ready values with `isPending`
    (`ai/rules/react/server-state.md`, decision `hooks-return-ispending`). A query the router also
    loads shares its `queryOptions` with the loader (`loadWorkspace` of `features/workspaces`).
 6. **Mutations.** What a mutation refreshes is its `meta` (decision `query-client-defaults`). A
@@ -35,12 +35,12 @@ included, is `ai/skills/api-endpoint.md` and comes first. Skip a step the featur
    subscriptions in `constants/` invalidates the keys the event touches (`useNotificationsRealtime`
    of `features/notifications`; with project rooms, `useMyTasksRealtime` of `features/my-tasks`;
    decision `events-invalidate-the-cache`).
-8. **Page and route.** A page in `pages/<name>-page/` holds the `h1` and the feature's
-   components, its width a `data-content-width` read by `ContentColumn` of `app/layout`; a route
-   file in the layout's folder of `app/routes/` sets `head` over `getPageHead` with a `titles.*` key
-   in both languages, and the layout's nav gets a link (`ACCOUNT_LINKS` of `app/layout`). The title
-   is a row of `page-titles.spec.tsx` (`ai/rules/react/components.md`, "Accessibility in
-   components"). The route tree regenerates on `dev` or `build`.
+8. **Page and route.** A page in `pages/<name>-page/` holds the `h1` and the feature's components,
+   its width a `data-content-width` read by `ContentColumn` of `app/layout`; a route file in the
+   layout's folder of `app/routes/` sets `head` over `getPageHead` with a `titles.*` key in both
+   languages, and the layout's nav gets a link (`ACCOUNT_LINKS` of `app/layout`). The title is a row
+   of `page-titles.spec.tsx` (`ai/rules/react/components.md`, "Accessibility in components"). The
+   route tree regenerates on `dev` or `build`.
 9. **The screen.** A component of the feature renders pending, error, empty and filled on the
    components of `@atrium/ui` (`SavedScreen`, `SavedItemSkeleton`; `server-state.md`), and its spec
    renders each state. Every string goes through `t`, `uk` first, in the locale file of its feature
@@ -54,9 +54,9 @@ included, is `ai/skills/api-endpoint.md` and comes first. Skip a step the featur
 12. **Help.** A new module gets a section: an id in `HELP_SECTION_ID` of `shared/constants`, an
     entry of `HELP_SECTIONS` in `features/help` with its `help.sections` and `help.cards` keys, and
     `content/{uk,en}/<id>.md` (`ai/rules/i18n.md`; sample: `board`).
-13. **Docs.** A row of the feature in the file of its group in `ai/map/web/features/`; a new
-    module also gets a line in the features of the root `README.md` (`ai/rules/docs.md`). In the
-    `docs:` commit, after the code.
-14. **Check.** The commands under "Verification" in `AGENTS.md`, then the screen in the dev
-    server: desktop and 390 px, keyboard and mouse, both schemes, the pending, error and empty
-    states (`ai/workflow.md`, step 8). Then `ai/skills/self-review.md`.
+13. **Docs.** A row of the feature in the file of its group in `ai/map/web/features/`; a new module
+    also gets a line in the features of the root `README.md` (`ai/rules/docs.md`). In the `docs:`
+    commit, after the code.
+14. **Check.** The commands under "Verification" in `AGENTS.md`, then the screen in the dev server:
+    desktop and 390 px, keyboard and mouse, both schemes, the pending, error and empty states
+    (`ai/workflow.md`, step 8). Then `ai/skills/self-review.md`.

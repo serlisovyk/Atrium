@@ -6,14 +6,14 @@ Spec for MY-436: what a workspace writes to the audit log and who reads it. Buil
 
 ## The record
 
-An event gains `details`, an object of strings or empty, and its `targetId` may be empty. The workspace
-events have `workspaceId` set. An event never holds a password, a hash, a token or a link: `details`
-holds names, slugs, roles and the id of an invite.
+An event gains `details`, an object of strings or empty, and its `targetId` may be empty. The
+workspace events have `workspaceId` set. An event never holds a password, a hash, a token or a link:
+`details` holds names, slugs, roles and the id of an invite.
 
 ## Event types
 
-The actor is the account that did it. Every row is written in the transaction of the action; a request
-that fails (`400`, `403`, `404`, `409`) writes nothing.
+The actor is the account that did it. Every row is written in the transaction of the action; a
+request that fails (`400`, `403`, `404`, `409`) writes nothing.
 
 | Type                     | Written when                                      | Target    | Details            |
 | ------------------------ | ------------------------------------------------- | --------- | ------------------ |
@@ -37,16 +37,17 @@ that fails (`400`, `403`, `404`, `409`) writes nothing.
 
 ## `GET /api/v1/workspaces/:slug/audit`
 
-Owner and admin only. A member, a guest, someone who is not in the workspace and a slug that does not
-exist all get the same `404`; a missing token is `401`. Query, both optional, as `GET /admin/audit`:
-`page` an integer from 1 to 10000, default 1; `pageSize` an integer from 1 to 100, default 20.
+Owner and admin only. A member, a guest, someone who is not in the workspace and a slug that does
+not exist all get the same `404`; a missing token is `401`. Query, both optional, as
+`GET /admin/audit`: `page` an integer from 1 to 10000, default 1; `pageSize` an integer from 1 to
+100, default 20.
 
-`200` `{ "events", "total", "page", "pageSize" }`: the events of this workspace, newest first with the
-id as tie-break; a page past the end is an empty list with the real `total`. An item is
-`{ id, type, actor, target, reason, details, createdAt }`: `actor` and `target` are `{ id, email, name }`
-or `null` (the account is gone, or the event has no account target); `reason` is `null`; `details` is
-`null` or an object of strings. Events of other workspaces and the account events are never listed.
-`400` `VALIDATION_FAILED` for a bad query.
+`200` `{ "events", "total", "page", "pageSize" }`: the events of this workspace, newest first with
+the id as tie-break; a page past the end is an empty list with the real `total`. An item is
+`{ id, type, actor, target, reason, details, createdAt }`: `actor` and `target` are
+`{ id, email, name }` or `null` (the account is gone, or the event has no account target); `reason`
+is `null`; `details` is `null` or an object of strings. Events of other workspaces and the account
+events are never listed. `400` `VALIDATION_FAILED` for a bad query.
 
 `GET /admin/audit` now answers `details` too, `null` for every account event.
 

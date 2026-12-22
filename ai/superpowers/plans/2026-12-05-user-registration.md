@@ -2,8 +2,8 @@
 
 **Goal:** MY-405: the first model (`User`) and the open `POST /api/v1/auth/register`.
 
-**Spec:** `ai/superpowers/specs/2026-12-05-user-registration.md`. Decisions: `own-jwt-auth` (argon2),
-`zod-schemas-in-shared-package`, `api-layout-after-swoosh`, `no-email-links-instead`.
+**Spec:** `ai/superpowers/specs/2026-12-05-user-registration.md`. Decisions: `own-jwt-auth`
+(argon2), `zod-schemas-in-shared-package`, `api-layout-after-swoosh`, `no-email-links-instead`.
 
 ## Author's answers (2026-12-05, final)
 
@@ -25,8 +25,8 @@ Commits on `my-405-user-registration`, each test first and committed with its co
    becomes `{ path: first message }`, an `HttpException` whose response object has `details` passes
    them on; the filter adds `details` when there are any. Tests: filter unit tests.
 2. **Shared schemas.** `users` topic: `userSchema` (id, email, name). `auth` topic:
-   `registerRequestSchema`, `registerResponseSchema`, the length constants. Tests: password 7, 8, 128,
-   129; email with spaces and capitals; name trim and bounds; the user without the hash.
+   `registerRequestSchema`, `registerResponseSchema`, the length constants. Tests: password 7, 8,
+   128, 129; email with spaces and capitals; name trim and bounds; the user without the hash.
 3. **`argon2`.** Dependency of `apps/api`; its install script allowed in `allowBuilds`.
 4. **`User` model and migration** (`users` table), applied to a throwaway database.
 5. **`modules/auth`.** `AuthService.register` hashes with argon2 and creates the row; a unique
@@ -36,7 +36,8 @@ Commits on `my-405-user-registration`, each test first and committed with its co
    e2e (`201`, `400`, `409`, the OpenAPI document), integration on PostgreSQL (lowercase in the
    database, another case is `409`, two concurrent registrations give one `201` and one `409`). The
    integration job of CI applies the migrations first (`prisma migrate deploy`).
-6. **Docs.** `README.md` (endpoint), `ai/map.md` (module, endpoint, shared topics, the Prisma schema).
+6. **Docs.** `README.md` (endpoint), `ai/map.md` (module, endpoint, shared topics, the Prisma
+   schema).
 
 ## Verification
 

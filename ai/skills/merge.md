@@ -34,8 +34,8 @@ git branch -d my-<n>-<slug>
   belongs to, or by checking out the intermediate commit and rerunning there; fix it in that branch
   (folded into its commit), and redo the rebase and the check. A single approved branch is merged as
   above. A clearly bigger task is not waited for (`ai/prompts/orchestrator.md`, "Pick a batch").
-- A flaky test that is green on a rerun: rerun only the tests of the failed package, and name the test
-  in the tracker comment.
+- A flaky test that is green on a rerun: rerun only the tests of the failed package, and name the
+  test in the tracker comment.
 - `prisma generate` comes before the checks: the merged branches may have changed the schema.
 - A change to the API also runs the full integration suite on a throwaway database before the push
   (`pnpm --filter @atrium/api test:integration`), not the affected one of the branch.
@@ -71,8 +71,8 @@ git branch -d deps-<name>
 - If the bot branch was already on top of `main`, GitHub marks the pull request merged; after a
   rebase the SHAs change, and Dependabot closes the pull request itself on its next run, once it
   sees the dependency up to date.
-- A conflict in `pnpm-lock.yaml` during the rebase is not resolved by hand: comment `@dependabot
-rebase` on the pull request and fetch again.
+- A conflict in `pnpm-lock.yaml` during the rebase is not resolved by hand: comment
+  `@dependabot rebase` on the pull request and fetch again.
 - A change to the API dependencies also runs the integration tests on a throwaway database before
   the push.
 - A major update that fails the checks is fixed on its branch before the merge, or its pull request

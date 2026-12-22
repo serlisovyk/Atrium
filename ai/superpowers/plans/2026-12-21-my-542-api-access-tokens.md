@@ -24,9 +24,9 @@
 - **Model** `AccessToken` (`prisma/models/identity/access-token.prisma`): fields of the task;
   `scopes` is an array of a Postgres enum `access_token_scope` (like `notification_type`);
   `onDelete: Cascade`; `@@index([userId])`; `tokenHash` unique. Two migrations:
-  `create_access_tokens` (enum, table, keys) and `add_access_token_audit_events` (`ALTER TYPE
-audit_event_type ADD VALUE` ×2; a value is usable only from the next migration). Nothing to
-  backfill. Fake Prisma: a `schema/identity.ts` entry, a `cascade.ts` row.
+  `create_access_tokens` (enum, table, keys) and `add_access_token_audit_events`
+  (`ALTER TYPE audit_event_type ADD VALUE` ×2; a value is usable only from the next migration).
+  Nothing to backfill. Fake Prisma: a `schema/identity.ts` entry, a `cascade.ts` row.
 - **Module** `modules/identity/access-tokens/` (own routes and model, like `password-reset`):
   controller on `account/access-tokens`, dto, swagger, service, repository, types, utils, constants.
   The service: `create`, `list`, `revoke` (own token, `404` otherwise, in `runTransaction` with the
@@ -36,8 +36,8 @@ audit_event_type ADD VALUE` ×2; a value is usable only from the next migration)
   first 12 characters.
 - **`lastUsedAt`**: one `updateMany` where `id` and (`lastUsedAt` is null or older than a minute):
   no race, no read.
-- **`findActive`**: one `findFirst` on the hash with `revokedAt: null`, not expired, `user.bannedAt:
-null`.
+- **`findActive`**: one `findFirst` on the hash with `revokedAt: null`, not expired,
+  `user.bannedAt: null`.
 - **REST rejection**: nothing to build: a JWT verify of `atr_…` fails, `AuthGuard` answers `401`; an
   e2e case pins it.
 - **Web**: only the two new audit event types need a line in the web audit maps and both locales

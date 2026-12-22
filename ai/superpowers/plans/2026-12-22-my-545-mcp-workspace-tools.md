@@ -15,9 +15,9 @@ In `modules/workspaces/workspaces`:
 - `workspaces.service.ts`: `get(context)` answers a workspace without writing; `open` uses it.
 
 In `common/errors`: `AllExceptionsFilter` is global, so Nest runs it for an MCP call too, where it
-replied over HTTP and crashed: every `HttpException` of a tool read as `Internal server error`.
-It rethrows for a host that is not HTTP, so the library answers with the message, and still logs
-what is not an `HttpException`.
+replied over HTTP and crashed: every `HttpException` of a tool read as `Internal server error`. It
+rethrows for a host that is not HTTP, so the library answers with the message, and still logs what
+is not an `HttpException`.
 
 ## Open points, decided here
 

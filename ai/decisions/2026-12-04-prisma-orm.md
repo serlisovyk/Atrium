@@ -13,9 +13,9 @@ PostgreSQL with Prisma 7 as the author's choice and names no alternative.
 - PostgreSQL is the only database; the API reaches it through Prisma 7 with the `pg` driver adapter.
 - The schema lives in `apps/api/prisma/`, and it changes only through migrations committed to the
   repo.
-- One `PrismaService` in `src/db/` owns the client; the queries are written in a
-  repository per model (`repository-per-model-access-leaf`, `ai/rules/architecture/`); that record
-  replaces the point "services query through it directly, without a repository layer".
+- One `PrismaService` in `src/db/` owns the client; the queries are written in a repository per
+  model (`repository-per-model-access-leaf`, `ai/rules/architecture/`); that record replaces the
+  point "services query through it directly, without a repository layer".
 
 ## Consequences
 

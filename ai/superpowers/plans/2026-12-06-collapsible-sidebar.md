@@ -14,8 +14,8 @@ The recommended answers were accepted:
 1. **Two desktop states, expanded and icons.** A hidden state was dropped: one button, one key, one
    boolean in the store.
 2. **A `Tooltip` in `packages/ui`**: a `popover="manual"` element shown on hover and focus of its
-   trigger, placed with `placePopover` (Floating UI, already used by `Menu`). The Popover API puts it
-   in the top layer, so the `overflow` of the sidebar does not clip it. Its API leaves room for a
+   trigger, placed with `placePopover` (Floating UI, already used by `Menu`). The Popover API puts
+   it in the top layer, so the `overflow` of the sidebar does not clip it. Its API leaves room for a
    later keyboard-shortcut hint: an optional secondary text `hint` shown after the label (nothing
    about shortcuts is built now). Native `title` was rejected (no tooltip on keyboard focus), CSS
    anchor positioning too (not in Firefox).
@@ -28,27 +28,27 @@ The recommended answers were accepted:
 ## Layout
 
 - `shared/utils/local-storage/`: `safeStorage` (a Zustand `StateStorage` over `storage` and a zod
-  string schema) moves here from the theme store, which now imports it: two persisted stores must not
-  carry two copies.
+  string schema) moves here from the theme store, which now imports it: two persisted stores must
+  not carry two copies.
 - `app/layout/sidebar-store/`: `useSidebarStore` (`isCollapsed`, `toggle`), persisted under
   `atrium.sidebar` (`SIDEBAR_STORAGE_KEY` in `layout/constants`), a broken stored value means
   expanded. Selector hooks `useIsSidebarCollapsed`, `useToggleSidebar` in `layout/hooks/`.
 - `app/layout/hooks/use-sidebar-shortcut/`: a `keydown` listener on `window`: `Ctrl+B` or `⌘B`
-  toggles unless the target is an input, a textarea, a select or editable content, or the viewport is
-  narrow.
+  toggles unless the target is an input, a textarea, a select or editable content, or the viewport
+  is narrow.
 - `app/layout/components/sidebar-toggle/`: the button at the bottom of the sidebar (`aria-expanded`,
   `aria-controls`, `shell.sidebar.collapse` / `shell.sidebar.expand`), hidden on mobile by CSS.
 - `Sidebar`, `SidebarLink`, `SidebarSoonItem`: `data-collapsed` drives the CSS; the label and the
-  soon badge are visually hidden when collapsed (the accessible name stays), and each item is wrapped
-  by `Tooltip`, enabled only while collapsed.
+  soon badge are visually hidden when collapsed (the accessible name stays), and each item is
+  wrapped by `Tooltip`, enabled only while collapsed.
 - `base-layout.module.css`: the grid column goes from `--sidebar-width` to a new
   `--sidebar-collapsed-width` token with a transition of `grid-template-columns`, off under
   `prefers-reduced-motion`. `BaseLayout` sets `data-sidebar-collapsed`. The header is not changed.
-- `packages/ui/src/components/tooltip/`, its export, `usePopoverPlacement` moves from `menu/hooks` to
-  `packages/ui/src/hooks/` and takes the position options (`placePopover` too); locale keys in `uk`
-  and `en`.
-- `ai/map/web.md`, `ai/map/packages.md`; a decision record is not needed (the choices follow existing
-  patterns).
+- `packages/ui/src/components/tooltip/`, its export, `usePopoverPlacement` moves from `menu/hooks`
+  to `packages/ui/src/hooks/` and takes the position options (`placePopover` too); locale keys in
+  `uk` and `en`.
+- `ai/map/web.md`, `ai/map/packages.md`; a decision record is not needed (the choices follow
+  existing patterns).
 
 ## Tasks
 

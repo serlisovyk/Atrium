@@ -1,8 +1,8 @@
 # Process: stay on ESLint and Prettier, Biome rejected
 
-**Goal:** MY-803. The author asked whether Biome would be faster and handier than ESLint and Prettier;
-after a measurement on a copy of the repo he chose to stay. The rejection is recorded so that the move is
-not proposed again without new facts. Docs only, no spec.
+**Goal:** MY-803. The author asked whether Biome would be faster and handier than ESLint and
+Prettier; after a measurement on a copy of the repo he chose to stay. The rejection is recorded so
+that the move is not proposed again without new facts. Docs only, no spec.
 
 ## Author's answers (2026-12-20, final)
 
@@ -10,15 +10,17 @@ not proposed again without new facts. Docs only, no spec.
 
 ## Decisions of the plan
 
-1. **Decision record** `2026-12-20-eslint-and-prettier-over-biome.md` (~50 lines, `ai/rules/docs.md`):
-   - Context: what was measured (Biome 2.6.11 on a copy of the repo at `d769d1cc`): speed of full and
-     per-commit runs, format differences, a probe file with nine typical mistakes checked by both tools,
-     the typed rules of Biome on clean code, the safe fix of `useImportType` on an injected class.
+1. **Decision record** `2026-12-20-eslint-and-prettier-over-biome.md` (~50 lines,
+   `ai/rules/docs.md`):
+   - Context: what was measured (Biome 2.6.11 on a copy of the repo at `d769d1cc`): speed of full
+     and per-commit runs, format differences, a probe file with nine typical mistakes checked by
+     both tools, the typed rules of Biome on clean code, the safe fix of `useImportType` on an
+     injected class.
    - Decision: ESLint (typescript-eslint `strictTypeChecked`, react-hooks, perfectionist,
      `no-restricted-syntax`) and Prettier stay; Biome is not added, not even as a formatter.
-   - Rejected: the full move (four of nine kinds of bugs lost, a Prisma floating promise among them; false
-     positives; the DI fix of `nest-decorator-metadata`; markdown frontmatter); the hybrid (four tools
-     instead of three for ~0.5 s per commit and ~15 s of CI).
+   - Rejected: the full move (four of nine kinds of bugs lost, a Prisma floating promise among them;
+     false positives; the DI fix of `nest-decorator-metadata`; markdown frontmatter); the hybrid
+     (four tools instead of three for ~0.5 s per commit and ~15 s of CI).
    - When to look again: the typed rules of Biome leave nursery and the same probe passes (Prisma
      promises, overloads), and its markdown keeps frontmatter.
    - Cites `nest-decorator-metadata`, `verify-lints-and-tests-the-change`,

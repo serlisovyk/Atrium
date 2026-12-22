@@ -1,6 +1,7 @@
 # Map: API, tracker
 
-`apps/api`: projects, statuses, labels, sprints, tasks and their time. Routes are in OpenAPI. The index is `README.md`.
+`apps/api`: projects, statuses, labels, sprints, tasks and their time. Routes are in OpenAPI. The
+index is `README.md`.
 
 | Folder / file                               | Holds                                                            |
 | ------------------------------------------- | ---------------------------------------------------------------- |
@@ -34,6 +35,8 @@
 | `src/modules/tracker/task-timers/`          | `TaskTimersService`, `TaskTimersCloseService`: timer, its entry  |
 | `src/modules/tracker/search/`               | search over tasks, projects and comments                         |
 
-`time-entries` and `task-timers` stay in `tracker/`: `tasks.module` imports them, so inside `tasks` they would make a runtime cycle.
+`time-entries` and `task-timers` stay in `tracker/`: `tasks.module` imports them, so inside `tasks`
+they would make a runtime cycle.
 
-Every tracker module emits `*_BUS_EVENT` events (`shared/constants`); `realtime/listeners/` sends them to sockets.
+Every tracker module emits `*_BUS_EVENT` events (`shared/constants`); `realtime/listeners/` sends
+them to sockets.

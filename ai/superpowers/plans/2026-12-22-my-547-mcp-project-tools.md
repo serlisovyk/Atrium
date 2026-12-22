@@ -20,12 +20,12 @@ In `modules/workspaces/access/`: `WorkspaceAccessService.findMemberIdByEmail(wor
 - **Tool errors** reach the model with the service's message: that fix came with MY-545.
 - **Roles.** A tool calls `WorkspaceAccessService.resolveMember` with the roles of its REST route,
   what `@WorkspaceMember` does for a controller; visibility stays in the services.
-- **Input names `slug` and `key`**, the REST params, so the schemas are `.pick()` and `.extend()`
-  of the shared ones with a description for the model.
+- **Input names `slug` and `key`**, the REST params, so the schemas are `.pick()` and `.extend()` of
+  the shared ones with a description for the model.
 - **Results are the REST answers**, as the account tools return them: no second shape to keep.
-- **`update-project` keeps the "at least one change" rule** by running
-  `updateProjectRequestSchema` in a `refine` of the flat input: `slug` and `key` alone would pass
-  the rule copied by `safeExtend`. A nested `changes` object was rejected: harder for a model.
+- **`update-project` keeps the "at least one change" rule** by running `updateProjectRequestSchema`
+  in a `refine` of the flat input: `slug` and `key` alone would pass the rule copied by
+  `safeExtend`. A nested `changes` object was rejected: harder for a model.
 - **Email to user id** is a query of `membership` filtered by the user's email, in the leaf access
   service: `MembersModule` imports `ProjectsModule`, so `MembersService` cannot be asked, and
   `UsersService.findByEmail` would look up accounts outside the workspace. The leaf returns `null`

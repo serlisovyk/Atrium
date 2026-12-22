@@ -35,17 +35,16 @@ stays.
 2026-12-21: one task, one agent; commits by kind, the ESLint rules in one `build:` commit at the
 end; `setTimeout` and `sleep` in specs are banned by `no-restricted-syntax`, `vi.useFakeTimers`
 stays allowed; MY-782 merges last in the stage, after MY-806 (a rebase on `main` first: conflicts in
-four service specs and in `eslint.config.js`).
-2026-12-20: casts are banned by ESLint (`consistent-type-assertions` with `assertionStyle: 'never'`,
-`ban-ts-comment`) in `apps/api`, `apps/web`, `packages`; a cast becomes a zod parse, a narrowing, a
-typed factory or a real object with `spyOn`; a type test is `expectTypeOf(...).not.toExtend`; **no
-`eslint-disable` and no per-line exception**; an unavoidable cast is a question to the author, in
-the plan.
+four service specs and in `eslint.config.js`). 2026-12-20: casts are banned by ESLint
+(`consistent-type-assertions` with `assertionStyle: 'never'`, `ban-ts-comment`) in `apps/api`,
+`apps/web`, `packages`; a cast becomes a zod parse, a narrowing, a typed factory or a real object
+with `spyOn`; a type test is `expectTypeOf(...).not.toExtend`; **no `eslint-disable` and no per-line
+exception**; an unavoidable cast is a question to the author, in the plan.
 
 ## Decisions
 
-- **Names.** Whole words (`ai/rules/style/general.md`): `h` → `harness` (the realtime one), `as`
-  → `actor` (both the helper and the parameter `as: Session`), `r` / `n` named for what they hold,
+- **Names.** Whole words (`ai/rules/style/general.md`): `h` → `harness` (the realtime one), `as` →
+  `actor` (both the helper and the parameter `as: Session`), `r` / `n` named for what they hold,
   `stored` / `found` → `stored<Thing>` / `<Thing>` after what the line reads (`storedUser`,
   `storedAuditEvents`, `matchingComment`). A response variable that was a participle
   (`const removed = await api.delete(…)`) is `<verb>Response` (`removeResponse`); a value is its
@@ -108,10 +107,10 @@ the plan.
     `schema.parse(JSON.parse(x))`; a `closest('li') as HTMLElement` is `closest('li')` narrowed by
     `instanceof`.
   - `@ts-expect-error` of `new-notification.spec.ts` and `realtime.service.spec.ts` become
-    `expectTypeOf(…)` (`not.toExtend` for a shape that must be refused; a private method is
-    checked by `expectTypeOf<RealtimeService>().not.toHaveProperty`).
-  - The 5 comments go (the durable «why» of `support/fakes/audit-log.ts` and the cleanup-expired
-    one moves to the map of the tests if it is not obvious from the name).
+    `expectTypeOf(…)` (`not.toExtend` for a shape that must be refused; a private method is checked
+    by `expectTypeOf<RealtimeService>().not.toHaveProperty`).
+  - The 5 comments go (the durable «why» of `support/fakes/audit-log.ts` and the cleanup-expired one
+    moves to the map of the tests if it is not obvious from the name).
   - `afterEach(() => { vi.restoreAllMocks() })` becomes the one-line form.
   - No cast is expected to be unavoidable; one that turns out to be is a question to the author,
     asked at once.
@@ -122,10 +121,10 @@ the plan.
     `apps/web`, `packages` (generated Prisma files stay ignored as now).
   - For `apps/api/tests`: `id-length` `{ min: 2, exceptions: ['_'] }`; `id-denylist` `h`, `stored`,
     `found` (`as` is a `no-restricted-syntax` selector instead, because the `ApiClient` method
-    `api.as` is a kept name and `id-denylist` would flag the property too);
-    `no-restricted-syntax` selectors on `CallExpression[callee.name=/^(setTimeout|sleep)$/]` and on
-    `import … from 'node:timers/promises'` for `*.spec.ts` only, added to the existing list of
-    that block, not a second block that would replace it.
+    `api.as` is a kept name and `id-denylist` would flag the property too); `no-restricted-syntax`
+    selectors on `CallExpression[callee.name=/^(setTimeout|sleep)$/]` and on
+    `import … from 'node:timers/promises'` for `*.spec.ts` only, added to the existing list of that
+    block, not a second block that would replace it.
 - **Docs** (the `docs:` commit): `ai/rules/style/typescript.md` (the cast line says ESLint checks
   it), `ai/rules/style/general.md` (the name examples), `ai/rules/testing/structure-and-mocking.md`
   (`describe` by kind, no fixed pause, `createStub`), `ai/skills/self-review.md` point 12 (only

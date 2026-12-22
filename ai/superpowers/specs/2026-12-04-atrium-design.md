@@ -1,6 +1,7 @@
 # Atrium: project design
 
-Date: 2026-12-04 · Status: approved by the author on 2026-12-04, revised on 2026-12-09, 2026-12-11 and 2026-12-16
+Date: 2026-12-04 · Status: approved by the author on 2026-12-04, revised on 2026-12-09, 2026-12-11
+and 2026-12-16
 
 Marks: **[author]** is a decision the author made. **[proposed]** is Claude's call that the author
 has not discussed and may change. A choice that has a record in `ai/decisions/` names it; the record
@@ -35,8 +36,7 @@ cover about 80% of what a separate pet project would.
 ## Non-goals
 
 - Offline mode and local-first storage **[author]**.
-- A mobile app (responsive web only); a React Native app is a far idea (Ideas). No PWA
-  **[author]**.
+- A mobile app (responsive web only); a React Native app is a far idea (Ideas). No PWA **[author]**.
 - Own WebRTC. Calls, if ever built, go through LiveKit (Ideas).
 - External calendar sync (Google Calendar and the like): built only if someone asks for it
   **[author]**.
@@ -48,8 +48,8 @@ cover about 80% of what a separate pet project would.
 - A WYSIWYG editor in the Notion style: the editor is markdown-first **[author]**.
 - The thesis paper and the presentation: prepared separately, outside this project **[author]**.
 - Declined on 2026-12-16 **[author]**: two-factor sign-in; a Gantt or timeline view; recurring
-  tasks; bulk actions in the task list; a public read-only link (the guest role covers it); Lighthouse
-  CI and Web Vitals checks in CI (Atrium is not a public site); visual regression tests.
+  tasks; bulk actions in the task list; a public read-only link (the guest role covers it);
+  Lighthouse CI and Web Vitals checks in CI (Atrium is not a public site); visual regression tests.
 
 ## Anti-goals
 
@@ -151,8 +151,8 @@ observability on 2026-12-16; each gets its decision record in the first task of 
 - Rate limiting on auth endpoints (decision `auth-rate-limits`), an append-only audit log of key
   actions (decision `audit-log-append-only-trigger`).
 - Nightly `pg_dump` backups to S3 with a weekly restore check (backlog) **[author]**.
-- No cookie banner: the only cookie is the refresh token, the rest is what the user chose
-  (language, theme); a privacy page says so (backlog) **[author]**.
+- No cookie banner: the only cookie is the refresh token, the rest is what the user chose (language,
+  theme); a privacy page says so (backlog) **[author]**.
 - The detailed access model for documents is deferred to phase 5 **[author]**.
 
 ## Phases
@@ -251,15 +251,14 @@ The product goes up before the defense, so it can be shown by a link **[author]*
 ## Backlog
 
 Undated stages taken in between phases, each a Linear milestone numbered in the order it is taken
-**[author]**.
-A stage is planned and approved like any other before it starts.
+**[author]**. A stage is planned and approved like any other before it starts.
 
 - API infrastructure: request logs with a request id, security headers, rate limits behind a proxy,
   internal events instead of direct real-time calls, Playwright in CI.
 - Queues and scheduled jobs on BullMQ, with a server-admin screen of background jobs.
 - Task trash: soft delete, restore, undo, purge after 30 days.
-- Backups: the `apps/backup` app, nightly dumps to S3 with 7 daily, 4 weekly and 6 monthly copies,
-  a weekly restore check.
+- Backups: the `apps/backup` app, nightly dumps to S3 with 7 daily, 4 weekly and 6 monthly copies, a
+  weekly restore check.
 - Files: avatars, workspace and project icons, task attachments, images in markdown.
 - An MCP server for AI clients with personal access tokens.
 - Web resilience: an own error screen, a reload on a stale bundle, tab titles.
@@ -278,9 +277,9 @@ A stage is planned and approved like any other before it starts.
   by the owner and admins **[proposed]**.
 - Task links **[author]**: blocks and blocked by, related, duplicate, between tasks of one
   workspace; a blocked task is marked on the board and in the list.
-- Account deletion **[author]**: a person deletes their own account with their password; their tasks,
-  comments and history stay under "Deleted user"; an owner of a workspace with other members hands
-  it over first. No data export **[author]**.
+- Account deletion **[author]**: a person deletes their own account with their password; their
+  tasks, comments and history stay under "Deleted user"; an owner of a workspace with other members
+  hands it over first. No data export **[author]**.
 - Small improvements **[author]**: clickable checkboxes in a task description, drafts of comments
   and descriptions, first steps in a new workspace with a sample project.
 - Tooling and CI **[author]**: dependency updates by a bot, a vulnerability audit and a bundle size
@@ -314,8 +313,8 @@ A stage is planned and approved like any other before it starts.
 
 ## Ideas
 
-Not planned and not dated: an idea becomes a phase or a backlog stage only when the author decides so
-(decision `chat-and-calls-are-ideas-availability-in-the-planner`).
+Not planned and not dated: an idea becomes a phase or a backlog stage only when the author decides
+so (decision `chat-and-calls-are-ideas-availability-in-the-planner`).
 
 - Chat: channels per workspace and per project, direct messages, threads, mentions, unread counters;
   messages through the same markdown renderer; chat notifications on top of the notifications stage.

@@ -8,8 +8,8 @@ spec.
 
 ## Findings
 
-`pnpm --filter @atrium/api test:coverage` on `main` (550 tests) leaves these uncovered; each line is a
-task below.
+`pnpm --filter @atrium/api test:coverage` on `main` (550 tests) leaves these uncovered; each line is
+a task below.
 
 | Where                                   | Branch                                                 |
 | --------------------------------------- | ------------------------------------------------------ |
@@ -31,19 +31,19 @@ cause). The unknown error code is `INTERNAL`, the code `toErrorCode` and the fil
 
 The author chose to cover it and keep the code (2026-12-06).
 
-`rotatedAt` is `DateTime?`, so the type needs the fallback. Is the fallback reachable? The token is read
-by `findUnique` and then claimed by `updateMany ... rotatedAt: null`. Under read committed another
-refresh can claim the row between the two, so `count` is `0` while the copy that was read still has
-`rotatedAt: null`. Then `?? now` means "rotated just now": inside the reuse window, so the request
-gets a session like the other concurrent refresh, not a `401` and not a revoked session.
+`rotatedAt` is `DateTime?`, so the type needs the fallback. Is the fallback reachable? The token is
+read by `findUnique` and then claimed by `updateMany ... rotatedAt: null`. Under read committed
+another refresh can claim the row between the two, so `count` is `0` while the copy that was read
+still has `rotatedAt: null`. Then `?? now` means "rotated just now": inside the reuse window, so the
+request gets a session like the other concurrent refresh, not a `401` and not a revoked session.
 
-- **Chosen: cover it, keep the code.** The branch is the answer to a real race and its
-  consequence (a legitimate double refresh is not treated as theft) is worth a test. An e2e test makes
-  the fake `updateMany` answer `count: 0` for a row that still has `rotatedAt: null`, expects `200`.
+- **Chosen: cover it, keep the code.** The branch is the answer to a real race and its consequence
+  (a legitimate double refresh is not treated as theft) is worth a test. An e2e test makes the fake
+  `updateMany` answer `count: 0` for a row that still has `rotatedAt: null`, expects `200`.
   Mutation: `?? now` to `?? new Date(0)` makes it a theft and the test gets `401`.
-- Alternative: remove it. Throw or treat the `null` as not stolen (`isReplay && rotatedAt !== null && ...`).
-  The same behavior in an explicit form, but it changes service code for no gain, and that needs a
-  manual run against the API.
+- Alternative: remove it. Throw or treat the `null` as not stolen
+  (`isReplay && rotatedAt !== null && ...`). The same behavior in an explicit form, but it changes
+  service code for no gain, and that needs a manual run against the API.
 - Alternative: leave it uncovered. Breaks the goal of no uncovered line.
 
 ## How the tests are written
@@ -57,11 +57,11 @@ gets a session like the other concurrent refresh, not a `401` and not a revoked 
   path the answer is not `409`.
 - `getCurrentWorkspace` and `toFieldErrors`: unit, in `workspaces.utils.spec.ts` and
   `errors.utils.spec.ts` (pure functions).
-- `isDatabaseUp`: the `system` e2e keeps the real `PrismaService` and spies its `$queryRaw` instead of
-  `isDatabaseUp` for two new cases.
-- The tests cover existing code, so they pass at once: each is proven by breaking its branch and seeing
-  it fail (a mutation check), recorded in the report. The spec files stay under 400 lines; a file that
-  would cross it splits by endpoint.
+- `isDatabaseUp`: the `system` e2e keeps the real `PrismaService` and spies its `$queryRaw` instead
+  of `isDatabaseUp` for two new cases.
+- The tests cover existing code, so they pass at once: each is proven by breaking its branch and
+  seeing it fail (a mutation check), recorded in the report. The spec files stay under 400 lines; a
+  file that would cross it splits by endpoint.
 
 ## Tasks
 

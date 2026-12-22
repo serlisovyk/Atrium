@@ -5,9 +5,9 @@ The choices are in the plan (`2026-12-08-overlay-motion.md`).
 
 ## Opening and closing
 
-- **Dialog:** the panel fades in and grows from a little smaller; its backdrop fades in. Closing runs
-  the same backwards, and the dialog is gone from the screen and from the accessibility tree once it
-  has finished.
+- **Dialog:** the panel fades in and grows from a little smaller; its backdrop fades in. Closing
+  runs the same backwards, and the dialog is gone from the screen and from the accessibility tree
+  once it has finished.
 - **Menu and tooltip:** the panel fades in and grows from a little smaller, out of the edge that
   faces its trigger: a panel below the trigger grows from its top edge, one above from its bottom
   edge, and so on, following where the panel was actually placed (a flip to the other side turns the

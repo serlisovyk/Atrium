@@ -1,7 +1,7 @@
 # Smooth transitions
 
-Spec for MY-481: controls change state smoothly and a theme change cross-fades. The choices are in the
-plan (`2026-12-07-smooth-transitions.md`).
+Spec for MY-481: controls change state smoothly and a theme change cross-fades. The choices are in
+the plan (`2026-12-07-smooth-transitions.md`).
 
 ## States
 
@@ -17,8 +17,8 @@ once: `Button` (every variant), the items of `Menu`, the links of the sidebar, `
 Choosing «Light», «Dark» or «System» in the header menu or on the account page, and the theme that
 arrives with the account on login, change the theme the same way:
 
-- where the browser supports view transitions and «reduce motion» is off, the old look fades into the
-  new one over a short time; the page stays usable and keeps its scroll position;
+- where the browser supports view transitions and «reduce motion» is off, the old look fades into
+  the new one over a short time; the page stays usable and keeps its scroll position;
 - otherwise (no support, or «reduce motion» on) the theme switches at once;
 - choosing the theme that is already applied does nothing visible;
 - the theme stored from an earlier visit is applied at once on load, with no fade;

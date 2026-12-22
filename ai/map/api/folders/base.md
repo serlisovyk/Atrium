@@ -1,6 +1,7 @@
 # Map: API, base folders
 
-`apps/api`: the entry, shared code, cross-cutting modules, the database, tests and tooling. The index is `README.md`.
+`apps/api`: the entry, shared code, cross-cutting modules, the database, tests and tooling. The
+index is `README.md`.
 
 | Folder / file                       | Holds                                                                         |
 | ----------------------------------- | ----------------------------------------------------------------------------- |
@@ -30,7 +31,9 @@
 | `.swcrc`, `nest-cli.json`           | the build: SWC to CommonJS in `dist`                                          |
 | `vitest.config.mts`                 | the test projects `unit` and `integration`                                    |
 
-- Scripts: `apps/api/package.json`; the console entries are in `src/scripts/`;
-  the root `scripts/api-affected/` maps changed files to integration specs.
-- `test` runs unit and e2e tests (no database); `test:integration` migrates `DATABASE_URL` and copies it per worker.
-- `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it after a schema change.
+- Scripts: `apps/api/package.json`; the console entries are in `src/scripts/`; the root
+  `scripts/api-affected/` maps changed files to integration specs.
+- `test` runs unit and e2e tests (no database); `test:integration` migrates `DATABASE_URL` and
+  copies it per worker.
+- `postinstall` runs `prisma generate` into the git-ignored `src/common/prisma/generated`; rerun it
+  after a schema change.

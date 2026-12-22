@@ -16,9 +16,9 @@ the package root only:
 import { loginRequestSchema, type LoginRequest } from '@atrium/shared'
 ```
 
-The sources are in `src/<topic>/` (a topic per area: `auth`, `tasks`, `realtime`, `errors`, ...), each
-with `constants/`, `schemas/` and `types/`; `src/index.ts` is the only public entry. The topics are
-listed in [the map of the packages](../../ai/map/packages.md).
+The sources are in `src/<topic>/` (a topic per area: `auth`, `tasks`, `realtime`, `errors`, ...),
+each with `constants/`, `schemas/` and `types/`; `src/index.ts` is the only public entry. The topics
+are listed in [the map of the packages](../../ai/map/packages.md).
 
 ## 🚀 Scripts
 

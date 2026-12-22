@@ -17,11 +17,11 @@ detection. The web app is a SPA on its own origin that talks to the API through 
 - **Session:** a chain of tokens with one `sessionId`, one chain per login or registration.
 - **Cookie:** `atrium_refresh`, `HttpOnly`, `SameSite=Strict`, path `/api/v1/auth`, 30 days,
   `Secure` only in production so development and tests work over plain http.
-- **CSRF:** `SameSite=Strict` alone, no custom header, no `Origin` check. The browser never sends the
-  cookie on a cross-site request. A forged refresh cannot read its response (CORS) and sets the new
-  cookie in the victim's own browser; a forged logout only logs the user out.
-- **Rotation:** every refresh marks the token rotated and issues a successor in one transaction;
-  the conditional update lets only one of two concurrent refreshes rotate it.
+- **CSRF:** `SameSite=Strict` alone, no custom header, no `Origin` check. The browser never sends
+  the cookie on a cross-site request. A forged refresh cannot read its response (CORS) and sets the
+  new cookie in the victim's own browser; a forged logout only logs the user out.
+- **Rotation:** every refresh marks the token rotated and issues a successor in one transaction; the
+  conditional update lets only one of two concurrent refreshes rotate it.
 - **Reuse:** a rotated token replayed within 10 seconds is two tabs or a lost response: the session
   stays and the replay gets another successor, while the first one stays valid. After 10 seconds it
   is theft: every session of the user is deleted and the answer is `401`.

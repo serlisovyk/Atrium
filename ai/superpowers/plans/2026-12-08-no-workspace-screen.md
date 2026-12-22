@@ -1,7 +1,7 @@
 # The screen without a workspace
 
-**Goal:** MY-489: center the create-workspace screen and give it a way into the account. Behavior: the
-spec of the same name.
+**Goal:** MY-489: center the create-workspace screen and give it a way into the account. Behavior:
+the spec of the same name.
 
 ## Author's decisions (2026-12-08, final)
 

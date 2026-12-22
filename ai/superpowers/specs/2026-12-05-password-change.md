@@ -39,10 +39,10 @@ The access tokens already issued live out their 15 minutes: the guard does not r
 
 ## New error code
 
-`WRONG_PASSWORD` joins `FIELD_ERROR_CODE`; the web app translates it under `errors.field`, in `uk` and
-`en`.
+`WRONG_PASSWORD` joins `FIELD_ERROR_CODE`; the web app translates it under `errors.field`, in `uk`
+and `en`.
 
 ## Not in this change
 
-The account screens, audit events, a password strength rule beyond the length, the user's own list of
-sessions, changing the name or the email.
+The account screens, audit events, a password strength rule beyond the length, the user's own list
+of sessions, changing the name or the email.

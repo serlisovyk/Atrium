@@ -17,9 +17,11 @@ request belongs to. The access token held only `sub`, and the refresh cookie has
 
 ## Consequences
 
-- A token issued before the claim existed has no `sid` and is refused as `401`; the web app refreshes.
-- A token of a session closed meanwhile still passes until its 15 minutes end, like any access token.
+- A token issued before the claim existed has no `sid` and is refused as `401`; the web app
+  refreshes.
+- A token of a session closed meanwhile still passes until its 15 minutes end, like any access
+  token.
 - The session list of the account page (MY-430) marks the current session by the same `sid`.
-- Rejected: widening the cookie path to `/api/v1` (reverses `auth-tokens` and sends the refresh token
-  to every route); putting the account routes under `/auth` (the cookie would reach them, but it
-  splits the account routes in two places).
+- Rejected: widening the cookie path to `/api/v1` (reverses `auth-tokens` and sends the refresh
+  token to every route); putting the account routes under `/auth` (the cookie would reach them, but
+  it splits the account routes in two places).

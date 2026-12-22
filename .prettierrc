@@ -4,5 +4,15 @@
   "printWidth": 85,
   "tabWidth": 2,
   "useTabs": false,
-  "endOfLine": "lf"
+  "endOfLine": "lf",
+  "overrides": [
+    {
+      "files": ["ai/**/*.md", "AGENTS.md", "CLAUDE.md", "README.md"],
+      "options": {
+        "proseWrap": "always",
+        "printWidth": 100,
+        "embeddedLanguageFormatting": "off"
+      }
+    }
+  ]
 }

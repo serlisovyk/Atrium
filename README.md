@@ -12,7 +12,8 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 
 ## ✨ Features
 
-- Accounts with email and password, device sessions, an admin who bans accounts and makes reset links
+- Accounts with email and password, device sessions, an admin who bans accounts and makes reset
+  links
 - Workspaces with roles (owner, admin, member, guest), invite links and an audit log
 - Projects with their own statuses and labels, task templates and a trash with undo
 - A kanban board, a filterable list and «My tasks», with drag-and-drop by mouse, touch and keyboard
@@ -35,8 +36,8 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 
 ## 🏁 Quick Start
 
-You need Node.js 24 or newer, pnpm (the version is pinned in `packageManager`; Corepack installs
-it) and Docker for the dev PostgreSQL and Redis.
+You need Node.js 24 or newer, pnpm (the version is pinned in `packageManager`; Corepack installs it)
+and Docker for the dev PostgreSQL and Redis.
 
 ```bash
 pnpm install      # dependencies, the pre-commit hook and the Prisma client; needs no database
@@ -67,8 +68,8 @@ pnpm build        # the apps run against the built @atrium/shared and @atrium/ui
 pnpm dev          # the API on :3000 and the web app on :5173, which proxies /api to it
 ```
 
-Open `http://localhost:5173`. Swagger UI is at `http://localhost:3000/docs` and the OpenAPI document at
-`/openapi.json`. Build again after a change to `packages/shared` or `packages/ui`.
+Open `http://localhost:5173`. Swagger UI is at `http://localhost:3000/docs` and the OpenAPI document
+at `/openapi.json`. Build again after a change to `packages/shared` or `packages/ui`.
 
 ## 📁 Structure
 

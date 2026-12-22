@@ -1,8 +1,7 @@
 # Orchestrator session prompt template
 
-Send this as the first message of a session that should drive several tasks at once.
-Optionally name the tasks or the milestone to work on; otherwise the session picks the next
-unblocked ones.
+Send this as the first message of a session that should drive several tasks at once. Optionally name
+the tasks or the milestone to work on; otherwise the session picks the next unblocked ones.
 
 ---
 
@@ -24,8 +23,8 @@ area.
 - Otherwise take up to **3** tasks, and only when they touch different areas: different API modules,
   web features, packages, tooling. Use `ai/map.md`, the «Параллельно с…» line of each task's
   «Порядок» section (`ai/task-template.md`) and its «Что сделать» to judge overlap: two tasks that
-  change the same module, feature, shared schema or database table never run together. When
-  unsure, take fewer.
+  change the same module, feature, shared schema or database table never run together. When unsure,
+  take fewer.
 - Take tasks of similar size (files, steps of «Что сделать»): the biggest one sets the pace of a
   batch merged together. A task clearly bigger than the rest goes on its own: the small ones are
   merged as soon as they are ready and approved, the big one later, with its own check of `main`.
@@ -37,9 +36,10 @@ area.
 
 - Read every task of the batch. Collect every decision the author will have to make: «решить в
   плане» items and obvious design forks. Ask them **before** launching, each with options and a
-  recommendation, in a plain chat message (a question tool's prompt is lost if the session restarts).
-- Write the answers into the task (a «Решения автора (<date>)» section) and into the
-  subagent's prompt, so the subagent goes from the plan straight to the code.
+  recommendation, in a plain chat message (a question tool's prompt is lost if the session
+  restarts).
+- Write the answers into the task (a «Решения автора (<date>)» section) and into the subagent's
+  prompt, so the subagent goes from the plan straight to the code.
 - Show the batch (task, title, why these fit together) and wait for a go.
 
 ## 3. Launch
@@ -62,8 +62,8 @@ area.
 ## 4. Questions during the work
 
 - Any new question from a subagent goes to the author verbatim, asked as in step 2. Never answer on
-  the author's behalf, never guess. Send the answer to the **same** subagent so it continues with its
-  context.
+  the author's behalf, never guess. Send the answer to the **same** subagent so it continues with
+  its context.
 - A restart of the session loses the subagents, and a subagent cannot be resumed. After a restart,
   check each running task yourself; start a new subagent in the same worktree, on the same branch,
   with the full brief: `ai/prompts/task.md`, the author's answers, and what the branch already holds
@@ -86,9 +86,9 @@ area.
 ## 6. Merge: only after explicit approval of that task
 
 Follow `ai/skills/merge.md` for each approved branch, **one at a time**, locally with `--ff-only`;
-no pull requests. `ai/workflow.md` step 11 says what counts as an approval («продолжай» is not
-one). Several approved at once: fast-forward them one by one, and the checks and the push of step 2
-run once, after the last one (`ai/skills/merge.md`):
+no pull requests. `ai/workflow.md` step 11 says what counts as an approval («продолжай» is not one).
+Several approved at once: fast-forward them one by one, and the checks and the push of step 2 run
+once, after the last one (`ai/skills/merge.md`):
 
 1. Rebase the branch onto the latest `main`; the checks are not repeated on the branch. Resolve the
    trivial conflicts yourself (usually in `ai/map.md`, `ai/map/`, `ai/decisions/README.md` or a

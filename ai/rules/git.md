@@ -9,9 +9,9 @@ Branches, commits and merges. The steps of a task are in `ai/workflow.md`, the m
 - A task is one branch `my-<n>-<slug>`, off the latest `main`: the lowercase task id and a short
   English slug of your own. The tracker's generated branch name is not used: it prepends a username
   and its slug is a transliteration of the Russian title.
-- Each task works in its own `git worktree` under `.claude/worktrees/`: `git worktree add
-.claude/worktrees/my-<n>-<slug> -b my-<n>-<slug> main`, then `pnpm install` inside it. In Claude
-  Code, enter it with `EnterWorktree` (`path`).
+- Each task works in its own `git worktree` under `.claude/worktrees/`:
+  `git worktree add .claude/worktrees/my-<n>-<slug> -b my-<n>-<slug> main`, then `pnpm install`
+  inside it. In Claude Code, enter it with `EnterWorktree` (`path`).
 - One task is one branch and one worktree: the tasks of its plan are commits on that branch, never
   branches of their own. Work too large for one branch is split into more tasks (decision
   `small-issues-one-branch`); a task that depends on another starts after its blocker is merged.

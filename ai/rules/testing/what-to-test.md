@@ -5,10 +5,11 @@
 - **Shared schemas**: what a schema accepts and what it rejects.
 - **Pure logic**: the scheduling algorithm, the link parser, fractional indexes, utilities, with the
   empty and the edge cases.
-- **Invariants of pure functions**: a function whose result must satisfy a property for any input (ranks, the
-  planner, parsers) also gets a property test with `fast-check` (`<file>.property.spec.ts`, `test.prop` of
-  `@fast-check/vitest`, default run counts, no fixed seed: a failed run prints its seed). A counterexample
-  becomes a plain example test first, then the fix. Examples stay for the named cases.
+- **Invariants of pure functions**: a function whose result must satisfy a property for any input
+  (ranks, the planner, parsers) also gets a property test with `fast-check`
+  (`<file>.property.spec.ts`, `test.prop` of `@fast-check/vitest`, default run counts, no fixed
+  seed: a failed run prints its seed). A counterexample becomes a plain example test first, then the
+  fix. Examples stay for the named cases.
 - **API services and endpoints**: status, body shape and every error case: a schema failure, a
   missing record, no or bad token, a conflict; the error envelope for an unknown route, a malformed
   body and an unexpected error.

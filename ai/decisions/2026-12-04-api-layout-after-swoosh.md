@@ -4,16 +4,16 @@ Date: 2026-12-04 · Status: accepted
 
 ## Context
 
-The first API skeleton had `config/` with `loadEnv` and `AppModule.register(env)`, `db/`, `lib/errors`
-with its own `AppError` classes, and role folders inside every folder. The author reviewed it against
-his NestJS project swoosh-backend (`github.com/serlisovyk/swoosh-backend`), whose practices he likes,
-and asked for the same shape. He chose flat files over the role folders that `packages/shared` and
-`apps/web` keep.
+The first API skeleton had `config/` with `loadEnv` and `AppModule.register(env)`, `db/`,
+`lib/errors` with its own `AppError` classes, and role folders inside every folder. The author
+reviewed it against his NestJS project swoosh-backend (`github.com/serlisovyk/swoosh-backend`),
+whose practices he likes, and asked for the same shape. He chose flat files over the role folders
+that `packages/shared` and `apps/web` keep.
 
 ## Decision
 
-- `src/common/<name>/` holds what NestJS instantiates (`config`, `prisma`, `errors`) with what belongs
-  to it; `src/shared/` holds code without DI (`setup`, `constants`); features live in
+- `src/common/<name>/` holds what NestJS instantiates (`config`, `prisma`, `errors`) with what
+  belongs to it; `src/shared/` holds code without DI (`setup`, `constants`); features live in
   `src/modules/<name>/`.
 - Files lie flat with their role suffix (`errors.constants.ts`, `system.swagger.ts`), a test next to
   its file; every imported folder has an `index.ts`.
@@ -30,8 +30,9 @@ and asked for the same shape. He chose flat files over the role folders that `pa
 
 ## Consequences
 
-- The layout rules differ by package: role and unit folders in `packages/shared` and `apps/web`, flat
-  files in `apps/api` (`ai/rules/architecture/`).
+- The layout rules differ by package: role and unit folders in `packages/shared` and `apps/web`,
+  flat files in `apps/api` (`ai/rules/architecture/`).
 - A new env variable is a line in its domain schema and in `groupEnvByDomain`, never a direct
   `process.env` read.
-- An error code without an HTTP status of its own needs a new record: the filter knows only statuses.
+- An error code without an HTTP status of its own needs a new record: the filter knows only
+  statuses.

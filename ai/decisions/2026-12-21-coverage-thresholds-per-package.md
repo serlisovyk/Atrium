@@ -13,8 +13,8 @@ threshold: a gap is a question of behavior".
 - Each package (`shared`, `ui`, `api` unit, `web`) has its own threshold for statements, branches,
   functions and lines, set one percentage point below the coverage when it was set, rounded down.
 - The thresholds live in the `vitest.config` of the package and are enforced by
-  `pnpm test:coverage`, which `pnpm verify:full` and the `check` job of CI run.
-  Plain `pnpm verify` skips coverage.
+  `pnpm test:coverage`, which `pnpm verify:full` and the `check` job of CI run. Plain `pnpm verify`
+  skips coverage.
 - The API integration tests are not counted: a separate job and a separate database.
 - A threshold rises with the coverage and drops only with a reason written in a plan.
 

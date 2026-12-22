@@ -14,8 +14,8 @@ Changing the tracker would have meant editing all of them.
 - Everything about the tracker (name, project, team, labels, milestones, statuses and who sets them,
   the branch name) lives in one section, "Tracker" in `AGENTS.md`. Other docs say "task" and
   "tracker" and link to it.
-- The «Порядок» section of a task has a «Параллельно с…» line: the orchestrator builds a batch
-  from it.
+- The «Порядок» section of a task has a «Параллельно с…» line: the orchestrator builds a batch from
+  it.
 
 ## Consequences
 

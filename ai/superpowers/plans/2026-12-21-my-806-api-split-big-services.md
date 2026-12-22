@@ -28,11 +28,12 @@ or event changes.
 
 ## Decisions
 
-- **The check:** one config block `files: ['apps/api/src/**/*.service.ts',
-'apps/api/src/**/*.utils.ts']` with `max-lines` of 300 (`API_SRC_MAX_LINES`), next to the block of
-  the tests. The generated Prisma client (`common/prisma/generated`) has no `*.service.ts` or
-  `*.utils.ts` file, so no ignore is needed; nothing in `src` is exempt. Today only
-  `task-templates.service.ts` (exactly 300) sits at the edge; it passes.
+- **The check:** one config block
+  `files: ['apps/api/src/**/*.service.ts', 'apps/api/src/**/*.utils.ts']` with `max-lines` of 300
+  (`API_SRC_MAX_LINES`), next to the block of the tests. The generated Prisma client
+  (`common/prisma/generated`) has no `*.service.ts` or `*.utils.ts` file, so no ignore is needed;
+  nothing in `src` is exempt. Today only `task-templates.service.ts` (exactly 300) sits at the edge;
+  it passes.
 - **A split follows the scenario and keeps the public API of the class:** the controllers, the other
   modules and the existing specs keep calling the same methods; what moves is a scenario with its
   own helpers. Where a public method of a service has no unit spec (`MembersService.changeRole`,

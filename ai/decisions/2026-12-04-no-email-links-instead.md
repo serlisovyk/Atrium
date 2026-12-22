@@ -12,8 +12,8 @@ now or later.
 ## Decision
 
 - Atrium never sends email: no verification, no reset by email, no notification by email.
-- Joining a workspace goes by an invite link made by an owner or an admin; recovering a password goes
-  by a reset link made by the server admin (`2026-12-19-server-admins-by-env.md`).
+- Joining a workspace goes by an invite link made by an owner or an admin; recovering a password
+  goes by a reset link made by the server admin (`2026-12-19-server-admins-by-env.md`).
 - Both are one mechanism: a random one-time token in a link, stored only as a hash, with an expiry.
   The person who made the link passes it on by a messenger.
 - Registration is open and the email is just a unique login, not verified.

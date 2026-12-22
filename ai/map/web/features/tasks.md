@@ -10,7 +10,8 @@
 | `features/watching`   | `WatchTaskButton` and its mutation                              |
 
 - The task dialog renders in the `Outlet` of the project page, at `projects/$key/tasks/$number`.
-- What a role may do on a task: `getTaskAccess`; on time and links: `getTimeAccess`, `getLinkAccess`.
+- What a role may do on a task: `getTaskAccess`; on time and links: `getTimeAccess`,
+  `getLinkAccess`.
 - `TaskFeed` provides the mention contexts of `shared/mentions` from `features/members`.
 - Drafts of a comment, a title and a description: `useTaskDraft` over `shared/drafts`.
 - An edit conflict of the title or description: `useTaskTextField`, `TaskEditConflict`.

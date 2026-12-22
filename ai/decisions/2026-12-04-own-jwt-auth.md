@@ -26,5 +26,5 @@ API.
 - Workspace roles (owner, admin, member, guest), rate limiting on auth endpoints and an audit log
   are the design spec's working shape, confirmed by the plan that builds them.
 - No OAuth or SSO providers until their phase (`ai/rules/scope.md`).
-- Rejected: a backend as a service or an auth service (fast, but it removes exactly what the
-  project should show).
+- Rejected: a backend as a service or an auth service (fast, but it removes exactly what the project
+  should show).

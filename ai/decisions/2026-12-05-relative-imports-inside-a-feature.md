@@ -4,9 +4,9 @@ Date: 2026-12-05 · Status: accepted
 
 ## Context
 
-Every import was an alias, also between neighbours: `@ui/components/menu/menu.module.css` from a file
-in the same folder tree. The author found such paths noisy: a long prefix hides that the file is a
-neighbour, and moving a folder rewrites the imports of its own files.
+Every import was an alias, also between neighbours: `@ui/components/menu/menu.module.css` from a
+file in the same folder tree. The author found such paths noisy: a long prefix hides that the file
+is a neighbour, and moving a folder rewrites the imports of its own files.
 
 ## Decision
 

@@ -1,15 +1,17 @@
 # API: duplicate helpers, constants and roles
 
-**Goal:** MY-770. The same helper is written two or three times across the API; four role arrays are one
-array, and "editor" means two things. Each helper gets one home and one test. No spec: the behavior does
-not change.
+**Goal:** MY-770. The same helper is written two or three times across the API; four role arrays are
+one array, and "editor" means two things. Each helper gets one home and one test. No spec: the
+behavior does not change.
 
 ## Author's answers (2026-12-20, final)
 
-- The shared role constant is `NON_GUEST_ROLES` in `workspaces/access`, next to `WORKSPACE_EDITOR_ROLES`.
-  "Editor" has one meaning, owner + admin; module role arrays become references to the shared ones.
-- `ai/skills/self-review.md` gets three lines: import order in every package, lines in `ai/` no wider than
-  their neighbours (≤ 100), one fact one home (`ai/rules/docs.md`, a skill points to the rule).
+- The shared role constant is `NON_GUEST_ROLES` in `workspaces/access`, next to
+  `WORKSPACE_EDITOR_ROLES`. "Editor" has one meaning, owner + admin; module role arrays become
+  references to the shared ones.
+- `ai/skills/self-review.md` gets three lines: import order in every package, lines in `ai/` no
+  wider than their neighbours (≤ 100), one fact one home (`ai/rules/docs.md`, a skill points to the
+  rule).
 
 ## State found
 
@@ -33,10 +35,10 @@ MY-769 already removed some of the task's list: `DAYS_IN_WEEK` is gone, `takeId`
 
 ## Verification
 
-Each moved helper's test lives once, at the new place, and is written (red) before the code that uses it; the
-permission tests of labels, sprints, tasks, templates stay unchanged and green. At the end `pnpm verify`, the
-integration suite, and curl of create by owner, admin, member and guest, time report, workload, trash,
-sample project, 401 and another workspace's 404.
+Each moved helper's test lives once, at the new place, and is written (red) before the code that
+uses it; the permission tests of labels, sprints, tasks, templates stay unchanged and green. At the
+end `pnpm verify`, the integration suite, and curl of create by owner, admin, member and guest, time
+report, workload, trash, sample project, 401 and another workspace's 404.
 
 ## Steps
 
@@ -44,4 +46,5 @@ sample project, 401 and another workspace's 404.
 2. `refactor:` week start, sample project dates, timeline step, task key of the time report.
 3. `refactor:` one lookup of user names.
 4. `refactor:` roles (`NON_GUEST_ROLES`), the repeated messages and `insensitive`.
-5. `docs:` the three lines of `self-review.md`, the role naming in `ai/rules/architecture/api.md`, maps.
+5. `docs:` the three lines of `self-review.md`, the role naming in `ai/rules/architecture/api.md`,
+   maps.

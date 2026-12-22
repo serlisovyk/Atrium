@@ -11,8 +11,9 @@ same name.
 
 - The user menu and the profile both need the avatar: `Avatar` of `@atrium/ui` already renders the
   initials, so nothing is extracted. No ui component is added: the screen has no select and no
-  checkbox. Language and theme reuse the header menus (`LanguageMenu`, `ThemeMenu`); a section with a
-  line of text and the two menus is enough, a radio group would be a new component for the same job.
+  checkbox. Language and theme reuse the header menus (`LanguageMenu`, `ThemeMenu`); a section with
+  a line of text and the two menus is enough, a radio group would be a new component for the same
+  job.
 - Features must not import each other's files, and the graph must have no cycle: `auth` applies the
   account's preferences, `preferences` saves them, `account` holds the endpoint. So `auth` →
   `preferences` → `account` → `shared`, and `account` never imports `auth`. For that the session
@@ -39,8 +40,9 @@ same name.
 - `apps/web/src/features/account/`: `account-service/`, `account-query/`, `hooks/` (`use-account`,
   `use-update-account-mutation`), `constants/` (the name field), `schemas/` (`profile-schema`),
   `profile-form/`, `profile-section/`.
-- `apps/web/src/features/preferences/`: `utils/apply-account-preferences/`, `hooks/use-set-language`,
-  `hooks/use-save-preferences`, `preferences-section/`; `useSetTheme` and `LanguageMenu` use them.
+- `apps/web/src/features/preferences/`: `utils/apply-account-preferences/`,
+  `hooks/use-set-language`, `hooks/use-save-preferences`, `preferences-section/`; `useSetTheme` and
+  `LanguageMenu` use them.
 - `apps/web/src/features/auth/`: `openSession`, the session query and the user menu link.
 - `apps/web/src/shared/`: `SESSION_QUERY_KEY`, `API_ROUTES.ACCOUNT`, `ROUTES.ACCOUNT`, the texts.
 - `apps/web/src/app/`: `routes/_plain.tsx`, `routes/_plain/account.tsx`, `layout/plain-layout/`;
@@ -56,9 +58,9 @@ Commits on `my-429-account-page`; each `feat:` test first and committed with its
    query, `useSetLanguage` and `useSetTheme` saving when signed in (`feat:`). Tests: applying after
    login and restore (language, theme, browser storage), a saved choice sends one field, nothing is
    sent before login, a failed save keeps the choice.
-3. **The account screen.** `nameSchema` export, the profile, the section, the layout, the route,
-   the page and the user menu link (`feat:`). Tests: the name saved (request, header name), the
-   field error from the server and from the schema, the load error with Retry, the route behind
-   the guard, the menu link.
+3. **The account screen.** `nameSchema` export, the profile, the section, the layout, the route, the
+   page and the user menu link (`feat:`). Tests: the name saved (request, header name), the field
+   error from the server and from the schema, the load error with Retry, the route behind the guard,
+   the menu link.
 4. **Docs.** `ai/map.md` (cut elsewhere, it is at its limit), `README.md` if a line is wrong,
    `ai/rules/react.md` if the feature order needs a line (`docs:`).

@@ -9,7 +9,8 @@
 
 - Layout `<topic>/schemas/<resource>.schemas.ts`; the role folders stay.
 - Types stay apart, in `types/<resource>.types.ts`, never in the schema file.
-- `constants/` and `utils/<name>/` are untouched; `apps/*` and `packages/ui` keep "a folder per unit".
+- `constants/` and `utils/<name>/` are untouched; `apps/*` and `packages/ui` keep "a folder per
+  unit".
 
 ## Rules for the move
 
@@ -24,8 +25,8 @@
 - A spec file is the old specs joined: one `describe` per schema, the tests are copied as they are.
   Only a module-level fixture const (`USER`, `VALID`) that two joined specs both declare is renamed
   or scoped inside its `describe`; no assertion changes.
-- Baseline: 49 test files, 449 tests (`pnpm --filter @atrium/shared test`). The file count drops, the
-  test count must stay 449.
+- Baseline: 49 test files, 449 tests (`pnpm --filter @atrium/shared test`). The file count drops,
+  the test count must stay 449.
 
 ## Split per topic (approved by the author, 2026-12-06)
 
@@ -46,8 +47,8 @@ One resource per topic unless a second noun clearly exists.
 
 The types follow: `workspace.types.ts` and `member.types.ts` swallow the per-type files
 (`workspace-role.types.ts`, `member-role.types.ts`, ...), likewise elsewhere. Cross-topic imports
-(`account` and `auth` use `users`, `invites` uses `workspaces`, `workspaces` uses `slugs`) keep going
-through the barrel of the topic. A cycle inside a topic shows in the build and the tests.
+(`account` and `auth` use `users`, `invites` uses `workspaces`, `workspaces` uses `slugs`) keep
+going through the barrel of the topic. A cycle inside a topic shows in the build and the tests.
 
 ## Docs in the same change
 
@@ -57,12 +58,14 @@ through the barrel of the topic. A cycle inside a topic shows in the build and t
 - `ai/rules/architecture.md`: the `errors/` tree in "Folders and indexes".
 - `ai/decisions/2026-12-06-shared-schema-file-per-resource.md`: why a file per resource and not a
   folder per unit; rejected: the type next to its schema (one `types/` rule for the repo).
-- `ai/map.md`: the shared package paragraph (a schema no longer has a folder); it stays within its 12 KB limit.
+- `ai/map.md`: the shared package paragraph (a schema no longer has a folder); it stays within its
+  12 KB limit.
 - `README.md`: only if its structure section describes the old layout.
 
 ## Tasks
 
-Commits on `my-449-shared-schema-files`; build, typecheck, lint and the whole suite are green at each.
+Commits on `my-449-shared-schema-files`; build, typecheck, lint and the whole suite are green at
+each.
 
 1. **Docs.** This plan (`docs:`).
 2. **Move.** The ten topics to a file per resource: schemas, specs, types, barrels, old folders

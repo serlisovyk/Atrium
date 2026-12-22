@@ -5,7 +5,8 @@ CSP of `apps/web` is a deployment task, not this one.
 
 ## Every answer
 
-Every response of the API, whatever its status (a `200`, the error envelope, a `404`, a `429`), carries:
+Every response of the API, whatever its status (a `200`, the error envelope, a `404`, a `429`),
+carries:
 
 - `X-Content-Type-Options: nosniff`: a browser does not guess the type of a body.
 - `X-Frame-Options: SAMEORIGIN`: an answer cannot be put into a foreign frame.
@@ -17,8 +18,8 @@ cookie parser, the body limit or the filter has them too.
 
 ## Transport security
 
-- `Strict-Transport-Security` is sent only when `NODE_ENV=production`; in development and in tests it
-  is absent, so a browser does not pin `localhost` to HTTPS.
+- `Strict-Transport-Security` is sent only when `NODE_ENV=production`; in development and in tests
+  it is absent, so a browser does not pin `localhost` to HTTPS.
 - Production sits behind HTTPS (deployment); the header is meaningless on plain HTTP.
 
 ## Swagger UI

@@ -4,18 +4,20 @@ Date: 2026-12-08 · Status: accepted
 
 ## Context
 
-Task descriptions are markdown, and documents and chat will show markdown too. The text is written by
-members and guests and read by others, so what the renderer turns it into is an attack surface. The
-editor is markdown-first (`2026-12-04-markdown-first-editor.md`); this record covers only showing text.
+Task descriptions are markdown, and documents and chat will show markdown too. The text is written
+by members and guests and read by others, so what the renderer turns it into is an attack surface.
+The editor is markdown-first (`2026-12-04-markdown-first-editor.md`); this record covers only
+showing text.
 
 ## Decision
 
-- One component, `Markdown` in `apps/web/src/shared/markdown`, renders every markdown text: tasks now,
-  documents and chat later. A module does not bring its own renderer.
+- One component, `Markdown` in `apps/web/src/shared/markdown`, renders every markdown text: tasks
+  now, documents and chat later. A module does not bring its own renderer.
 - It is built on `react-markdown`, which builds React elements and never sets `innerHTML`.
-- No `rehype-raw`, no plugin that lets HTML through: a `<script>` or a `<b>` typed in a text shows as
-  plain text. A test pins that behaviour.
-- Every link opens with `target="_blank"` and `rel="noopener noreferrer"`: `MarkdownLink` is its `a`.
+- No `rehype-raw`, no plugin that lets HTML through: a `<script>` or a `<b>` typed in a text shows
+  as plain text. A test pins that behaviour.
+- Every link opens with `target="_blank"` and `rel="noopener noreferrer"`: `MarkdownLink` is its
+  `a`.
 - The description field is a plain `textarea` with an Edit / Preview switch (`MarkdownField`); the
   preview is this component.
 

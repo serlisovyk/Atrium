@@ -1,10 +1,11 @@
 # Workspaces: create and list
 
-**Goal:** MY-414: the `Workspace` and `Membership` models with their migration, `POST` and `GET
-/api/v1/workspaces`, the contract in `packages/shared`, OpenAPI. Behavior: the spec of the same name.
+**Goal:** MY-414: the `Workspace` and `Membership` models with their migration, `POST` and
+`GET /api/v1/workspaces`, the contract in `packages/shared`, OpenAPI. Behavior: the spec of the same
+name.
 
-**Decisions:** a new record, `workspace-slugs`; `own-jwt-auth`, `prisma-orm`, `api-layout-after-swoosh`
-and `zod-schemas-in-shared-package` stay as they are.
+**Decisions:** a new record, `workspace-slugs`; `own-jwt-auth`, `prisma-orm`,
+`api-layout-after-swoosh` and `zod-schemas-in-shared-package` stay as they are.
 
 ## Author's decisions (final, 2026-12-05)
 
@@ -18,7 +19,8 @@ and `zod-schemas-in-shared-package` stay as they are.
 ## Findings
 
 - A built slug shorter than 3 characters (`Я` is `ya`, `ab`) would break the slug format, so it is
-  treated like an empty one: `workspace`. The issue does not say; this keeps every stored slug valid.
+  treated like an empty one: `workspace`. The issue does not say; this keeps every stored slug
+  valid.
 - `ё` has no entry in the official table; it follows `ю`: `yo` at the start of a word, `io` after.
 - The suffix is found by trying `-2`, `-3`, ... one insert at a time: the unique constraint is the
   only race-free check, so there is no read before it. The attempts are bounded; past the bound the
@@ -44,10 +46,10 @@ and `zod-schemas-in-shared-package` stay as they are.
 Commits on `my-414-workspaces`; each one with its tests, the whole suite green.
 
 1. **Docs.** This plan and the spec (`docs:`).
-2. **Contract.** The workspace schemas and `SLUG_TAKEN` in `packages/shared`, the two locale lines of
-   `apps/web` (`feat:`). Test first: the schemas.
-3. **Slug.** `transliterate`, `toSlugBase`, `toSlugCandidate` (`feat:`). Test first: Cyrillic, spaces,
-   an empty result, the suffix, the length cut.
+2. **Contract.** The workspace schemas and `SLUG_TAKEN` in `packages/shared`, the two locale lines
+   of `apps/web` (`feat:`). Test first: the schemas.
+3. **Slug.** `transliterate`, `toSlugBase`, `toSlugCandidate` (`feat:`). Test first: Cyrillic,
+   spaces, an empty result, the suffix, the length cut.
 4. **Models and endpoints.** The Prisma models and migration, `WorkspacesModule`, the endpoints,
    OpenAPI (`feat:`). Test first: the e2e on a stubbed database (`401`, `400`, `409`, the creator is
    the owner, another user's workspace is not listed) and the integration test on PostgreSQL.
@@ -57,5 +59,5 @@ Commits on `my-414-workspaces`; each one with its tests, the whole suite green.
 ## Verification
 
 The checks of `AGENTS.md` and `test:integration`. By hand, on my own server and throwaway Postgres:
-register, create `Мій простір`, the same name again, a taken own slug, a bad slug and name, no token,
-the list as two users.
+register, create `Мій простір`, the same name again, a taken own slug, a bad slug and name, no
+token, the list as two users.

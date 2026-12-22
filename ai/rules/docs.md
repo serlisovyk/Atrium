@@ -8,9 +8,9 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   the code (parameters, response shapes, constants) or another doc. The map names where to look.
 - **No history in current docs.** No task numbers, "since MY-...", measurements or check logs: they
   belong to commits, plans, reports and the tracker. A rule says what holds now; a decision says
-  why. The one exception is a short note on a part a later task will build (a _planned_ mark in
-  the map, a temporary exception in a rule): it may name that task (`MY-<n>`), and the task that
-  builds it deletes the note.
+  why. The one exception is a short note on a part a later task will build (a _planned_ mark in the
+  map, a temporary exception in a rule): it may name that task (`MY-<n>`), and the task that builds
+  it deletes the note.
 - **Planned is marked.** A map never presents an unbuilt package, module, endpoint or file as
   existing.
 - **No other projects.** A doc never cites or compares with another of the author's projects; a rule
@@ -23,11 +23,11 @@ docs answer **where** (`ai/map.md` and `ai/map/`), **what must hold** (`ai/rules
   code and its tests say it), a reason (a decision), what is generated (routes: `route-tree.gen.ts`,
   endpoints: OpenAPI, model fields: `schema.prisma`, env variables: `.env.sample`), a list of
   exports or props, a retelling of a component or a hook.
-- **Limits** (`pnpm docs:check` enforces them in CI: the hard ones fail, a rules file and a
-  decision record only warn). The index `ai/map.md`: at most 100 lines and 6 KB; the map of an
-  area in `ai/map/`: at most 120 lines and 8 KB, each as stored in git; a list item at most about
-  150 characters, a table cell at most 80. A rules file: about 150 lines. A decision record: about
-  50 lines. The root `README.md`: at most 200 lines, Features at most 10 one-line items.
+- **Limits** (`pnpm docs:check` enforces them in CI: the hard ones fail, a rules file and a decision
+  record only warn). The index `ai/map.md`: at most 100 lines and 6 KB; the map of an area in
+  `ai/map/`: at most 120 lines and 8 KB, each as stored in git; a list item at most about 150
+  characters, a table cell at most 80. A rules file: about 150 lines. A decision record: about 50
+  lines. The root `README.md`: at most 200 lines, Features at most 10 one-line items.
 - **A rules file or a map that outgrows its limit becomes a folder, not a shorter file.** It splits
   into files by topic along its `##` sections (`ai/rules/<name>/`, `ai/map/<name>/`), with a
   `README.md` holding the introduction and one line per file; the limit applies to each file. A rule

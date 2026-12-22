@@ -16,9 +16,9 @@ caller in the workspace with that slug.
 
 ## `GET /api/v1/workspaces/:slug`
 
-Any role. `200` `{ "workspace": { "id", "name", "slug", "role", "createdAt" } }` with the role of the
-caller. A successful call stores the workspace as the last opened one of the caller. `401` without a
-valid token; `404` as above.
+Any role. `200` `{ "workspace": { "id", "name", "slug", "role", "createdAt" } }` with the role of
+the caller. A successful call stores the workspace as the last opened one of the caller. `401`
+without a valid token; `404` as above.
 
 ## `PATCH /api/v1/workspaces/:slug`
 
@@ -29,20 +29,21 @@ Roles `owner` and `admin`. JSON body, every field optional, at least one require
 | `name` | trimmed, 1 to 100 characters |
 | `slug` | the slug format              |
 
-- `200` `{ "workspace": ... }` with the new values and the role of the caller. Setting the slug to the
-  current one is not a conflict.
+- `200` `{ "workspace": ... }` with the new values and the role of the caller. Setting the slug to
+  the current one is not a conflict.
 - `400` `VALIDATION_FAILED`: an empty body or a malformed field; `details` maps a field to its code.
 - `401`, `404` as above; `403` `FORBIDDEN` for `member` and `guest`.
-- `409` `CONFLICT` with `details` `{ "slug": "SLUG_TAKEN" }`: another workspace has the slug, as when
-  creating with a chosen slug. Nothing is changed.
+- `409` `CONFLICT` with `details` `{ "slug": "SLUG_TAKEN" }`: another workspace has the slug, as
+  when creating with a chosen slug. Nothing is changed.
 
 After a slug change the old slug is free and answers `404` to everybody.
 
 ## Last opened workspace
 
-An account remembers one workspace. `GET /api/v1/workspaces` answers `{ "workspaces": [...],
-"lastWorkspaceSlug": string | null }`: the slug of the last opened workspace, or `null` when none was
-opened or the caller is no longer a member of it. Deleting the workspace clears it.
+An account remembers one workspace. `GET /api/v1/workspaces` answers
+`{ "workspaces": [...], "lastWorkspaceSlug": string | null }`: the slug of the last opened
+workspace, or `null` when none was opened or the caller is no longer a member of it. Deleting the
+workspace clears it.
 
 ## New error code
 

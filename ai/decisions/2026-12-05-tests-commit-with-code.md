@@ -13,9 +13,9 @@ failing test noise in the history.
 ## Decision
 
 - Vitest in every package; tests import from `'vitest'`, no globals.
-- Work is test-driven: the test is written first and seen failing for the right reason, then the code
-  that passes it, then the refactor with the tests green. The test is committed together with its
-  code (`feat:` / `fix:`), never as a separate `test:` commit. A bug fix starts with a test that
+- Work is test-driven: the test is written first and seen failing for the right reason, then the
+  code that passes it, then the refactor with the tests green. The test is committed together with
+  its code (`feat:` / `fix:`), never as a separate `test:` commit. A bug fix starts with a test that
   reproduces the bug.
 - API integration tests run against PostgreSQL in Docker and stay out of `pnpm test`, which needs no
   database.

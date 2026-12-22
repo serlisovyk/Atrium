@@ -9,8 +9,8 @@ manager's workspaces alone, or a task runner on top of them, were the options.
 
 ## Decision
 
-- pnpm workspaces: `pnpm-workspace.yaml` lists `packages/*` and `apps/*`; an app depends on a package
-  through `workspace:*`.
+- pnpm workspaces: `pnpm-workspace.yaml` lists `packages/*` and `apps/*`; an app depends on a
+  package through `workspace:*`.
 - `packageManager` in the root `package.json` pins the pnpm version, `engines` asks for Node 24 or
   newer; `pnpm-lock.yaml` is the only lockfile.
 - Root scripts call pnpm directly (`pnpm -r build`, `pnpm -r test`); one package is addressed with

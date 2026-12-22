@@ -21,8 +21,8 @@ repeat the rules.
 ## Consequences
 
 - One source of truth for validation, on both sides of the wire.
-- Every string is a key from the first screen; components of `packages/ui` take strings as props
-  and know nothing of i18n.
-- Rejected: TanStack Form (younger and less common, with no gain over the resolver we need);
-  Lingui (a compile step with macros, for little benefit here); Paraglide (a smaller ecosystem and
-  a build tool of its own).
+- Every string is a key from the first screen; components of `packages/ui` take strings as props and
+  know nothing of i18n.
+- Rejected: TanStack Form (younger and less common, with no gain over the resolver we need); Lingui
+  (a compile step with macros, for little benefit here); Paraglide (a smaller ecosystem and a build
+  tool of its own).

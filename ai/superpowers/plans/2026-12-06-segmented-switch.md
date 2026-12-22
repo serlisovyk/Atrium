@@ -9,14 +9,14 @@ name. The header menus do not change.
 ## Choices
 
 - **Name and API.** `SegmentedSwitch` in `packages/ui`: `label` (the name of the group), `options`
-  (`value`, `label`, optional lucide `icon`), `value`, `onChange(value)`, `isDisabled`. It is generic
-  over the value (`Value extends string`), so `onChange` gets the option's own type and no cast is
-  needed. `SelectField` is the same kind of control but keeps the native `disabled`; the boolean props
-  of the package are `isX`, so the switch follows `Tooltip`.
+  (`value`, `label`, optional lucide `icon`), `value`, `onChange(value)`, `isDisabled`. It is
+  generic over the value (`Value extends string`), so `onChange` gets the option's own type and no
+  cast is needed. `SelectField` is the same kind of control but keeps the native `disabled`; the
+  boolean props of the package are `isX`, so the switch follows `Tooltip`.
 - **Markup.** `role="radiogroup"` on a `div`, a native `input type="radio"` per option, all with one
-  `name`. The checked state is the native one (`toBeChecked`, `checked` in the accessibility tree), so
-  no `aria-checked` is repeated on a native radio. Tab enters the group at the checked radio, a second
-  Tab leaves it: native roving behavior.
+  `name`. The checked state is the native one (`toBeChecked`, `checked` in the accessibility tree),
+  so no `aria-checked` is repeated on a native radio. Tab enters the group at the checked radio, a
+  second Tab leaves it: native roving behavior.
 - **Arrows.** Arrow keys (all four) are handled in the group, with `wrapIndex`: the choice moves,
   wraps at the ends and the new radio takes focus. The native behavior is cancelled, so the result
   is the same in every browser and testable in jsdom, which has no native arrow navigation.
@@ -24,9 +24,9 @@ name. The header menus do not change.
   highlight is one element of `1 / count` width moved by `translate`. The group carries two custom
   properties, `--segment-count` and `--segment-index`, set from the props (typed by an interface
   extending `CSSProperties`, no cast). It is the one inline style: the index is data, a class cannot
-  express it. A `ResizeObserver` and `offsetLeft` were rejected: more code, a layout read per change,
-  and the same result with equal columns. Pure CSS with `:has(:nth-child())` was rejected: it caps
-  the number of options.
+  express it. A `ResizeObserver` and `offsetLeft` were rejected: more code, a layout read per
+  change, and the same result with equal columns. Pure CSS with `:has(:nth-child())` was rejected:
+  it caps the number of options.
 - **Motion.** The `translate` transition uses `--duration-layout`; off under
   `prefers-reduced-motion`. No new token.
 - **Section.** `PreferencesSection` renders two switches (`LanguageSwitch`, `ThemeSwitch`) in place

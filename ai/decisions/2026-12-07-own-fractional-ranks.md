@@ -10,16 +10,16 @@ positions.
 
 ## Decision
 
-- A rank is a string of base-62 digits (`0-9A-Za-z`, in ASCII order), read as the fraction `0.d1d2...`;
-  it never ends with `0`. `rankBetween(before, after)` (either side may be `null`) and
+- A rank is a string of base-62 digits (`0-9A-Za-z`, in ASCII order), read as the fraction
+  `0.d1d2...`; it never ends with `0`. `rankBetween(before, after)` (either side may be `null`) and
   `initialRanks(n)` live in `@atrium/shared`, as pure functions written test-first.
-- Ranks compare as plain strings. A database column that holds one is `text COLLATE "C"` (byte order,
-  the order of JS `<`) and is read with `ORDER BY rank`; the migration SQL sets the collation, Prisma has
-  no attribute for it. The default locale-aware collation (`en_US.utf8`) sorts lower case before upper
-  case and would disagree with the code.
+- Ranks compare as plain strings. A database column that holds one is `text COLLATE "C"` (byte
+  order, the order of JS `<`) and is read with `ORDER BY rank`; the migration SQL sets the
+  collation, Prisma has no attribute for it. The default locale-aware collation (`en_US.utf8`) sorts
+  lower case before upper case and would disagree with the code.
 - Appends and prepends step the first digit, so a run of them adds one character per ~30 inserts;
-  repeated inserts between the same two neighbours add one per ~6, so a long rank means "rebalance with
-  `initialRanks`", not a bug.
+  repeated inserts between the same two neighbours add one per ~6, so a long rank means "rebalance
+  with `initialRanks`", not a bug.
 
 ## Consequences
 
@@ -33,6 +33,6 @@ positions.
 
 - A library (`fractional-indexing` and its relatives): about 100 lines of logic the project must
   understand, test and fit to its own alphabet and rebalancing anyway; the spec asks for own code.
-- Integer positions (`position = 1, 2, 3`): an insert in the middle renumbers every row after it, which
-  is many writes per drag and a conflict between two users moving at once.
+- Integer positions (`position = 1, 2, 3`): an insert in the middle renumbers every row after it,
+  which is many writes per drag and a conflict between two users moving at once.
 - Float positions: precision runs out after about 50 halvings, and there is no signal to rebalance.

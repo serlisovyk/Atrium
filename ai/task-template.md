@@ -10,8 +10,8 @@ there is something to say.
 
 Task size: one task is one focused change that one branch delivers and the author reviews in one
 sitting: one API module's endpoints, one screen, one set of `packages/ui` components, one process
-change. Larger work becomes several tasks; no parent tasks with sub-tasks, no slice tasks split
-into branches (decision `small-issues-one-branch`).
+change. Larger work becomes several tasks; no parent tasks with sub-tasks, no slice tasks split into
+branches (decision `small-issues-one-branch`).
 
 Task metadata: the project, the stage it belongs to (a stage ends shown and is numbered in the order
 of work; the stages of a later phase are added when that phase is planned), the status of work not
@@ -38,9 +38,9 @@ Tasks are named by their id (`MY-<n>`, see "Tracker" in `AGENTS.md`).
 
 ## Зачем
 
-The problem or gap today and what should change. One or two paragraphs, grounded in the code (module,
-feature, table, current behavior): for the API, what a client of it sees; for the web app, what a
-user sees.
+The problem or gap today and what should change. One or two paragraphs, grounded in the code
+(module, feature, table, current behavior): for the API, what a client of it sees; for the web app,
+what a user sees.
 
 ## Что сделать
 
@@ -48,9 +48,9 @@ A numbered list of concrete steps:
 
 - which packages, API modules, web features, tables and shared schemas are touched; a new table with
   its columns, keys, indexes and delete behavior;
-- the endpoints: method and path, the zod schemas of the input and the response in `packages/shared`,
-  status codes and error codes: validation failure, missing record, another user's or workspace's
-  record, no token, conflict;
+- the endpoints: method and path, the zod schemas of the input and the response in
+  `packages/shared`, status codes and error codes: validation failure, missing record, another
+  user's or workspace's record, no token, conflict;
 - the screens: what each shows, its loading, empty and error states, keyboard and pointer, 390 px
   width, both colour schemes;
 - isolation and other security points (`ai/rules/security/`);
@@ -86,12 +86,16 @@ Keep the relevant lines, delete the rest. Copy them into the task as-is:
 - [ ] `packages/shared` — zod-схемы запроса и ответа, если изменился контракт
 - [ ] Миграция Prisma в репо, если изменилась схема БД
 - [ ] OpenAPI — схемы запроса и ответа у новых и изменённых эндпоинтов
-- [ ] MCP — tools модуля (`<модуль>.mcp.ts`) добавлены или изменены вместе с эндпоинтами; запретное — в решении `mcp-endpoint`
-- [ ] README своей области (приложения, пакета или корневой) — фичи, настройка, скрипты, env, структура
-- [ ] `ai/map.md`, `ai/map/` — карта своей области, если добавлен, переименован или удалён пакет, модуль, папка, маршрут, env-переменная, скрипт или файл инструментов
+- [ ] MCP — tools модуля (`<модуль>.mcp.ts`) добавлены или изменены вместе с эндпоинтами; запретное
+      — в решении `mcp-endpoint`
+- [ ] README своей области (приложения, пакета или корневой) — фичи, настройка, скрипты, env,
+      структура
+- [ ] `ai/map.md`, `ai/map/` — карта своей области, если добавлен, переименован или удалён пакет,
+      модуль, папка, маршрут, env-переменная, скрипт или файл инструментов
 - [ ] `ai/rules/*`, `ai/skills/*` — если изменился паттерн
 - [ ] `ai/decisions/` — датированная запись, если зафиксировано долгоживущее решение
-- [ ] Справка: изменилось поведение, описанное в справке, или появился модуль — раздел справки (`uk` и `en`) обновлён в этой же задаче
+- [ ] Справка: изменилось поведение, описанное в справке, или появился модуль — раздел справки (`uk`
+      и `en`) обновлён в этой же задаче
 - [ ] Доки в пределах лимитов `ai/rules/docs.md`; если лимит превышен — сократить
 
 ## Проверка
@@ -100,5 +104,6 @@ Copy into the task, the command under "Verification" in `AGENTS.md`, plus the ma
 change and the one for a web change:
 
 - [ ] `pnpm verify`
-- [ ] Прогнано руками: запросы к каждому затронутому эндпоинту (curl) на своём сервере и своей БД, включая ошибки (валидация, 401, 404, чужая запись)
+- [ ] Прогнано руками: запросы к каждому затронутому эндпоинту (curl) на своём сервере и своей БД,
+      включая ошибки (валидация, 401, 404, чужая запись)
 - [ ] Прогнано руками в браузере: десктоп и 390px, клавиатура и мышь, светлая и тёмная тема

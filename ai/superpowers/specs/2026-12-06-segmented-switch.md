@@ -4,9 +4,9 @@ Spec for MY-474: language and theme as switches in the account.
 
 ## Behavior
 
-- The «Мова й тема» section of the account shows two groups: «Мова» with «Українська» and
-  «English», «Тема» with «Системна», «Світла» and «Темна» (the order of the menu), each theme with
-  its icon. The current language and theme are selected.
+- The «Мова й тема» section of the account shows two groups: «Мова» with «Українська» and «English»,
+  «Тема» with «Системна», «Світла» and «Темна» (the order of the menu), each theme with its icon.
+  The current language and theme are selected.
 - Choosing an option applies it at once and saves it on the account, the same as the header menus;
   there is no save button. The menus in the header are unchanged and stay in step with the switches.
 - A highlight under the selected option slides to the new one; with `prefers-reduced-motion` it

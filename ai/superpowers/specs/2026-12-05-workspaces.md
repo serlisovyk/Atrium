@@ -19,9 +19,9 @@ A slug built from the name:
 
 1. The name is lowercased and transliterated letter by letter by the official Ukrainian
    transliteration (Resolution of the Cabinet of Ministers of 2010, No. 55), plus the Russian
-   letters: `ы` is `y`, `э` is `e`, `ъ` is dropped, `ё` is `yo` at the start of a word and `io` after
-   it. Apostrophes and `ь` are dropped, `зг` is `zgh`, and `є ї й ю я` have an initial form (`ye yi y
-yu ya`) and an inner one (`ie i i iu ia`). `Мій простір` becomes `mii-prostir`.
+   letters: `ы` is `y`, `э` is `e`, `ъ` is dropped, `ё` is `yo` at the start of a word and `io`
+   after it. Apostrophes and `ь` are dropped, `зг` is `zgh`, and `є ї й ю я` have an initial form
+   (`ye yi y yu ya`) and an inner one (`ie i i iu ia`). `Мій простір` becomes `mii-prostir`.
 2. Every other character becomes a hyphen; runs of hyphens collapse, the edges are trimmed, the
    result is cut to 48 characters.
 3. A result shorter than 3 characters (an empty one included: `!!!`, an emoji) is `workspace`.

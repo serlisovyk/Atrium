@@ -1,13 +1,11 @@
 # Only the records in force in `ai/decisions/`
 
 **Goal:** MY-723. `ai/decisions/` holds only records in force: a record that a newer one replaced as
-a whole is deleted (git keeps
-it), so an agent does not spend context on what no longer holds. No product behavior changes, so
-there is no spec.
+a whole is deleted (git keeps it), so an agent does not spend context on what no longer holds. No
+product behavior changes, so there is no spec.
 
 **Decisions:** one new record, `2026-12-18-only-decisions-in-force.md` (a convention chosen where an
-obvious alternative existed:
-keeping a Superseded group).
+obvious alternative existed: keeping a Superseded group).
 
 ## Author's answers (issue)
 
@@ -16,8 +14,8 @@ keeping a Superseded group).
    partly superseded record with the reason (2026-12-18).
 3. `prisma-orm` says "no repository layer", which the repository records contradict: it becomes
    `partly superseded by` the in-force repository record in this task (2026-12-18).
-4. Statuses after this task: `accepted`, `accepted (not implemented)`, `partly superseded by
-<file>`.
+4. Statuses after this task: `accepted`, `accepted (not implemented)`,
+   `partly superseded by <file>`.
 
 ## Choices of this plan (not in the issue, stated for review)
 
@@ -42,6 +40,5 @@ keeping a Superseded group).
 ## Verification
 
 `pnpm format:check`; every relative link in `AGENTS.md`, `CLAUDE.md`, `README.md` and `ai/` (except
-`ai/superpowers/`) resolves;
-`git grep` finds no deleted record name outside `ai/superpowers/`; no `superseded by` status without
-`partly`.
+`ai/superpowers/`) resolves; `git grep` finds no deleted record name outside `ai/superpowers/`; no
+`superseded by` status without `partly`.

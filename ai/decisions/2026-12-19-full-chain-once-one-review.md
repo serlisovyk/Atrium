@@ -1,6 +1,7 @@
 # The full chain once per hand-over, one line-by-line review
 
-Date: 2026-12-19 · Status: partly superseded by 2026-12-20-agent-self-review-one-check-per-merge-batch.md
+Date: 2026-12-19 · Status: partly superseded by
+2026-12-20-agent-self-review-one-check-per-merge-batch.md
 
 ## Context
 

@@ -3,8 +3,8 @@
 **Goal:** MY-807. The TanStack Router plugin writes `apps/web/src/app/route-tree.gen.ts` on every
 `pnpm build`; the file is in `.prettierignore` and in the ESLint ignores. An agent committed it
 after Prettier, the generator writes it differently, so every build dirtied `main` and no check
-failed. `verify` fails when a generated file differs from the committed one after `build`. No
-spec: the product does not change.
+failed. `verify` fails when a generated file differs from the committed one after `build`. No spec:
+the product does not change.
 
 ## Decisions of the plan
 

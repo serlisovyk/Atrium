@@ -5,10 +5,9 @@ approval.
 
 ## Code
 
-- New code follows `ai/rules/architecture/`, `ai/rules/style/` and the rules of its area
-  (`api.md`, `security/`, `react/`, `css.md`): the package and layer that own it, aliases and no
-  `../`, no `any`, no `as`, kebab-case files with a role suffix, named exports, one component per
-  file.
+- New code follows `ai/rules/architecture/`, `ai/rules/style/` and the rules of its area (`api.md`,
+  `security/`, `react/`, `css.md`): the package and layer that own it, aliases and no `../`, no
+  `any`, no `as`, kebab-case files with a role suffix, named exports, one component per file.
 - An app imports nothing from another app; a contract both sides use lives in `packages/shared`.
 - Env variables only through `config/`.
 - No comments in code; styles only through tokens and CSS Modules.
@@ -19,13 +18,13 @@ approval.
 
 - Every endpoint validates its input with a zod schema from `@atrium/shared` and declares its
   response schemas for OpenAPI.
-- Errors are NestJS HTTP exceptions answered in the error envelope; no secret, token or password in a
-  response or a log.
+- Errors are NestJS HTTP exceptions answered in the error envelope; no secret, token or password in
+  a response or a log.
 - Every query on user or workspace data is filtered by the auth context; another user's record
   answers `404`.
-- A module that adds or changes endpoints adds or changes its MCP tools
-  (`<module>.mcp.ts`, its decorators in `<module>.tools.ts`) in the same change; what never goes
-  through MCP is in decision `mcp-endpoint`.
+- A module that adds or changes endpoints adds or changes its MCP tools (`<module>.mcp.ts`, its
+  decorators in `<module>.tools.ts`) in the same change; what never goes through MCP is in decision
+  `mcp-endpoint`.
 - A schema change comes with its Prisma migration, committed in the same change; the migration runs
   on an empty database and on one with data.
 - The migrations and the queries of the change follow `ai/rules/database.md`: no query in a loop,
@@ -33,8 +32,8 @@ approval.
 
 ## Web
 
-- A component never calls `fetch` or axios; server data lives in TanStack Query and is validated by the
-  feature's service.
+- A component never calls `fetch` or axios; server data lives in TanStack Query and is validated by
+  the feature's service.
 - Every screen that reads data renders its pending, error and empty states.
 - No manual `useMemo`, `useCallback` or `memo`.
 
@@ -49,7 +48,8 @@ approval.
 
 ## Accessibility (web)
 
-- Controls are real elements with an accessible name; one `h1` per screen, no skipped heading levels.
+- Controls are real elements with an accessible name; one `h1` per screen, no skipped heading
+  levels.
 - Everything works from the keyboard and the focus ring shows on `focus-visible` in both themes.
 - Text contrast is at least 4.5:1, controls and borders at least 3:1, in both themes.
 - The layout works from 320 px wide to desktop with no horizontal scroll and is checked at 390 px;
@@ -57,8 +57,8 @@ approval.
 
 ## Docs (in the same change, within `ai/rules/docs.md`)
 
-- The README of its area (an app's or a package's own, the root `README.md` for the overview and
-  the root scripts): a short line, only if what a user sees, setup, scripts, env or the structure
+- The README of its area (an app's or a package's own, the root `README.md` for the overview and the
+  root scripts): a short line, only if what a user sees, setup, scripts, env or the structure
   changed.
 - `ai/map.md` and `ai/map/`: the map of the area, only if a package, module, folder, route, env
   variable, script or tooling file was added, renamed or removed; a _planned_ mark is replaced by
@@ -66,7 +66,8 @@ approval.
 - `ai/rules/*`, `ai/skills/*`: only if the change reshaped a pattern.
 - `ai/decisions/`: a new dated record if the change meets the criteria in its `README.md`.
 - Every relative link in the docs still resolves.
-- A change to behavior that the help describes, or a new module, updates its help section (`features/help/content/{uk,en}`) in the same change.
+- A change to behavior that the help describes, or a new module, updates its help section
+  (`features/help/content/{uk,en}`) in the same change.
 
 ## Verification
 
@@ -88,11 +89,10 @@ approval.
 
 The hand-over message, in Russian (it is chat, not a file):
 
-- **what was done**: a short plain-language list, point by point, readable without opening the
-  diff or the plan;
+- **what was done**: a short plain-language list, point by point, readable without opening the diff
+  or the plan;
 - branch (and worktree path, if any) and the commit list, what each commit does;
 - verification output: which chain passed last and on which commit, which endpoints were called by
   hand and with what result, and what was checked by hand in the browser (desktop and 390 px);
-- self-review findings and what was done about each (the line «Самопроверка: что нашёл и
-  исправил»);
+- self-review findings and what was done about each (the line «Самопроверка: что нашёл и исправил»);
 - anything deliberately left out of scope.

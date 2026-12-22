@@ -5,12 +5,13 @@ Date: 2026-12-19 · Status: accepted
 ## Context
 
 The first test of a web spec file pays the cold start: the import of the route and its chunks and
-the first render. On a busy machine, which is the normal state here (several agents run the web suite
-in parallel), that took more than the Vitest default of 5 s per test and more than 1 s on the first
-wait. Measured on the whole web run under load (56 busy processes on 28 cores): 61 tests red, 57 of
-them with `Test timed out in 5000ms`, only 4 with `Unable to find` at a wait. A named timeout on the
-cold wait of 12 specs (MY-799, on top of MY-798) cut the red tests of those files from 17 to 11, and
-three full runs beside two other agents still failed 23, 1 and 3 tests, all but two by the test timeout.
+the first render. On a busy machine, which is the normal state here (several agents run the web
+suite in parallel), that took more than the Vitest default of 5 s per test and more than 1 s on the
+first wait. Measured on the whole web run under load (56 busy processes on 28 cores): 61 tests red,
+57 of them with `Test timed out in 5000ms`, only 4 with `Unable to find` at a wait. A named timeout
+on the cold wait of 12 specs (MY-799, on top of MY-798) cut the red tests of those files from 17 to
+11, and three full runs beside two other agents still failed 23, 1 and 3 tests, all but two by the
+test timeout.
 
 ## Decision
 

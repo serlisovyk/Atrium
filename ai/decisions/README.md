@@ -7,8 +7,8 @@ alternatives with their reason, no check logs.
 
 How this differs from `ai/rules/`: **rules** state what to do now (current law, rewritten as it
 changes). **Decisions** state _why_, with a date. Only records in force are kept
-(`only-decisions-in-force`): a record's text is not rewritten, except to drop the name of a
-deleted record or to mark the point a newer record replaced; a replaced record is deleted.
+(`only-decisions-in-force`): a record's text is not rewritten, except to drop the name of a deleted
+record or to mark the point a newer record replaced; a replaced record is deleted.
 
 The point: an agent (or a human) does not relitigate settled questions or "helpfully" restore
 something that was deliberately rejected.
@@ -21,10 +21,10 @@ something that was deliberately rejected.
 
 ## Changing a decision
 
-A refinement or a reversal is a **new record** that restates what stays in force, so the reader needs
-only the newest one. The old record is deleted (git keeps it) and the records that named it drop the
-name. If the old one still holds a point the new one does not restate, it stays with the status
-`partly superseded by <file>` until nothing in it is in force.
+A refinement or a reversal is a **new record** that restates what stays in force, so the reader
+needs only the newest one. The old record is deleted (git keeps it) and the records that named it
+drop the name. If the old one still holds a point the new one does not restate, it stays with the
+status `partly superseded by <file>` until nothing in it is in force.
 
 ## When to add a record
 
@@ -52,12 +52,15 @@ The records in force, by theme.
 - [Tests are committed with their code](2026-12-05-tests-commit-with-code.md)
 - [Coverage thresholds per package, enforced by `verify:full`](2026-12-21-coverage-thresholds-per-package.md)
 - [Merge locally into `main`, no pull requests](2026-12-04-local-merge-without-pr.md)
-- [The full chain once per hand-over, one line-by-line review](2026-12-19-full-chain-once-one-review.md) (partly superseded)
+- [The full chain once per hand-over, one line-by-line review](2026-12-19-full-chain-once-one-review.md)
+  (partly superseded)
 - [A branch checks the format of its changed files only](2026-12-19-verify-formats-changed-files.md)
-- [A branch lints its changed files and tests its affected packages](2026-12-20-verify-lints-and-tests-the-change.md) (partly superseded)
+- [A branch lints its changed files and tests its affected packages](2026-12-20-verify-lints-and-tests-the-change.md)
+  (partly superseded)
 - [The agent walks the self-review, `main` is checked once per merge batch](2026-12-20-agent-self-review-one-check-per-merge-batch.md)
 - [The repo map is split by area](2026-12-06-map-split-by-area.md)
-- [A rules file or a map over its limit becomes a folder of files by topic](2026-12-11-rules-and-maps-split-into-folders.md) (partly superseded)
+- [A rules file or a map over its limit becomes a folder of files by topic](2026-12-11-rules-and-maps-split-into-folders.md)
+  (partly superseded)
 - [Only the decision records in force are kept](2026-12-18-only-decisions-in-force.md)
 - [The map is navigation only](2026-12-18-map-is-navigation-only.md)
 - [Dependabot opens the dependency updates, no automerge](2026-12-15-dependabot-for-dependency-updates.md)
@@ -82,14 +85,17 @@ The records in force, by theme.
 - [The API is laid out like swoosh-backend](2026-12-04-api-layout-after-swoosh.md)
 - [The import order of the API is checked by ESLint, by the role of the file, utilities right after swagger](2026-12-11-api-import-order-utils-after-swagger.md)
 - [The parts of a feature of the API live in sub-folders of the feature](2026-12-10-api-subfeatures-in-the-parent-folder.md)
-- [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md) (partly superseded)
+- [The features of the API are grouped by domain](2026-12-10-api-domain-groups.md) (partly
+  superseded)
 - [The server admin area of the API is one group, `admin`](2026-12-19-api-admin-group.md)
 - [Every module of the API belongs to a group, and a group is imported through its index](2026-12-19-api-activity-platform-groups.md)
 - [There is no demo seed in the repository](2026-12-18-no-demo-seed-in-the-repository.md)
 - [Who a person is in a workspace and which project they see is read in two leaf services](2026-12-10-leaf-access-services.md)
-- [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md) (partly superseded)
+- [A model is queried only through the service of its owner, and a transaction is not passed along](2026-12-14-transactions-through-run-transaction.md)
+  (partly superseded)
 - [One repository per module, named after it; the methods of a repository and of a service are named by the layer](2026-12-18-repository-per-module-and-method-names-by-layer.md)
-- [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md) (partly superseded)
+- [One repository per model, inside the owner module; the access leaf keeps its own reads](2026-12-14-repository-per-model-access-leaf.md)
+  (partly superseded)
 - [The cascade leaf writes `task` through its own repository](2026-12-15-cascade-leaf-writes-own-repository.md)
 - [Soft delete with an explicit filter, not a Prisma extension](2026-12-15-soft-delete-with-an-explicit-filter.md)
 - [The health check queries the database and Redis](2026-12-08-health-checks-database-and-redis.md)
@@ -140,7 +146,8 @@ The records in force, by theme.
 - [Route and dialog data is warmed through the query cache, not the router's](2026-12-19-route-data-warmed-through-the-query-cache.md)
 - [One query client sets what a mutation refreshes and when a query retries](2026-12-06-query-client-defaults.md)
 - [dnd-kit for dragging cards and columns](2026-12-09-dnd-kit-for-drag-and-drop.md)
-- [Real-time events only invalidate the web cache](2026-12-09-events-invalidate-the-cache.md) (partly superseded)
+- [Real-time events only invalidate the web cache](2026-12-09-events-invalidate-the-cache.md)
+  (partly superseded)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
 - [The web budget measures the entry and the route chunks apart](2026-12-18-bundle-budget-entry-and-route-chunks.md)
 - [Route guards live in the router](2026-12-05-route-guards-in-the-router.md)
@@ -164,4 +171,6 @@ The records in force, by theme.
 - [A markdown-first editor](2026-12-04-markdown-first-editor.md) (not implemented)
 - [A hand-written planner algorithm](2026-12-04-hand-written-planner-algorithm.md) (not implemented)
 - [Chat and calls stay ideas; team availability is part of the planner phase](2026-12-16-chat-and-calls-are-ideas-availability-in-the-planner.md)
-- [A task edit conflict is checked by `updatedAt`](2026-12-21-task-edit-conflict-by-updated-at.md): optional `expectedUpdatedAt`, one conditional write, `409 TASK_EDIT_CONFLICT` with the current task.
+- [A task edit conflict is checked by `updatedAt`](2026-12-21-task-edit-conflict-by-updated-at.md):
+  optional `expectedUpdatedAt`, one conditional write, `409 TASK_EDIT_CONFLICT` with the current
+  task.

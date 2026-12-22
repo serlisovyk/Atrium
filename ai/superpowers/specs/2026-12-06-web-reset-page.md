@@ -1,20 +1,21 @@
 # Reset page
 
-Spec for MY-434: the page `/reset/<token>`, where whoever holds a reset link sets a new password. The
-endpoints are in `2026-12-05-password-reset-links.md`; the card, the form and the field errors follow
-`2026-12-05-auth-screens.md`. Why there is a link and not an email: decision `no-email-links-instead`.
+Spec for MY-434: the page `/reset/<token>`, where whoever holds a reset link sets a new password.
+The endpoints are in `2026-12-05-password-reset-links.md`; the card, the form and the field errors
+follow `2026-12-05-auth-screens.md`. Why there is a link and not an email: decision
+`no-email-links-instead`.
 
 ## The route
 
 `/reset/<token>` is a guest route, next to `/login` and `/register`: no header, no sidebar, the same
-centered card, the language and theme menus in the corner. A signed-in visitor who opens it is sent to
-`/`, as on the other guest routes: to use a link they log out first. The token stays in the address
-only; the page never shows it and sends it to no other host.
+centered card, the language and theme menus in the corner. A signed-in visitor who opens it is sent
+to `/`, as on the other guest routes: to use a link they log out first. The token stays in the
+address only; the page never shows it and sends it to no other host.
 
 ## States of the screen
 
-The page asks `GET /api/v1/password-reset/<token>` first. The card always has the name Atrium and one
-`h1`.
+The page asks `GET /api/v1/password-reset/<token>` first. The card always has the name Atrium and
+one `h1`.
 
 | State    | When                                                     | Shown                                                          |
 | -------- | -------------------------------------------------------- | -------------------------------------------------------------- |
@@ -28,14 +29,14 @@ wait before it says so.
 
 ## The form
 
-Two fields, both password fields with the show/hide toggle and a visible label: "New password" (a hint
-with the minimum length, autocomplete `new-password`) and "Repeat the new password" (autocomplete
-`new-password`). The button is "Save password".
+Two fields, both password fields with the show/hide toggle and a visible label: "New password" (a
+hint with the minimum length, autocomplete `new-password`) and "Repeat the new password"
+(autocomplete `new-password`). The button is "Save password".
 
-- The form is checked in the browser on submit by the schema of the request (`resetPasswordRequestSchema`:
-  8 to 128 characters) plus the repeat: a blank field is "required", a short one "too short", a repeat
-  that differs is "The passwords do not match" under the repeat. Nothing is sent while a field is
-  invalid; the first invalid field gets the focus.
+- The form is checked in the browser on submit by the schema of the request
+  (`resetPasswordRequestSchema`: 8 to 128 characters) plus the repeat: a blank field is "required",
+  a short one "too short", a repeat that differs is "The passwords do not match" under the repeat.
+  Nothing is sent while a field is invalid; the first invalid field gets the focus.
 - Only `{ "password" }` is sent: the repeat never leaves the browser.
 - The button is disabled with a spinner while the request runs and a second submit sends nothing.
 
@@ -62,9 +63,9 @@ sessions of the account were closed by the reset, so the person logs in with the
 ## The invalid-link page
 
 One page for every link that cannot be used, and meant for other link screens too (the invite page
-will use it): the card with the title "This link is not valid" (the `h1`), a text "It has expired, has
-been used or is mistyped. Ask for a new one." and the link "Remembered the password? Log in". It does
-not say which of the cases it is and never shows the token.
+will use it): the card with the title "This link is not valid" (the `h1`), a text "It has expired,
+has been used or is mistyped. Ask for a new one." and the link "Remembered the password? Log in". It
+does not say which of the cases it is and never shows the token.
 
 ## Accessibility and layout
 
@@ -74,5 +75,5 @@ schemes. The texts are in Ukrainian and English.
 
 ## Not in this change
 
-The admin button that makes the link, the audit log, the invite page, an automatic log-in
-after the reset (the API closes the sessions on purpose).
+The admin button that makes the link, the audit log, the invite page, an automatic log-in after the
+reset (the API closes the sessions on purpose).
