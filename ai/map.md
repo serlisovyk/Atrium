@@ -29,6 +29,7 @@ does not: `ai/rules/docs.md`.
 | `.size-limit.json`                                   | the gzip budgets of the built web bundle (`pnpm size`) |
 | `docker-compose.dev.yml`                             | dev PostgreSQL, Redis, S3 storage (`db:up`, `db:down`) |
 | `.github/workflows/ci.yml`, `.github/dependabot.yml` | CI per push; dependency updates                        |
+| `.github/workflows/codeql.yml`, `.github/codeql/`    | CodeQL analysis of the code and its config             |
 | `README.md`                                          | for people: overview, quick start, the root scripts    |
 | `apps/*/README.md`, `packages/*/README.md`           | for people: env, scripts and how to run that part      |
 | `AGENTS.md`, `CLAUDE.md`                             | the entry point for agents; `CLAUDE.md` points to it   |

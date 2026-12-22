@@ -101,6 +101,17 @@
   when to drop it are written in the plan of the change (as for an override), not as a comment in
   the file; never a blanket ignore or a lower `--audit-level`.
 
+## Code scanning and secrets
+
+- CodeQL analyses the code of `main`, GitHub scans the repository for secrets; the alerts are on the
+  Security tab (decision `codeql-and-github-secret-scanning`).
+- A real finding is fixed in the code, with a test first; a false one is dismissed on GitHub with a
+  reason. No query is switched off and no path is excluded to hide a finding.
+- A leaked secret is revoked and replaced first: removing it from the code does not take it back.
+- A finding is not copied into a commit, a plan or a log before it is fixed: the repository is
+  public. For the same reason a CodeQL run is not repeated with debug logging, which uploads its
+  results as an artifact.
+
 ## Proposed, not built
 
 Scheduled `pg_dump` backups are proposed in the design spec. A line marked _(proposed)_ above has

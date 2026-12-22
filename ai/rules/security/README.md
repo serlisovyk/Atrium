@@ -11,4 +11,4 @@ decision `socket-io-with-redis-adapter`.
 - [Security: invite links, server admin and roles](invites-admin-roles.md): invite links, the server
   admin, workspace and project roles.
 - [Security: auth, secrets, logs and input](auth-and-input.md): tokens and sessions, secrets, logs,
-  input and origin, the dependency audit, what is proposed.
+  input and origin, the dependency audit, code and secret scanning, what is proposed.

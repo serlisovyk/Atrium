@@ -64,6 +64,7 @@ The records in force, by theme.
 - [Only the decision records in force are kept](2026-12-18-only-decisions-in-force.md)
 - [The map is navigation only](2026-12-18-map-is-navigation-only.md)
 - [Dependabot opens the dependency updates, no automerge](2026-12-15-dependabot-for-dependency-updates.md)
+- [CodeQL analyses the code, GitHub scans for secrets, no gitleaks](2026-12-22-codeql-and-github-secret-scanning.md)
 - [ESLint and Prettier stay, Biome is not added](2026-12-20-eslint-and-prettier-over-biome.md)
 - [Playbooks live in `ai/skills/`, Claude Code reaches them through thin wrappers](2026-12-18-playbooks-in-ai-skills-wrapped-for-claude-code.md)
 - [Small issues, one branch each](2026-12-05-small-issues-one-branch.md)

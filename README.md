@@ -135,3 +135,8 @@ Stylelint and Prettier on the staged files via Husky and lint-staged.
 Dependabot opens a weekly pull request per group of minor and patch updates of the npm packages and
 the GitHub Actions, and one per major update (`.github/dependabot.yml`); it does not merge anything.
 Dependabot alerts and security updates are switched on by hand in the repository settings.
+
+CodeQL analyses the TypeScript and JavaScript of the repository, generated code and tests aside, on
+a push to `main`, once a week and by hand (`.github/workflows/codeql.yml`). Secret scanning and push
+protection are switched on by hand in the repository settings. The alerts of all three are on the
+Security tab of the repository, for those who have access to it.
