@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import prettier from 'eslint-config-prettier'
+import jsxA11y from 'eslint-plugin-jsx-a11y-x'
 import perfectionist from 'eslint-plugin-perfectionist'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
@@ -27,6 +28,115 @@ const API_SRC_MAX_LINES_FILES = [
   'apps/api/src/**/*.utils.ts',
 ]
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
+
+const CLICK_HANDLERS = ['onClick', 'onMouseDown', 'onMouseUp', 'onKeyPress']
+const SEARCH_OPTION_FILE =
+  'apps/web/src/features/search/components/search-option/search-option.tsx'
+const SIDEBAR_SHELL_FILE =
+  'apps/web/src/app/layout/components/sidebar-shell/sidebar-shell.tsx'
+const A11Y_OPTION_FILES = [
+  SEARCH_OPTION_FILE,
+  'apps/web/src/shared/forms/components/mention-suggestions/mention-suggestions.tsx',
+  'packages/ui/src/components/combobox-field/combobox-field.tsx',
+  'packages/ui/src/components/multi-select-field/multi-select-field.tsx',
+]
+const A11Y_ROVING_FOCUS_FILES = [
+  'packages/ui/src/components/menu/menu.tsx',
+  'packages/ui/src/components/segmented-switch/segmented-switch.tsx',
+]
+const A11Y_DELEGATED_CLICK_FILES = [
+  SIDEBAR_SHELL_FILE,
+  'apps/web/src/features/notifications/components/notification-bell/notification-bell.tsx',
+]
+const A11Y_EDIT_ON_DEMAND_FILES = [
+  'apps/web/src/features/tasks/components/task-description/task-description.tsx',
+]
+const A11Y_DATE_TRIGGER_FILES = [
+  'packages/ui/src/components/date-field/date-field.tsx',
+]
+
+const a11yBlocks = [
+  {
+    files: [WEB_FILES],
+    extends: [jsxA11y.configs.recommended],
+    settings: { 'jsx-a11y-x': { components: { Button: 'button' } } },
+    rules: {
+      'jsx-a11y-x/aria-role': ['error', { ignoreNonDOM: true }],
+      'jsx-a11y-x/control-has-associated-label': [
+        'error',
+        {
+          controlComponents: [
+            '*',
+            'ButtonLink',
+            'Link',
+            'MenuItem',
+            'MenuItemRadio',
+          ],
+          ignoreElements: [
+            'audio',
+            'canvas',
+            'embed',
+            'input',
+            'textarea',
+            'tr',
+            'td',
+            'video',
+          ],
+          ignoreRoles: [
+            'grid',
+            'listbox',
+            'menu',
+            'menubar',
+            'radiogroup',
+            'row',
+            'tablist',
+            'toolbar',
+            'tree',
+            'treegrid',
+          ],
+          labelAttributes: ['text'],
+          depth: 5,
+        },
+      ],
+      'jsx-a11y-x/no-noninteractive-element-interactions': [
+        'error',
+        { handlers: CLICK_HANDLERS },
+      ],
+      'jsx-a11y-x/no-noninteractive-tabindex': [
+        'error',
+        { roles: ['tabpanel', 'region'] },
+      ],
+      'jsx-a11y-x/no-static-element-interactions': [
+        'error',
+        { handlers: CLICK_HANDLERS },
+      ],
+    },
+  },
+  {
+    files: [...A11Y_OPTION_FILES, SIDEBAR_SHELL_FILE],
+    rules: { 'jsx-a11y-x/click-events-have-key-events': 'off' },
+  },
+  {
+    files: [SEARCH_OPTION_FILE],
+    rules: { 'jsx-a11y-x/control-has-associated-label': 'off' },
+  },
+  {
+    files: [SEARCH_OPTION_FILE, ...A11Y_ROVING_FOCUS_FILES],
+    rules: { 'jsx-a11y-x/interactive-supports-focus': 'off' },
+  },
+  {
+    files: A11Y_DELEGATED_CLICK_FILES,
+    rules: { 'jsx-a11y-x/no-noninteractive-element-interactions': 'off' },
+  },
+  {
+    files: A11Y_EDIT_ON_DEMAND_FILES,
+    rules: { 'jsx-a11y-x/no-autofocus': 'off' },
+  },
+  {
+    files: A11Y_DATE_TRIGGER_FILES,
+    rules: { 'jsx-a11y-x/role-supports-aria-props': 'off' },
+  },
+]
 
 const NO_INTERSECTION_WITH_LITERAL = {
   selector: 'TSIntersectionType > TSTypeLiteral',
@@ -276,6 +386,7 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
   },
+  ...a11yBlocks,
   {
     files: [TS_FILES],
     extends: [
