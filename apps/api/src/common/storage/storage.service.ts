@@ -1,17 +1,26 @@
 import { Injectable, type OnModuleDestroy } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   NoSuchKey,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3'
+import { createPresignedPost } from '@aws-sdk/s3-presigned-post'
 import { getEnv, type AppEnv } from '@common/config'
-import { toStorageError } from './storage.utils'
+import { isObjectUnavailable, toStorageError } from './storage.utils'
 import { getStorageConfig } from './storage.config'
-import { STORAGE_ACTION } from './storage.constants'
-import type { StoredObject } from './storage.types'
+import { STORAGE_ACTION, UPLOAD_SIZE_MIN } from './storage.constants'
+import type {
+  ObjectCopy,
+  ObjectInfo,
+  StoredObject,
+  UploadForm,
+  UploadRequest,
+} from './storage.types'
 
 @Injectable()
 export class StorageService implements OnModuleDestroy {
@@ -57,6 +66,83 @@ export class StorageService implements OnModuleDestroy {
       if (error instanceof NoSuchKey) return null
 
       throw toStorageError(STORAGE_ACTION.READ, error)
+    }
+  }
+
+  async signUpload(upload: UploadRequest): Promise<UploadForm> {
+    const { key, contentType, sizeMax, expiresInSeconds } = upload
+
+    try {
+      return await createPresignedPost(this.client, {
+        Bucket: this.bucket,
+        Key: key,
+        Fields: { 'Content-Type': contentType },
+        Conditions: [['content-length-range', UPLOAD_SIZE_MIN, sizeMax]],
+        Expires: expiresInSeconds,
+      })
+    } catch (error) {
+      throw toStorageError(STORAGE_ACTION.SIGN, error)
+    }
+  }
+
+  async findObjectInfo(key: string): Promise<ObjectInfo | null> {
+    const command = new HeadObjectCommand({ Bucket: this.bucket, Key: key })
+
+    try {
+      const { ContentLength = 0, ETag = '' } = await this.client.send(command)
+
+      return { size: ContentLength, etag: ETag }
+    } catch (error) {
+      if (isObjectUnavailable(error)) return null
+
+      throw toStorageError(STORAGE_ACTION.HEAD, error)
+    }
+  }
+
+  async readObjectStart(
+    key: string,
+    length: number,
+    etag: string,
+  ): Promise<Uint8Array | null> {
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      Range: `bytes=0-${length - 1}`,
+      IfMatch: etag,
+    })
+
+    try {
+      const object = await this.client.send(command)
+      const bytes = await object.Body?.transformToByteArray()
+
+      return bytes ?? new Uint8Array()
+    } catch (error) {
+      if (isObjectUnavailable(error)) return null
+
+      throw toStorageError(STORAGE_ACTION.READ, error)
+    }
+  }
+
+  async copyObject(copy: ObjectCopy): Promise<boolean> {
+    const { sourceKey, targetKey, etag, contentType } = copy
+
+    const command = new CopyObjectCommand({
+      Bucket: this.bucket,
+      Key: targetKey,
+      CopySource: `${this.bucket}/${sourceKey}`,
+      CopySourceIfMatch: etag,
+      ContentType: contentType,
+      MetadataDirective: 'REPLACE',
+    })
+
+    try {
+      await this.client.send(command)
+
+      return true
+    } catch (error) {
+      if (isObjectUnavailable(error)) return false
+
+      throw toStorageError(STORAGE_ACTION.COPY, error)
     }
   }
 

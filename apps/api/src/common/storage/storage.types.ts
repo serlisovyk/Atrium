@@ -6,3 +6,27 @@ export interface StoredObject {
   body: Uint8Array
   contentType: string | undefined
 }
+
+export interface UploadRequest {
+  key: string
+  contentType: string
+  sizeMax: number
+  expiresInSeconds: number
+}
+
+export interface UploadForm {
+  url: string
+  fields: Record<string, string>
+}
+
+export interface ObjectInfo {
+  size: number
+  etag: string
+}
+
+export interface ObjectCopy {
+  sourceKey: string
+  targetKey: string
+  etag: string
+  contentType: string
+}
