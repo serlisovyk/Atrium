@@ -5,6 +5,7 @@ import { ProjectAccessModule } from '@modules/tracker/projects/access'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TaskCascadeModule } from '@modules/tracker/tasks/cascade'
 import { MembersController } from './members.controller'
+import { MembersMcp } from './members.mcp'
 import { MembersRoleService } from './members-role.service'
 import { MembersService } from './members.service'
 import { MembersRepository } from './members.repository'
@@ -24,6 +25,7 @@ import { ProjectMembersController, ProjectMembersService } from './project-membe
     MembersRoleService,
     MembersRepository,
     ProjectMembersService,
+    MembersMcp,
   ],
   exports: [MembersService],
 })

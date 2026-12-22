@@ -33,6 +33,27 @@ export async function connectWithToken(
   return connectMcpClient(app, { token })
 }
 
+export function createToolCaller(
+  app: INestApplication,
+  api: ApiClient,
+  defaultScopes: AccessTokenScope[],
+) {
+  return async (
+    userId: string,
+    name: string,
+    input: Record<string, unknown>,
+    scopes = defaultScopes,
+  ) => {
+    const client = await connectWithToken(app, api, userId, scopes)
+
+    try {
+      return await client.callTool({ name, arguments: input })
+    } finally {
+      await client.close()
+    }
+  }
+}
+
 export function textOf({ content }: CallToolResult): string {
   const [item] = content
 

@@ -1,5 +1,11 @@
+import type { z } from 'zod'
 import type { AuditEventType, WorkspaceRole } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
+import type {
+  changeMemberRoleToolSchema,
+  listMembersToolSchema,
+  removeMemberToolSchema,
+} from './members.schema'
 import type { MEMBER_SELECT, MEMBER_WORKSPACE_SELECT } from './members.constants'
 
 export type MemberRow = Prisma.MembershipGetPayload<
@@ -33,3 +39,9 @@ export interface MemberRemovedPayload {
   resyncProjectIds: string[]
   projectIds: string[]
 }
+
+export type ListMembersToolInput = z.infer<typeof listMembersToolSchema>
+
+export type RemoveMemberToolInput = z.infer<typeof removeMemberToolSchema>
+
+export type ChangeMemberRoleToolInput = z.infer<typeof changeMemberRoleToolSchema>
