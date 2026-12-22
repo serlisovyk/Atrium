@@ -51,11 +51,11 @@ export class FileLinksService {
     ).toISOString()
 
     return Promise.all(
-      files.map(async ({ id, key, name, mime }) => {
+      files.map(async ({ id, purpose, key, name, mime }) => {
         const url = await this.storageService.signDownload({
           key,
           contentType: mime,
-          contentDisposition: toContentDisposition(name, mime),
+          contentDisposition: toContentDisposition(name, mime, purpose),
           cacheControl: FILE_LINK_CACHE_CONTROL,
           signedAt,
           expiresInSeconds: FILE_LINK_EXPIRES_SECONDS,

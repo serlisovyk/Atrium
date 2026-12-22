@@ -111,7 +111,9 @@ describe('POST /api/v1/auth/register', () => {
           highContrast: true,
           underlineLinks: true,
           reduceMotion: true,
-          avatarFile: { select: { id: true, key: true, name: true, mime: true } },
+          avatarFile: {
+            select: { id: true, purpose: true, key: true, name: true, mime: true },
+          },
         },
       }),
     )

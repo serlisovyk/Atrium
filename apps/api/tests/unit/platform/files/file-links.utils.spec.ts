@@ -15,8 +15,14 @@ describe('toLinkSignedAt', () => {
 })
 
 describe('toContentDisposition', () => {
+  test('shows an attached picture inline and keeps its name', () => {
+    expect(toContentDisposition('план.png', 'image/webp', 'attachment')).toBe(
+      'inline; filename="____.png"; filename*=UTF-8\'\'%D0%BF%D0%BB%D0%B0%D0%BD.png',
+    )
+  })
+
   test.each(['image/png', 'image/jpeg', 'image/webp'])('shows %s inline', (mime) => {
-    expect(toContentDisposition('a.png', mime)).toBe('inline')
+    expect(toContentDisposition('a.png', mime, 'avatar')).toBe('inline')
   })
 
   test.each([
@@ -27,7 +33,7 @@ describe('toContentDisposition', () => {
     ['a;b=%.txt', 'a;b=_.txt', 'a%3Bb%3D%25.txt'],
     ['😀.txt', '_.txt', '%F0%9F%98%80.txt'],
   ])('downloads %s under its name', (name, fallback, encoded) => {
-    expect(toContentDisposition(name, 'text/plain')).toBe(
+    expect(toContentDisposition(name, 'text/plain', 'attachment')).toBe(
       `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`,
     )
   })

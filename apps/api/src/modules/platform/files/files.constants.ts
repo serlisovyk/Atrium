@@ -31,6 +31,8 @@ export const FILE_LINK_CACHE_CONTROL = 'private, max-age=3600, immutable'
 
 export const INLINE_DISPOSITION = 'inline'
 
+export const ATTACHMENT_DISPOSITION = 'attachment'
+
 export const FALLBACK_NAME_UNSAFE_PATTERN = /[^ -~]|["\\%]/gu
 
 export const ENCODED_NAME_RESERVED_PATTERN = /['()*]/g
@@ -103,6 +105,7 @@ export const FILE_SELECT = {
 
 export const FILE_LINK_SELECT = {
   id: true,
+  purpose: true,
   key: true,
   name: true,
   mime: true,

@@ -117,7 +117,7 @@ describe('POST /api/v1/workspaces/:slug/files/links', () => {
 
     expect(params.get(image.id)).toMatchObject({
       type: 'image/webp',
-      disposition: 'inline',
+      disposition: `inline; filename="notes.txt"; filename*=UTF-8''notes.txt`,
     })
     expect(params.get(report.id)).toMatchObject({
       type: 'application/pdf',

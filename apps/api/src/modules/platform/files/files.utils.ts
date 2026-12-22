@@ -10,6 +10,7 @@ import {
 } from '@atrium/shared'
 import { toAccountKey, toPreviewKey, toWorkspaceKey } from '@common/storage'
 import {
+  ATTACHMENT_DISPOSITION,
   ENCODED_NAME_RESERVED_PATTERN,
   FALLBACK_NAME_UNSAFE_PATTERN,
   FILE_LINK_WINDOW_MS,
@@ -88,8 +89,14 @@ export function toLinkSignedAt(now: Date): Date {
   return new Date(now.getTime() - (now.getTime() % FILE_LINK_WINDOW_MS))
 }
 
-export function toContentDisposition(name: string, mime: string): string {
-  if (isImageMime(mime)) return INLINE_DISPOSITION
+export function toContentDisposition(
+  name: string,
+  mime: string,
+  purpose: FilePurpose,
+): string {
+  const isImage = isImageMime(mime)
+
+  if (isImage && purpose !== FILE_PURPOSE.ATTACHMENT) return INLINE_DISPOSITION
 
   const fallback = name.replace(FALLBACK_NAME_UNSAFE_PATTERN, '_')
 
@@ -98,7 +105,9 @@ export function toContentDisposition(name: string, mime: string): string {
     toPercentCode,
   )
 
-  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`
+  const disposition = isImage ? INLINE_DISPOSITION : ATTACHMENT_DISPOSITION
+
+  return `${disposition}; filename="${fallback}"; filename*=UTF-8''${encoded}`
 }
 
 export function toFileRecord(file: FileRow): FileRecord {

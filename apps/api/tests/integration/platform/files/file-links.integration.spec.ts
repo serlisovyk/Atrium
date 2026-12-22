@@ -85,7 +85,9 @@ describe('file links on PostgreSQL and a real storage', () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toBe('image/webp')
-    expect(response.headers.get('content-disposition')).toBe('inline')
+    expect(response.headers.get('content-disposition')).toBe(
+      `inline; filename="report"; filename*=UTF-8''report`,
+    )
     expect(response.headers.get('cache-control')).toBe(
       'private, max-age=3600, immutable',
     )

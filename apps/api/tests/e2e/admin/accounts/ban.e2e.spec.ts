@@ -24,7 +24,9 @@ const ADMIN_USER_SELECT = {
   createdAt: true,
   bannedAt: true,
   banReason: true,
-  avatarFile: { select: { id: true, key: true, name: true, mime: true } },
+  avatarFile: {
+    select: { id: true, purpose: true, key: true, name: true, mime: true },
+  },
 }
 
 const listedRows = [
