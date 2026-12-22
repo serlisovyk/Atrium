@@ -4,11 +4,11 @@
 
 | Folder / file                               | Holds                                                            |
 | ------------------------------------------- | ---------------------------------------------------------------- |
-| `src/modules/tracker/projects/`             | projects: CRUD; `ProjectsArchiveService`, `ProjectsSetupService` |
+| `src/modules/tracker/projects/`             | projects: CRUD, MCP tools; archive and setup services            |
 | `src/modules/tracker/projects/access/`      | `ProjectAccessService`: who sees and writes a project            |
 | `src/modules/tracker/projects/analytics/`   | analytics: summary and workload in one service                   |
 | `src/modules/tracker/projects/time-report/` | time report by sprint and by period; owner services only         |
-| `src/modules/tracker/projects/guests/`      | guests of a project                                              |
+| `src/modules/tracker/projects/guests/`      | guests of a project, MCP tools                                   |
 | `src/modules/tracker/projects/sample/`      | a filled project made through the tracker services               |
 | `src/modules/tracker/statuses/`             | statuses of a project; `StatusesRemovalService` deletes one      |
 | `src/modules/tracker/labels/`               | labels of a project                                              |

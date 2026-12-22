@@ -130,11 +130,17 @@ static header through `mcp-remote`:
 }
 ```
 
-The tools, each behind the scope of its area:
+The tools, by the scope a token needs:
 
-- account: `get-my-account`, `update-my-settings`;
-- workspaces: `list-my-workspaces`, `get-workspace`, `create-workspace`, `update-workspace`,
-  `get-workspace-audit`.
+| Scope              | Tools                                                                    |
+| ------------------ | ------------------------------------------------------------------------ |
+| `account:read`     | `get-my-account`                                                         |
+| `account:write`    | `update-my-settings`                                                     |
+| `workspaces:read`  | `list-my-workspaces`, `get-workspace`, `get-workspace-audit`             |
+| `workspaces:write` | `create-workspace`, `update-workspace`                                   |
+| `projects:read`    | `list-projects`, `get-project`, `list-project-guests`                    |
+| `projects:write`   | `create-project`, `update-project`, `archive-project`, `restore-project` |
+| `projects:write`   | `add-project-guest`, `remove-project-guest`                              |
 
 A call without a token, with a revoked or an expired one answers `401`; a tool the token has no
 scope for answers `403`. Behind the proxy also route `/.well-known/oauth-protected-resource/api/`
