@@ -12,8 +12,8 @@ index is `README.md`.
 | `src/modules/tracker/projects/guests/`      | guests of a project, MCP tools                                   |
 | `src/modules/tracker/projects/sample/`      | a filled project made through the tracker services               |
 | `src/modules/tracker/statuses/`             | statuses, MCP tools; `StatusesRemovalService` deletes one        |
-| `src/modules/tracker/labels/`               | labels of a project                                              |
-| `src/modules/tracker/sprints/`              | sprints: CRUD; `SprintsLifecycleService`: start, complete        |
+| `src/modules/tracker/labels/`               | labels of a project, MCP tool                                    |
+| `src/modules/tracker/sprints/`              | sprints: CRUD, MCP tool; services for lifecycle and name lookup  |
 | `src/modules/tracker/sprints/charts/`       | velocity and burndown                                            |
 | `src/modules/tracker/tasks/`                | tasks: `TasksService`, `TasksMoveService`, `TasksReadService`    |
 | `src/modules/tracker/tasks/tasks.mcp.ts`    | the MCP tools of tasks                                           |

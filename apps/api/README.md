@@ -160,7 +160,7 @@ The tools, by the scope a token needs:
 | `projects:read`    | `list-projects`, `get-project`, `list-project-guests`                    |
 | `projects:write`   | `create-project`, `update-project`, `archive-project`, `restore-project` |
 | `projects:write`   | `add-project-guest`, `remove-project-guest`                              |
-| `projects:read`    | `list-statuses`                                                          |
+| `projects:read`    | `list-statuses`, `list-labels`, `list-sprints`                           |
 | `projects:write`   | `create-status`, `update-status`, `reorder-status`, `delete-status`      |
 | `tasks:read`       | `list-tasks`, `get-board`, `get-task`                                    |
 | `tasks:write`      | `create-task`, `update-task`, `move-task`, `delete-task`                 |
