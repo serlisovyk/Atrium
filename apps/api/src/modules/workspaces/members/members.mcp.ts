@@ -1,11 +1,7 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
+import { ForbiddenException, Injectable } from '@nestjs/common'
 import type { McpContext } from '@nestjs/mcp'
 import { getMcpUserId } from '@modules/identity/mcp'
-import {
-  MEMBER_NOT_FOUND_MESSAGE,
-  WorkspaceAccessService,
-  type WorkspaceContext,
-} from '@modules/workspaces/access'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { MembersRoleService } from './members-role.service'
 import { MembersService } from './members.service'
 import {
@@ -44,7 +40,10 @@ export class MembersMcp {
 
     const context = await this.workspaceAccessService.resolveMember(actorId, slug)
 
-    const userId = await this.findMemberId(context, email)
+    const userId = await this.workspaceAccessService.resolveMemberIdByEmail(
+      context.workspace.id,
+      email,
+    )
 
     return this.membersRoleService.changeRole(context, actorId, userId, { role })
   }
@@ -56,26 +55,15 @@ export class MembersMcp {
 
     const context = await this.workspaceAccessService.resolveMember(actorId, slug)
 
-    const userId = await this.findMemberId(context, email)
+    const userId = await this.workspaceAccessService.resolveMemberIdByEmail(
+      context.workspace.id,
+      email,
+    )
 
     if (userId === actorId) {
       throw new ForbiddenException(LEAVE_THROUGH_MCP_MESSAGE)
     }
 
     await this.membersService.removeMember(context, actorId, userId)
-  }
-
-  private async findMemberId(
-    { workspace }: WorkspaceContext,
-    email: string,
-  ): Promise<string> {
-    const userId = await this.workspaceAccessService.findMemberIdByEmail(
-      workspace.id,
-      email,
-    )
-
-    if (!userId) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
-
-    return userId
   }
 }

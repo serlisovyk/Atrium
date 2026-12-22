@@ -3,6 +3,7 @@ import type { WorkspaceRole } from '@atrium/shared'
 import { WorkspaceAccessRepository } from './workspace-access.repository'
 import { canViewProject, toMembershipsByKey } from './workspace-access.utils'
 import {
+  MEMBER_NOT_FOUND_MESSAGE,
   WORKSPACE_FORBIDDEN_MESSAGE,
   WORKSPACE_NOT_FOUND_MESSAGE,
 } from './workspace-access.constants'
@@ -27,6 +28,14 @@ export class WorkspaceAccessService {
 
   findMemberIdByEmail(workspaceId: string, email: string): Promise<string | null> {
     return this.workspaceAccessRepository.selectUserIdByEmail(workspaceId, email)
+  }
+
+  async resolveMemberIdByEmail(workspaceId: string, email: string): Promise<string> {
+    const userId = await this.findMemberIdByEmail(workspaceId, email)
+
+    if (!userId) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+
+    return userId
   }
 
   findContext(userId: string, slug: string): Promise<WorkspaceContext | null> {
