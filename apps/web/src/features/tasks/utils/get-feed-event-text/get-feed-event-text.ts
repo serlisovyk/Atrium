@@ -136,6 +136,10 @@ export function getFeedEventText(
       return t('tasks.feed.events.linkRemoved', {
         group: linkGroupName(event.before.group),
       })
+    case TASK_EVENT_TYPE.ATTACHMENT_ADDED:
+      return t('tasks.feed.events.attachmentAdded', { name: event.after.name })
+    case TASK_EVENT_TYPE.ATTACHMENT_REMOVED:
+      return t('tasks.feed.events.attachmentRemoved', { name: event.before.name })
     case TASK_EVENT_TYPE.TITLE_CHANGED:
       return t('tasks.feed.events.titleChanged', {
         from: event.before.title,

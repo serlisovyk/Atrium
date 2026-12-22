@@ -16,6 +16,8 @@ export type {
   StatusMovedEvent,
   TaskDeletedEvent,
   TaskChangedEvent,
+  TaskAttachmentEvent,
+  TaskAttachmentRemovedEvent,
   TaskCommentDeletedEvent,
   TaskCommentEvent,
   TaskMovedEvent,

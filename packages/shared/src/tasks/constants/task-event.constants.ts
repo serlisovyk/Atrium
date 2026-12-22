@@ -13,6 +13,8 @@ export const TASK_EVENT_TYPE = {
   SPRINT_CHANGED: 'sprint_changed',
   LINK_ADDED: 'link_added',
   LINK_REMOVED: 'link_removed',
+  ATTACHMENT_ADDED: 'attachment_added',
+  ATTACHMENT_REMOVED: 'attachment_removed',
   DELETED: 'deleted',
   RESTORED: 'restored',
 } as const

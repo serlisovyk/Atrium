@@ -178,6 +178,8 @@ export const tasks = {
       restored: 'задачу відновлено',
       linkAdded: 'додано зв’язок: {{group}}',
       linkRemoved: 'прибрано зв’язок: {{group}}',
+      attachmentAdded: 'додано файл «{{name}}»',
+      attachmentRemoved: 'прибрано файл «{{name}}»',
 
       labels_added: 'додано мітки: {{added}}',
       labels_removed: 'прибрано мітки: {{removed}}',

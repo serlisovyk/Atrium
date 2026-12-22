@@ -30,6 +30,13 @@ export {
   taskLinksResponseSchema,
   taskLinksSchema,
 } from './task-link.schemas'
+export {
+  createTaskAttachmentRequestSchema,
+  taskAttachmentParamsSchema,
+  taskAttachmentResponseSchema,
+  taskAttachmentSchema,
+  taskAttachmentsResponseSchema,
+} from './task-attachment.schemas'
 export { boardResponseSchema } from './board.schemas'
 export { myTaskSchema, myTasksResponseSchema } from './my-tasks.schemas'
 export {

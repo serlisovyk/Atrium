@@ -1,0 +1,1 @@
+export const TASK_ATTACHMENTS_MAX = 20

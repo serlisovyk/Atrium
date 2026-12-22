@@ -337,6 +337,26 @@ const CASES: readonly [string, TaskFeedEvent, string][] = [
     'додано зв’язок: заблоковано',
   ],
   [
+    'a file attached',
+    {
+      ...BASE,
+      type: 'attachment_added',
+      before: null,
+      after: { name: 'план.pdf' },
+    },
+    'додано файл «план.pdf»',
+  ],
+  [
+    'a file removed',
+    {
+      ...BASE,
+      type: 'attachment_removed',
+      before: { name: 'план.pdf' },
+      after: null,
+    },
+    'прибрано файл «план.pdf»',
+  ],
+  [
     'a link removed',
     {
       ...BASE,

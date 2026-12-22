@@ -6,7 +6,7 @@ import { projectSchema } from '@/projects/schemas'
 import { sprintSchema } from '@/sprints/schemas'
 import { statusSchema } from '@/statuses/schemas'
 import { taskTemplateSchema } from '@/task-templates/schemas'
-import { taskCommentSchema, taskSchema } from '@/tasks/schemas'
+import { taskAttachmentSchema, taskCommentSchema, taskSchema } from '@/tasks/schemas'
 import { userSchema } from '@/users/schemas'
 import { timeEntrySchema } from '@/time-entries/schemas'
 import { timerSchema } from '@/timers/schemas'
@@ -101,6 +101,20 @@ export const taskCommentDeletedEventSchema = z.object({
   projectId: idSchema,
   taskId: idSchema,
   commentId: idSchema,
+})
+
+export const taskAttachmentEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  taskId: idSchema,
+  attachment: taskAttachmentSchema,
+})
+
+export const taskAttachmentRemovedEventSchema = z.object({
+  ...originSchema,
+  projectId: idSchema,
+  taskId: idSchema,
+  attachmentId: idSchema,
 })
 
 export const timeEntryEventSchema = z.object({

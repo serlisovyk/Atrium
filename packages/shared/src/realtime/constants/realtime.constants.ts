@@ -36,6 +36,8 @@ export const SOCKET_EVENT = {
   COMMENT_CREATED: 'comment:created',
   COMMENT_UPDATED: 'comment:updated',
   COMMENT_DELETED: 'comment:deleted',
+  ATTACHMENT_ADDED: 'attachment:added',
+  ATTACHMENT_REMOVED: 'attachment:removed',
   TIME_ENTRY_CREATED: 'time-entry:created',
   TIME_ENTRY_UPDATED: 'time-entry:updated',
   TIME_ENTRY_DELETED: 'time-entry:deleted',

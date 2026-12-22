@@ -17,6 +17,8 @@ import type {
   statusMovedEventSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
+  taskAttachmentEventSchema,
+  taskAttachmentRemovedEventSchema,
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   taskMovedEventSchema,
@@ -55,6 +57,12 @@ export type TaskDeletedEvent = z.infer<typeof taskDeletedEventSchema>
 export type TrashChangedEvent = z.infer<typeof trashChangedEventSchema>
 
 export type WorkspaceEvent = z.infer<typeof workspaceEventSchema>
+
+export type TaskAttachmentEvent = z.infer<typeof taskAttachmentEventSchema>
+
+export type TaskAttachmentRemovedEvent = z.infer<
+  typeof taskAttachmentRemovedEventSchema
+>
 
 export type TaskCommentEvent = z.infer<typeof taskCommentEventSchema>
 

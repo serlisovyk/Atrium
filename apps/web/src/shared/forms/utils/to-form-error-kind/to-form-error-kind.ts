@@ -14,6 +14,8 @@ export function toFormErrorKind(code: string | undefined): FormErrorKind {
       return FORM_ERROR_KIND.NOT_A_GUEST
     case ERROR_CODE.STATUS_REQUIRED:
       return FORM_ERROR_KIND.STATUS_REQUIRED
+    case ERROR_CODE.TASK_ATTACHMENTS_LIMIT:
+      return FORM_ERROR_KIND.TASK_ATTACHMENTS_LIMIT
     case ERROR_CODE.TASK_LINKS_LIMIT:
       return FORM_ERROR_KIND.TASK_LINKS_LIMIT
     case ERROR_CODE.TASK_EDIT_CONFLICT:

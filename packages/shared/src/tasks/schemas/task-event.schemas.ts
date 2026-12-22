@@ -18,6 +18,8 @@ export const linkEventSchema = z.object({
   group: taskLinkGroupSchema,
 })
 
+const attachmentEventSchema = z.object({ name: z.string() })
+
 export const createdChangeSchema = changeOf(TASK_EVENT_TYPE.CREATED, z.null())
 
 export const plainChangeSchemas = [
@@ -43,6 +45,16 @@ export const plainChangeSchemas = [
   ),
   changeOf(TASK_EVENT_TYPE.TITLE_CHANGED, z.object({ title: z.string() })),
   changeOf(TASK_EVENT_TYPE.DESCRIPTION_CHANGED, z.null()),
+  z.object({
+    type: z.literal(TASK_EVENT_TYPE.ATTACHMENT_ADDED),
+    before: z.null(),
+    after: attachmentEventSchema,
+  }),
+  z.object({
+    type: z.literal(TASK_EVENT_TYPE.ATTACHMENT_REMOVED),
+    before: attachmentEventSchema,
+    after: z.null(),
+  }),
   changeOf(TASK_EVENT_TYPE.DELETED, z.null()),
   changeOf(TASK_EVENT_TYPE.RESTORED, z.null()),
 ] as const

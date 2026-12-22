@@ -181,6 +181,8 @@ export const tasks = {
       restored: 'restored the task',
       linkAdded: 'added a link: {{group}}',
       linkRemoved: 'removed a link: {{group}}',
+      attachmentAdded: 'attached the file “{{name}}”',
+      attachmentRemoved: 'removed the file “{{name}}”',
 
       labels_added: 'added labels: {{added}}',
       labels_removed: 'removed labels: {{removed}}',

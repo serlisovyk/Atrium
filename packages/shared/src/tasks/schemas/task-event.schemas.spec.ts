@@ -80,6 +80,8 @@ const CHANGES = [
     before: { linkType: 'relates', group: 'relates', taskId: ID },
     after: null,
   },
+  { type: 'attachment_added', before: null, after: { name: 'a.pdf' } },
+  { type: 'attachment_removed', before: { name: 'a.pdf' }, after: null },
   { type: 'deleted', before: null, after: null },
   { type: 'restored', before: null, after: null },
 ]

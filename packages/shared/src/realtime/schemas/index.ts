@@ -19,6 +19,8 @@ export {
   taskTemplateEventSchema,
   taskDeletedEventSchema,
   taskChangedEventSchema,
+  taskAttachmentEventSchema,
+  taskAttachmentRemovedEventSchema,
   taskCommentDeletedEventSchema,
   taskCommentEventSchema,
   taskMovedEventSchema,

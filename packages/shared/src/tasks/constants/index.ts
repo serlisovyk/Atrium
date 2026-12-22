@@ -15,6 +15,7 @@ export {
   TASK_COMMENT_MIN_LENGTH,
 } from './task-comment.constants'
 export { TASK_EVENT_TYPE } from './task-event.constants'
+export { TASK_ATTACHMENTS_MAX } from './task-attachment.constants'
 export { TRASH_RETENTION_DAYS } from './task-trash.constants'
 export {
   TASK_FEED_CURSOR_SEPARATOR,
