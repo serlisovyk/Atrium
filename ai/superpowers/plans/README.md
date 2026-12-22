@@ -543,3 +543,5 @@ Read only the plan of the feature you change.
   field, the version sent, saves in order, drafts with a base.
 - [Prettier wraps the documents](2026-12-22-my-808-prettier-prose-wrap.md): MY-808, `proseWrap` at
   100 for `ai/`, the READMEs and the entry points, code blocks left as written, the steps.
+- [The high advisory in mysql2](2026-12-22-my-809-mysql2-advisory.md): MY-809, an override until
+  Prisma pins a fixed version, the steps.
