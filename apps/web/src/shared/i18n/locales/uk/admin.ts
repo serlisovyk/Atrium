@@ -17,6 +17,8 @@ export const admin = {
       cleanupExpired: 'Очищення застарілих записів',
       stopForgottenTimers: 'Зупинка забутих таймерів',
       trashPurge: 'Остаточне видалення кошика',
+      deadlineReminders: 'Нагадування про терміни',
+      removeAbandonedUploads: 'Видалення незавершених завантажень',
     },
     schedule: {
       daily: 'Щодня о {{time}} UTC',

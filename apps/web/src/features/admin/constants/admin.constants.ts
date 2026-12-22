@@ -15,6 +15,8 @@ export const JOB_TITLE_KEYS = {
   'cleanup-expired': 'admin.jobs.names.cleanupExpired',
   'stop-forgotten-timers': 'admin.jobs.names.stopForgottenTimers',
   'trash-purge': 'admin.jobs.names.trashPurge',
+  'deadline-reminders': 'admin.jobs.names.deadlineReminders',
+  'remove-abandoned-uploads': 'admin.jobs.names.removeAbandonedUploads',
 } as const
 
 export const JOB_POLL_INTERVAL_MS = 2000

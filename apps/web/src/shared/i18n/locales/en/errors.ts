@@ -35,6 +35,12 @@ export const errors = {
     PROJECT_GUESTS_LIMIT: 'The project has the most guests it can have',
     PROJECTS_LIMIT: 'The workspace has the most projects it can have',
     WORKSPACE_MEMBERS_LIMIT: 'The workspace has the most members it can have',
+    FILE_NOT_UPLOADED: 'The file did not arrive. Upload it again',
+    FILE_SIZE_MISMATCH: 'The file size does not match. Upload it again',
+    FILE_TYPE_MISMATCH: 'The content of the file does not match its type',
+    FILE_IMAGE_INVALID: 'The image cannot be read or is too large',
+    FILE_CONFIRMATION_RUNNING:
+      'The file is still being checked. Try again in a moment',
     GENERAL: 'Something went wrong. Try again',
   },
 } as const satisfies LocaleShape<typeof ukErrors>

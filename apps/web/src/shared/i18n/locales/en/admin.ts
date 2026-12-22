@@ -20,6 +20,8 @@ export const admin = {
       cleanupExpired: 'Cleanup of expired records',
       stopForgottenTimers: 'Stop of forgotten timers',
       trashPurge: 'Purge of the task trash',
+      deadlineReminders: 'Deadline reminders',
+      removeAbandonedUploads: 'Removal of unfinished uploads',
     },
     schedule: {
       daily: 'Every day at {{time}} UTC',

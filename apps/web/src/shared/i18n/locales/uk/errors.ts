@@ -32,6 +32,11 @@ export const errors = {
     PROJECT_GUESTS_LIMIT: 'У проєкті вже максимум гостей',
     PROJECTS_LIMIT: 'У просторі вже максимум проєктів',
     WORKSPACE_MEMBERS_LIMIT: 'У просторі вже максимум учасників',
+    FILE_NOT_UPLOADED: 'Файл не дійшов. Завантажте його ще раз',
+    FILE_SIZE_MISMATCH: 'Розмір файлу не збігається. Завантажте його ще раз',
+    FILE_TYPE_MISMATCH: 'Вміст файлу не відповідає його типу',
+    FILE_IMAGE_INVALID: 'Зображення не вдається прочитати або воно завелике',
+    FILE_CONFIRMATION_RUNNING: 'Файл ще перевіряється. Спробуйте за хвилину',
     GENERAL: 'Щось пішло не так. Спробуйте ще раз',
   },
 } as const

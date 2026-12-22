@@ -60,6 +60,16 @@ describe('toFormErrorKind', () => {
     )
   })
 
+  test.each([
+    'FILE_NOT_UPLOADED',
+    'FILE_SIZE_MISMATCH',
+    'FILE_TYPE_MISMATCH',
+    'FILE_IMAGE_INVALID',
+    'FILE_CONFIRMATION_RUNNING',
+  ])('gives the upload error %s its own kind', (code) => {
+    expect(toFormErrorKind(code)).toBe(code)
+  })
+
   test('calls every other code and a missing code a general error', () => {
     expect(toFormErrorKind('INTERNAL')).toBe('GENERAL')
     expect(toFormErrorKind('SERVICE_UNAVAILABLE')).toBe('GENERAL')
