@@ -22,6 +22,7 @@ export const admin = {
       trashPurge: 'Purge of the task trash',
       deadlineReminders: 'Deadline reminders',
       removeAbandonedUploads: 'Removal of unfinished uploads',
+      removeOrphanedFiles: 'Removal of files of deleted workspaces',
     },
     schedule: {
       daily: 'Every day at {{time}} UTC',

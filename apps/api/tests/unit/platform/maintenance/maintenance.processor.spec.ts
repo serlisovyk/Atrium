@@ -22,7 +22,7 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
-const uploads = { removeAbandoned: vi.fn() }
+const uploads = { removeAbandoned: vi.fn(), removeOrphaned: vi.fn() }
 
 const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
 
@@ -53,6 +53,7 @@ beforeEach(() => {
   timers.stopForgotten.mockResolvedValue(0)
   trash.purgeExpired.mockResolvedValue(0)
   uploads.removeAbandoned.mockResolvedValue(0)
+  uploads.removeOrphaned.mockResolvedValue(0)
   reminders.remindDueSoon.mockResolvedValue(0)
   reminders.remindOverdue.mockResolvedValue(0)
   vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
@@ -143,6 +144,20 @@ describe('MaintenanceProcessor', () => {
     expect(result).toEqual({
       summary: 'Removed abandoned uploads: 9',
       counts: { files: 9 },
+    })
+  })
+
+  test('removes the orphaned files for their job and returns the count', async () => {
+    uploads.removeOrphaned.mockResolvedValue(5)
+
+    const result = await processor.process(
+      toJob(MAINTENANCE_JOB.REMOVE_ORPHANED_FILES),
+    )
+
+    expect(uploads.removeOrphaned).toHaveBeenCalledExactlyOnceWith(expect.any(Date))
+    expect(result).toEqual({
+      summary: 'Removed files of deleted workspaces: 5',
+      counts: { files: 5 },
     })
   })
 

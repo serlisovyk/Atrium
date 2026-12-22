@@ -10,6 +10,7 @@ import {
   formatAbandonedUploads,
   formatCleanupReport,
   formatDeadlineReminders,
+  formatOrphanedFiles,
   formatPurgedTasks,
   formatStoppedTimers,
 } from './maintenance.utils'
@@ -71,6 +72,14 @@ export class MaintenanceService {
     return count
   }
 
+  async removeOrphanedFiles(): Promise<number> {
+    const count = await this.fileCleanupService.removeOrphaned(new Date())
+
+    this.logger.log(formatOrphanedFiles(count))
+
+    return count
+  }
+
   async remindDeadlines(): Promise<DeadlineReminderReport> {
     const now = new Date()
 
@@ -94,6 +103,8 @@ export class MaintenanceService {
 
     const abandonedUploads = await this.removeAbandonedUploads()
 
+    const orphanedFiles = await this.removeOrphanedFiles()
+
     const deadlineReminders = await this.remindDeadlines()
 
     return {
@@ -101,6 +112,7 @@ export class MaintenanceService {
       stoppedTimers,
       purgedTasks,
       abandonedUploads,
+      orphanedFiles,
       deadlineReminders,
     }
   }

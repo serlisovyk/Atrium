@@ -7,6 +7,7 @@ import {
   toAbandonedUploadsResult,
   toCleanupResult,
   toDeadlineRemindersResult,
+  toOrphanedFilesResult,
   toPurgedTasksResult,
   toStoppedTimersResult,
 } from './maintenance.utils'
@@ -37,6 +38,8 @@ export class MaintenanceProcessor extends WorkerHost {
         return this.runDeadlineReminders()
       case MAINTENANCE_JOB.REMOVE_ABANDONED_UPLOADS:
         return this.runAbandonedUploadsRemoval()
+      case MAINTENANCE_JOB.REMOVE_ORPHANED_FILES:
+        return this.runOrphanedFilesRemoval()
       default:
         return Promise.reject(
           new Error(`${UNKNOWN_MAINTENANCE_JOB_MESSAGE}: ${job.name}`),
@@ -76,6 +79,12 @@ export class MaintenanceProcessor extends WorkerHost {
     const count = await this.maintenanceService.removeAbandonedUploads()
 
     return toAbandonedUploadsResult(count)
+  }
+
+  private async runOrphanedFilesRemoval(): Promise<JobResult> {
+    const count = await this.maintenanceService.removeOrphanedFiles()
+
+    return toOrphanedFilesResult(count)
   }
 
   private async runDeadlineReminders(): Promise<JobResult> {

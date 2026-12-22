@@ -23,6 +23,10 @@ export function formatAbandonedUploads(count: number): string {
   return `Removed abandoned uploads: ${count}`
 }
 
+export function formatOrphanedFiles(count: number): string {
+  return `Removed files of deleted workspaces: ${count}`
+}
+
 export function formatDeadlineReminders(report: DeadlineReminderReport): string {
   return `Sent deadline reminders: due_soon=${report.dueSoon}, overdue=${report.overdue}`
 }
@@ -33,6 +37,7 @@ export function formatMaintenanceReport(report: MaintenanceReport): string {
     stoppedTimers,
     purgedTasks,
     abandonedUploads,
+    orphanedFiles,
     deadlineReminders,
   } = report
 
@@ -41,6 +46,7 @@ export function formatMaintenanceReport(report: MaintenanceReport): string {
     formatStoppedTimers(stoppedTimers),
     formatPurgedTasks(purgedTasks),
     formatAbandonedUploads(abandonedUploads),
+    formatOrphanedFiles(orphanedFiles),
     formatDeadlineReminders(deadlineReminders),
   ].join('\n')
 }
@@ -59,6 +65,10 @@ export function toPurgedTasksResult(count: number): JobResult {
 
 export function toAbandonedUploadsResult(count: number): JobResult {
   return { summary: formatAbandonedUploads(count), counts: { files: count } }
+}
+
+export function toOrphanedFilesResult(count: number): JobResult {
+  return { summary: formatOrphanedFiles(count), counts: { files: count } }
 }
 
 export function toDeadlineRemindersResult(

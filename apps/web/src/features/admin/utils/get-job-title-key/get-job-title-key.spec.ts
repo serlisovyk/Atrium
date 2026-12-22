@@ -8,6 +8,7 @@ describe('getJobTitleKey', () => {
     ['trash-purge', 'admin.jobs.names.trashPurge'],
     ['deadline-reminders', 'admin.jobs.names.deadlineReminders'],
     ['remove-abandoned-uploads', 'admin.jobs.names.removeAbandonedUploads'],
+    ['remove-orphaned-files', 'admin.jobs.names.removeOrphanedFiles'],
   ])('names the job %s', (name, key) => {
     expect(getJobTitleKey(name)).toBe(key)
   })

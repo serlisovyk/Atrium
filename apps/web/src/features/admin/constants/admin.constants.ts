@@ -17,6 +17,7 @@ export const JOB_TITLE_KEYS = {
   'trash-purge': 'admin.jobs.names.trashPurge',
   'deadline-reminders': 'admin.jobs.names.deadlineReminders',
   'remove-abandoned-uploads': 'admin.jobs.names.removeAbandonedUploads',
+  'remove-orphaned-files': 'admin.jobs.names.removeOrphanedFiles',
 } as const
 
 export const JOB_POLL_INTERVAL_MS = 2000

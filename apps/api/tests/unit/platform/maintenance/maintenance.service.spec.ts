@@ -20,7 +20,7 @@ const timers = { stopForgotten: vi.fn() }
 
 const trash = { purgeExpired: vi.fn() }
 
-const uploads = { removeAbandoned: vi.fn() }
+const uploads = { removeAbandoned: vi.fn(), removeOrphaned: vi.fn() }
 
 const reminders = { remindDueSoon: vi.fn(), remindOverdue: vi.fn() }
 
@@ -50,6 +50,7 @@ beforeEach(() => {
   timers.stopForgotten.mockResolvedValue(4)
   trash.purgeExpired.mockResolvedValue(6)
   uploads.removeAbandoned.mockResolvedValue(9)
+  uploads.removeOrphaned.mockResolvedValue(5)
   reminders.remindDueSoon.mockResolvedValue(7)
   reminders.remindOverdue.mockResolvedValue(8)
 })
@@ -128,7 +129,7 @@ describe('MaintenanceService', () => {
   })
 
   describe('runAll', () => {
-    test('runs the cleanup, the stop of the forgotten timers, the purge of the trash, the removal of abandoned uploads and the deadline reminders', async () => {
+    test('runs the cleanup, the stop of the forgotten timers, the purge of the trash, the removal of abandoned uploads and of orphaned files and the deadline reminders', async () => {
       vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined)
 
       const report = await service.runAll()
@@ -138,6 +139,7 @@ describe('MaintenanceService', () => {
         stoppedTimers: 4,
         purgedTasks: 6,
         abandonedUploads: 9,
+        orphanedFiles: 5,
         deadlineReminders: { dueSoon: 7, overdue: 8 },
       })
     })
