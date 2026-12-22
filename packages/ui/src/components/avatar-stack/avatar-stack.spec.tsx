@@ -22,6 +22,21 @@ describe('AvatarStack', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
+  test('shows the picture of a user who has one', () => {
+    const users = [
+      { id: 'u1', name: 'Ann', src: '/ann.webp' },
+      { id: 'u2', name: 'Bob', src: null },
+    ]
+
+    render(<AvatarStack users={users} label="Now here" />)
+
+    const ann = screen.getByRole('img', { name: 'Ann' })
+    const bob = screen.getByRole('img', { name: 'Bob' })
+
+    expect(ann.querySelector('img')).toHaveAttribute('src', '/ann.webp')
+    expect(bob.querySelector('img')).toBeNull()
+  })
+
   test('is a group named by the label', () => {
     expect(renderStack(2)).toBeInTheDocument()
   })

@@ -4,7 +4,9 @@ import { useAvatarImage } from './hooks'
 import { getAvatarTone, getInitials } from './utils'
 
 export function Avatar({ id, name, src, shape = 'circle' }: AvatarProps) {
-  const { status, onLoad, onError } = useAvatarImage(src)
+  const picture = src ?? undefined
+
+  const { status, onLoad, onError } = useAvatarImage(picture)
 
   const initials = getInitials(name)
   const tone = getAvatarTone(id)
@@ -15,13 +17,13 @@ export function Avatar({ id, name, src, shape = 'circle' }: AvatarProps) {
       aria-label={name}
       data-tone={tone}
       data-shape={shape}
-      data-image={src && status}
+      data-image={picture && status}
       className={styles.avatar}
     >
       <span className={styles.initials}>{initials}</span>
-      {src && status !== 'failed' && (
+      {picture && status !== 'failed' && (
         <img
-          src={src}
+          src={picture}
           alt=""
           className={styles.image}
           onLoad={onLoad}

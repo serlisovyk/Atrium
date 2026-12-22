@@ -16,10 +16,10 @@ export function AvatarStack({
 
   return (
     <div role="group" aria-label={label} className={styles.stack}>
-      {shown.map(({ id, name }) => (
+      {shown.map(({ id, name, src }) => (
         <div key={id} className={styles.item}>
           <Tooltip label={name} placement="bottom">
-            <Avatar id={id} name={name} />
+            <Avatar id={id} name={name} src={src} />
           </Tooltip>
         </div>
       ))}

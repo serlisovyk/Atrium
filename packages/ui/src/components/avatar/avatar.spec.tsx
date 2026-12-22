@@ -53,6 +53,15 @@ describe('Avatar', () => {
       expect(getImage(screen.getByRole('img'))).toBeNull()
     })
 
+    test('shows no image for a person without one', () => {
+      render(<Avatar id="u1" name="Anna Smith" src={null} />)
+
+      const avatar = screen.getByRole('img', { name: 'Anna Smith' })
+
+      expect(getImage(avatar)).toBeNull()
+      expect(avatar).not.toHaveAttribute('data-image')
+    })
+
     test('keeps the initials and the name while the image loads', () => {
       render(<Avatar id="u1" name="Anna Smith" src="/a.png" />)
 
