@@ -33,6 +33,7 @@ export function WorkspacesCreateTool() {
     description: 'Create a workspace. The token owner becomes its owner.',
     inputSchema: createWorkspaceToolSchema,
     scopes: [ACCESS_TOKEN_SCOPE.WORKSPACES_WRITE],
+    annotations: { destructiveHint: false },
   })
 }
 

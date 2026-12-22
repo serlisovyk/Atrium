@@ -53,6 +53,23 @@ describe('MCP tools that change workspaces', () => {
     await client.close()
   })
 
+  test('mark create-workspace as not destructive and leave update-workspace as is', async () => {
+    const user = addUser('Ada')
+
+    const client = await connectWithToken(app, api, user.id, ['workspaces:write'])
+
+    const { tools } = await client.listTools()
+
+    const hints = Object.fromEntries(
+      tools.map(({ name, annotations }) => [name, annotations]),
+    )
+
+    expect(hints['create-workspace']?.destructiveHint).toBe(false)
+    expect(hints['update-workspace']?.destructiveHint).toBeUndefined()
+
+    await client.close()
+  })
+
   test('create-workspace makes the token owner its owner, the slug from the name', async () => {
     const user = addUser('Ada')
 
