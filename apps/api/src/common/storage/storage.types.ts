@@ -14,6 +14,15 @@ export interface UploadRequest {
   expiresInSeconds: number
 }
 
+export interface DownloadRequest {
+  key: string
+  contentType: string
+  contentDisposition: string
+  cacheControl: string
+  signedAt: Date
+  expiresInSeconds: number
+}
+
 export interface UploadForm {
   url: string
   fields: Record<string, string>

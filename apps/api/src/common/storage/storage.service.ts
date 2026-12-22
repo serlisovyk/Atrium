@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import {
   CopyObjectCommand,
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
   NoSuchKey,
@@ -10,11 +11,13 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3'
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post'
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { getEnv, type AppEnv } from '@common/config'
 import { isObjectUnavailable, toStorageError } from './storage.utils'
 import { getStorageConfig } from './storage.config'
 import { STORAGE_ACTION, UPLOAD_SIZE_MIN } from './storage.constants'
 import type {
+  DownloadRequest,
   ObjectCopy,
   ObjectInfo,
   StoredObject,
@@ -79,6 +82,34 @@ export class StorageService implements OnModuleDestroy {
         Fields: { 'Content-Type': contentType },
         Conditions: [['content-length-range', UPLOAD_SIZE_MIN, sizeMax]],
         Expires: expiresInSeconds,
+      })
+    } catch (error) {
+      throw toStorageError(STORAGE_ACTION.SIGN, error)
+    }
+  }
+
+  async signDownload(download: DownloadRequest): Promise<string> {
+    const {
+      key,
+      contentType,
+      contentDisposition,
+      cacheControl,
+      signedAt,
+      expiresInSeconds,
+    } = download
+
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      ResponseContentType: contentType,
+      ResponseContentDisposition: contentDisposition,
+      ResponseCacheControl: cacheControl,
+    })
+
+    try {
+      return await getSignedUrl(this.client, command, {
+        signingDate: signedAt,
+        expiresIn: expiresInSeconds,
       })
     } catch (error) {
       throw toStorageError(STORAGE_ACTION.SIGN, error)
@@ -151,6 +182,23 @@ export class StorageService implements OnModuleDestroy {
 
     try {
       await this.client.send(command)
+    } catch (error) {
+      throw toStorageError(STORAGE_ACTION.REMOVE, error)
+    }
+  }
+
+  async removeObjects(keys: readonly string[]): Promise<string[]> {
+    if (keys.length === 0) return []
+
+    const command = new DeleteObjectsCommand({
+      Bucket: this.bucket,
+      Delete: { Objects: keys.map((key) => ({ Key: key })), Quiet: true },
+    })
+
+    try {
+      const { Errors = [] } = await this.client.send(command)
+
+      return Errors.flatMap(({ Key }) => Key ?? [])
     } catch (error) {
       throw toStorageError(STORAGE_ACTION.REMOVE, error)
     }

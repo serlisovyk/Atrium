@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config'
-import { afterAll, describe, expect, test } from 'vitest'
+import { afterAll, describe, expect, test, vi } from 'vitest'
 import { validateEnv, type AppEnv } from '@common/config'
 import { StorageService, toTemporaryKey } from '@common/storage'
 
@@ -112,6 +112,73 @@ describe('StorageService on a real storage', () => {
 
     await storage.removeObject(source)
     await expect(storage.copyObject(copy)).resolves.toBe(false)
+  })
+
+  function signNow(key: string, expiresInSeconds: number) {
+    return storage.signDownload({
+      key,
+      contentType: 'application/pdf',
+      contentDisposition: 'attachment; filename="report.pdf"',
+      cacheControl: 'private, max-age=3600, immutable',
+      signedAt: new Date(),
+      expiresInSeconds,
+    })
+  }
+
+  test('opens an object by a signed link with the headers asked for', async () => {
+    const key = toTemporaryKey()
+
+    await storage.putObject(key, CONTENT, CONTENT_TYPE)
+
+    const response = await fetch(await signNow(key, 60))
+    const unsigned = await fetch((await signNow(key, 60)).split('?')[0] ?? '')
+
+    expect(response.status).toBe(200)
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(CONTENT)
+    expect(Object.fromEntries(response.headers)).toMatchObject({
+      'content-type': 'application/pdf',
+      'content-disposition': 'attachment; filename="report.pdf"',
+      'cache-control': 'private, max-age=3600, immutable',
+    })
+    expect(unsigned.status).toBe(403)
+
+    await storage.removeObject(key)
+  })
+
+  test('refuses a link after it expired', async () => {
+    const key = toTemporaryKey()
+
+    await storage.putObject(key, CONTENT, CONTENT_TYPE)
+
+    const url = await signNow(key, 3)
+
+    const opened = await fetch(url)
+
+    expect(opened.status).toBe(200)
+    await vi.waitFor(
+      async () => {
+        const { status } = await fetch(url)
+
+        expect(status).toBe(403)
+      },
+      { timeout: 10_000, interval: 250 },
+    )
+
+    await storage.removeObject(key)
+  })
+
+  test('removes many objects at once, a missing one among them', async () => {
+    const keys = [toTemporaryKey(), toTemporaryKey()]
+
+    for (const key of keys) await storage.putObject(key, CONTENT, CONTENT_TYPE)
+
+    await expect(
+      storage.removeObjects([...keys, toTemporaryKey()]),
+    ).resolves.toEqual([])
+
+    for (const key of keys) {
+      await expect(storage.findObjectInfo(key)).resolves.toBeNull()
+    }
   })
 
   test('names the failed action and keeps nothing of the SDK error', async () => {
