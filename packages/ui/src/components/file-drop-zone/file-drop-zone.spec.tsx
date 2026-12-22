@@ -11,6 +11,8 @@ const LABELS = {
 
 const MAX_SIZE = 1024
 
+const ZONE_NAME = 'Choose a file PNG or JPEG, up to 1 KB'
+
 function makeFile(name: string, type: string, size = 10) {
   return new File([new Uint8Array(size)], name, { type })
 }
@@ -30,7 +32,7 @@ function renderZone(props: Partial<FileDropZoneProps> = {}) {
     />,
   )
 
-  return { onFile, zone: screen.getByRole('button', { name: 'Choose a file' }) }
+  return { onFile, zone: screen.getByRole('button', { name: ZONE_NAME }) }
 }
 
 function drop(zone: HTMLElement, files: File[]) {
@@ -44,11 +46,14 @@ function getInput() {
 describe('FileDropZone', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  test('is a button named by the label and described by the limits', () => {
+  test('is a button named by its visible text, the title first', () => {
     const { zone } = renderZone()
 
     expect(zone).toHaveAttribute('type', 'button')
-    expect(zone).toHaveAccessibleDescription('PNG or JPEG, up to 1 KB')
+    expect(zone).toHaveAccessibleName(ZONE_NAME)
+    expect(zone).toHaveTextContent(ZONE_NAME)
+    expect(zone).not.toHaveAttribute('aria-labelledby')
+    expect(zone).not.toHaveAttribute('aria-describedby')
   })
 
   test('can be focused and opens the file picker on activation', () => {
@@ -87,9 +92,7 @@ describe('FileDropZone', () => {
     drop(zone, [makeFile('a.pdf', 'application/pdf')])
 
     expect(screen.getByRole('alert')).toHaveTextContent(LABELS.wrongType)
-    expect(zone).toHaveAccessibleDescription(
-      `PNG or JPEG, up to 1 KB ${LABELS.wrongType}`,
-    )
+    expect(zone).toHaveAccessibleDescription(LABELS.wrongType)
     expect(onFile).not.toHaveBeenCalled()
   })
 
@@ -194,7 +197,7 @@ describe('FileDropZone', () => {
     const { zone } = renderZone({ error: 'Upload failed' })
 
     expect(screen.getByRole('alert')).toHaveTextContent('Upload failed')
-    expect(zone).toHaveAccessibleDescription('PNG or JPEG, up to 1 KB Upload failed')
+    expect(zone).toHaveAccessibleDescription('Upload failed')
   })
 
   test('prefers its own rejection to the error from outside', () => {

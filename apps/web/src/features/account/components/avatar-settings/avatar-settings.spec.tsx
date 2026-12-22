@@ -111,11 +111,10 @@ describe('AvatarSettings', () => {
     fireEvent.click(change)
 
     const zone = screen.getByRole('button', {
-      name: 'Виберіть картинку або перетягніть її сюди',
+      name: /^Виберіть картинку або перетягніть її сюди PNG, JPEG або WebP, до 5 МБ/,
     })
 
     expect(change).toHaveAttribute('aria-expanded', 'true')
-    expect(zone).toHaveAccessibleDescription(/PNG, JPEG або WebP, до 5 МБ/)
     expect(document.querySelector('input[type="file"]')).toHaveAttribute(
       'accept',
       'image/png,image/jpeg,image/webp',

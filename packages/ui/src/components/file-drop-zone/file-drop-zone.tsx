@@ -2,7 +2,6 @@ import { Upload } from 'lucide-react'
 import { useId } from 'react'
 import { ICON_STROKE_WIDTH } from '../../constants'
 import type { FileDropZoneProps } from '../../types'
-import { joinIds } from '../text-field/utils'
 import styles from './file-drop-zone.module.css'
 import { useFileDropZone } from './hooks'
 
@@ -22,8 +21,6 @@ export function FileDropZone(props: FileDropZoneProps) {
 
   const generatedId = useId()
 
-  const labelId = `${generatedId}-label`
-  const descriptionId = `${generatedId}-description`
   const errorId = `${generatedId}-error`
 
   const isBusy = progress !== undefined
@@ -54,8 +51,7 @@ export function FileDropZone(props: FileDropZoneProps) {
         type="button"
         className={styles.zone}
         disabled={disabled}
-        aria-labelledby={labelId}
-        aria-describedby={joinIds(descriptionId, message && errorId)}
+        aria-describedby={message ? errorId : undefined}
         aria-busy={isBusy || undefined}
         data-dragging={isDragging || undefined}
         data-invalid={Boolean(message) || undefined}
@@ -70,12 +66,8 @@ export function FileDropZone(props: FileDropZoneProps) {
           strokeWidth={ICON_STROKE_WIDTH}
           aria-hidden="true"
         />
-        <span id={labelId} className={styles.label}>
-          {label}
-        </span>
-        <span id={descriptionId} className={styles.description}>
-          {description}
-        </span>
+        <span className={styles.label}>{label}</span>{' '}
+        <span className={styles.description}>{description}</span>
       </button>
       <input
         ref={inputRef}
