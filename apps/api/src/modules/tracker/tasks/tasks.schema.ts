@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   createStatusRequestSchema,
+  createTaskRequestSchema,
   emailSchema,
   TASK_ASSIGNEE_FILTER,
   TASK_DEADLINE_FILTER,
@@ -8,12 +9,16 @@ import {
   TASK_SPRINT_FILTER,
   taskKeySchema,
   tasksQuerySchema,
+  updateTaskRequestSchema,
 } from '@atrium/shared'
 import { projectToolSchema } from '@modules/tracker/projects/access'
 import { normalizeTaskKey } from './tasks.utils'
 import {
   DEADLINE_NEEDS_TODAY_MESSAGE,
+  DESCRIPTION_NEEDS_VERSION_MESSAGE,
   FIRST_PAGE,
+  NO_TASK_CHANGES_MESSAGE,
+  TASK_ADDRESS_FIELDS,
   WRONG_TASK_KEY_MESSAGE,
 } from './tasks.constants'
 
@@ -71,4 +76,69 @@ export const listTasksToolSchema = projectToolSchema
     ({ deadline, today }) =>
       tasksQuerySchema.safeParse({ deadline: deadline?.join(), today }).success,
     DEADLINE_NEEDS_TODAY_MESSAGE,
+  )
+
+const assigneeToolSchema = emailSchema.describe(
+  'The email of the assignee, a member of the workspace who sees the project.',
+)
+
+const parentToolSchema = taskKeyToolSchema.describe(
+  'The task this one is a subtask of, such as WEB-3, of the same project.',
+)
+
+export const createTaskToolSchema = projectToolSchema.extend({
+  title: createTaskRequestSchema.shape.title.describe('The title of the task.'),
+  description: createTaskRequestSchema.shape.description.describe(
+    'The description, in Markdown.',
+  ),
+  status: createStatusRequestSchema.shape.name
+    .optional()
+    .describe(
+      'The name of the status, in any letter case. Without it, the status for new tasks.',
+    ),
+  assignee: assigneeToolSchema.optional(),
+  dueDate: createTaskRequestSchema.shape.dueDate.describe(
+    'The due date as YYYY-MM-DD.',
+  ),
+  estimateMinutes: createTaskRequestSchema.shape.estimateMinutes.describe(
+    'The estimate in minutes, a multiple of 15 up to 2400: 2 hours is 120.',
+  ),
+  priority: createTaskRequestSchema.shape.priority,
+  points: createTaskRequestSchema.shape.points.describe(
+    'Story points; a subtask has none.',
+  ),
+  parent: parentToolSchema.optional(),
+})
+
+export const updateTaskToolSchema = getTaskToolSchema
+  .extend({
+    title: updateTaskRequestSchema.shape.title.describe('The new title.'),
+    description: updateTaskRequestSchema.shape.description.describe(
+      'The new description in Markdown, replacing the old one. Needs expectedUpdatedAt.',
+    ),
+    assignee: assigneeToolSchema.nullable().optional(),
+    dueDate: updateTaskRequestSchema.shape.dueDate.describe(
+      'The new due date as YYYY-MM-DD, or null to clear it.',
+    ),
+    estimateMinutes: updateTaskRequestSchema.shape.estimateMinutes.describe(
+      'The new estimate in minutes, a multiple of 15 up to 2400 (2 hours is 120), or null to clear it.',
+    ),
+    priority: updateTaskRequestSchema.shape.priority,
+    points: updateTaskRequestSchema.shape.points.describe(
+      'The new story points, or null to clear them; a subtask has none.',
+    ),
+    parent: parentToolSchema.nullable().optional(),
+    expectedUpdatedAt: updateTaskRequestSchema.shape.expectedUpdatedAt.describe(
+      'The updatedAt of the task as get-task answered it.',
+    ),
+  })
+  .refine(
+    (input) =>
+      Object.keys(input).some((field) => !TASK_ADDRESS_FIELDS.includes(field)),
+    NO_TASK_CHANGES_MESSAGE,
+  )
+  .refine(
+    ({ description, expectedUpdatedAt }) =>
+      description === undefined || expectedUpdatedAt !== undefined,
+    DESCRIPTION_NEEDS_VERSION_MESSAGE,
   )

@@ -1,6 +1,11 @@
 import { Tool } from '@nestjs/mcp'
 import { ACCESS_TOKEN_SCOPE } from '@atrium/shared'
-import { getTaskToolSchema, listTasksToolSchema } from './tasks.schema'
+import {
+  createTaskToolSchema,
+  getTaskToolSchema,
+  listTasksToolSchema,
+  updateTaskToolSchema,
+} from './tasks.schema'
 
 export function TasksListTool() {
   return Tool({
@@ -21,5 +26,26 @@ export function TasksGetTool() {
     inputSchema: getTaskToolSchema,
     scopes: [ACCESS_TOKEN_SCOPE.TASKS_READ],
     annotations: { readOnlyHint: true },
+  })
+}
+
+export function TasksCreateTool() {
+  return Tool({
+    name: 'create-task',
+    description:
+      'Create a task in a project. A new task is in no sprint, a subtask in the sprint of its parent, so on a project with a running sprint a new task is in the backlog, not on the board. Labels and sprints cannot be set. Only an owner, an admin or a member.',
+    inputSchema: createTaskToolSchema,
+    scopes: [ACCESS_TOKEN_SCOPE.TASKS_WRITE],
+    annotations: { destructiveHint: false },
+  })
+}
+
+export function TasksUpdateTool() {
+  return Tool({
+    name: 'update-task',
+    description:
+      'Change the fields of a task, such as WEB-12. Send only what changes. To change the description, read the task with get-task first. To change the status, use move-task. A guest cannot use it.',
+    inputSchema: updateTaskToolSchema,
+    scopes: [ACCESS_TOKEN_SCOPE.TASKS_WRITE],
   })
 }

@@ -65,6 +65,12 @@ export function toTaskSummary<Item extends Task>(task: Item) {
   return { ...task, description: undefined }
 }
 
+export function toFilterValues(value: string | undefined): string[] | undefined {
+  if (value === undefined) return
+
+  return [value]
+}
+
 export function toSpentByTask(
   taskIds: readonly string[],
   subtasks: readonly SubtaskLinkRow[],

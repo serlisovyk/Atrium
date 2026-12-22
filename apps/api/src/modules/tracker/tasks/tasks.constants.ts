@@ -4,7 +4,7 @@ export const TASK_FORBIDDEN_MESSAGE =
   'The role of the caller may not do this to the task'
 
 export const TASK_EDIT_CONFLICT_MESSAGE =
-  'The task was changed by someone else after the version the request names'
+  'The task was changed after the version the request names: read the task again and send its new updatedAt'
 
 export const INVALID_NEIGHBOUR_MESSAGE =
   'A neighbour must be another task of this project in the target status, with the one above standing above the one below'
@@ -32,9 +32,23 @@ export const WRONG_TASK_KEY_MESSAGE =
 export const DEADLINE_NEEDS_TODAY_MESSAGE =
   'The overdue and thisWeek deadlines need today, the date as YYYY-MM-DD'
 
+export const OTHER_PROJECT_TASK_MESSAGE =
+  'A parent or a neighbour must be a task of the same project'
+
+export const NO_TASK_CHANGES_MESSAGE = 'Send at least one field to change'
+
+export const DESCRIPTION_NEEDS_VERSION_MESSAGE =
+  'Read the task with get-task first and send its updatedAt as expectedUpdatedAt: the new description replaces the old one'
+
 export const TASK_RANK_MAX_LENGTH = 24
 
 export const FIRST_PAGE = 1
+
+export const TASK_ADDRESS_FIELDS: readonly string[] = [
+  'slug',
+  'task',
+  'expectedUpdatedAt',
+]
 
 export const SUBTASKS_LISTED_MAX = 100
 
