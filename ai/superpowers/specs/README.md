@@ -275,5 +275,7 @@ the spec of the feature you change.
   and change a workspace and read its audit log through MCP, scopes and errors.
 - [MCP project tools](2026-12-22-my-547-mcp-project-tools.md): MY-547, the MCP tools of projects and
   their guests: scopes, roles, errors, the guest chosen by email.
+- [MCP tools of members and invites](2026-12-22-my-546-mcp-member-tools.md): MY-546, list, change
+  and remove members, list, create and revoke invites: scopes, roles, errors.
 - [Web: task edit conflict](2026-12-22-my-701-web-task-edit-conflict.md): MY-701, the warning, its
   two actions and what stands still meanwhile.

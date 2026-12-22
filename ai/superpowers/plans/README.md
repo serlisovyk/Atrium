@@ -539,6 +539,8 @@ Read only the plan of the feature you change.
   the existing services, the roles of the REST routes, no `actorId`, the steps.
 - [API: MCP project tools](2026-12-22-my-547-mcp-project-tools.md): MY-547, nine tools over the
   project services, the email lookup in the workspace access service, the steps.
+- [API: MCP member and invite tools](2026-12-22-my-546-mcp-member-tools.md): MY-546, six tools, the
+  member chosen by email, no leaving, the invite link built on `WEB_URL`, the steps.
 - [Web: task edit conflict](2026-12-22-my-701-web-task-edit-conflict.md): MY-701, the warning at the
   field, the version sent, saves in order, drafts with a base.
 - [Prettier wraps the documents](2026-12-22-my-808-prettier-prose-wrap.md): MY-808, `proseWrap` at
