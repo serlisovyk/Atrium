@@ -9,6 +9,8 @@ export const fileModels = defineModels({
       workspaceId: null,
       claimedAt: null,
       releasedAt: null,
+      attachedAt: null,
+      previewKey: null,
       status: 'pending',
     }),
   },

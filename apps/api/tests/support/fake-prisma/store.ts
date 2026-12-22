@@ -14,6 +14,7 @@ import type {
   Sprint,
   Status,
   Task,
+  TaskAttachment,
   TaskComment,
   TaskEvent,
   TaskLabel,
@@ -58,6 +59,7 @@ export const db = {
   savedItems: table<SavedItem>(),
   files: table<File>(),
   taskWatchers: table<TaskWatcher>(),
+  taskAttachments: table<TaskAttachment>(),
 }
 
 export type TableName = keyof typeof db

@@ -55,6 +55,8 @@ export const CASCADE: Cascade[] = [
   link('task', 'taskLink', 'fromTaskId'),
   link('task', 'taskLink', 'toTaskId'),
   link('task', 'taskWatcher', 'taskId'),
+  link('task', 'taskAttachment', 'taskId'),
+  link('file', 'taskAttachment', 'fileId'),
   link('task', 'notification', 'taskId'),
   link('task', 'savedItem', 'taskId'),
 ]

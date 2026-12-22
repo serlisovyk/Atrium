@@ -28,6 +28,7 @@ const models = {
   taskLink: createModel('taskLink'),
   taskTemplate: createModel('taskTemplate'),
   taskTemplateLabel: createModel('taskTemplateLabel'),
+  taskAttachment: createModel('taskAttachment'),
   taskWatcher: createModel('taskWatcher'),
   notification: createModel('notification'),
   savedItem: createModel('savedItem'),

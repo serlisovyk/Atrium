@@ -7,21 +7,25 @@ model File {
   mime         String
   size         Int
   status       FILE_STATUS  @default(pending)
+  previewKey   String?      @map("preview_key")
 
   workspaceId String? @map("workspace_id") @db.Uuid
 
   claimedAt  DateTime? @map("claimed_at") @db.Timestamptz(3)
   releasedAt DateTime? @map("released_at") @db.Timestamptz(3)
+  attachedAt DateTime? @map("attached_at") @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  avatarOf        User?      @relation("UserAvatar")
-  workspaceIconOf Workspace? @relation("WorkspaceIcon")
-  projectIconOf   Project?   @relation("ProjectIcon")
+  avatarOf        User?           @relation("UserAvatar")
+  workspaceIconOf Workspace?      @relation("WorkspaceIcon")
+  projectIconOf   Project?        @relation("ProjectIcon")
+  attachment      TaskAttachment?
 
   @@index([status, createdAt])
   @@index([workspaceId])
   @@index([uploadedById])
   @@index([releasedAt])
+  @@index([purpose, releasedAt])
   @@map("files")
 }
 

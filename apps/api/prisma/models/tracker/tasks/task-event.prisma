@@ -31,6 +31,8 @@ enum TASK_EVENT_TYPE {
   link_removed
   deleted
   restored
+  attachment_added
+  attachment_removed
 
   @@map("task_event_type")
 }

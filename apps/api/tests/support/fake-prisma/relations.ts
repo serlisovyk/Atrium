@@ -21,6 +21,7 @@ const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
     avatarOf: referrer('user', 'avatarFileId'),
     workspaceIconOf: referrer('workspace', 'iconFileId'),
     projectIconOf: referrer('project', 'iconFileId'),
+    attachment: referrer('taskAttachment', 'fileId'),
   },
   accessToken: {
     user: one('user', 'userId'),
@@ -54,6 +55,7 @@ const RELATIONS: Partial<Record<ModelName, Record<string, Relation>>> = {
     sprint: one('sprint', 'sprintId'),
     parent: one('task', 'parentId'),
     labels: many('taskLabel', 'taskId'),
+    attachments: many('taskAttachment', 'taskId'),
   },
   taskLink: {
     from: one('task', 'fromTaskId'),

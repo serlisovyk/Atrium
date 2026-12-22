@@ -71,6 +71,11 @@ export const taskModels = defineModels({
     table: 'taskTemplateLabels',
     unique: [['templateId', 'labelId']],
   },
+  taskAttachment: {
+    table: 'taskAttachments',
+    unique: [['fileId']],
+    generate: ['id', 'createdAt'],
+  },
   taskWatcher: {
     table: 'taskWatchers',
     unique: [['taskId', 'userId']],

@@ -15,6 +15,8 @@ export function addFile(fields: Partial<File> = {}) {
     status: 'pending',
     claimedAt: null,
     releasedAt: null,
+    attachedAt: null,
+    previewKey: null,
     createdAt: new Date(),
     ...fields,
   }

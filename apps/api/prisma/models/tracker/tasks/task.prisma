@@ -30,20 +30,21 @@ model Task {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  status        Status         @relation(fields: [statusId], references: [id], onDelete: NoAction)
-  creator       User           @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: Restrict)
-  subtasks      Task[]         @relation("Subtasks")
+  project       Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status        Status           @relation(fields: [statusId], references: [id], onDelete: NoAction)
+  creator       User             @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  subtasks      Task[]           @relation("Subtasks")
   events        TaskEvent[]
   comments      TaskComment[]
   timeEntries   TimeEntry[]
   timers        TaskTimer[]
   labels        TaskLabel[]
-  linksFrom     TaskLink[]     @relation("LinksFrom")
-  linksTo       TaskLink[]     @relation("LinksTo")
+  linksFrom     TaskLink[]       @relation("LinksFrom")
+  linksTo       TaskLink[]       @relation("LinksTo")
   notifications Notification[]
   savedItems    SavedItem[]
   watchers      TaskWatcher[]
+  attachments   TaskAttachment[]
 
   @@unique([projectId, number])
   @@index([projectId, rank])
