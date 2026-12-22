@@ -1,12 +1,14 @@
 import { fileTypeFromBuffer } from 'file-type'
 import sharp from 'sharp'
 import {
+  FILE_PURPOSE,
+  FILE_STATUS,
   IMAGE_MIME_TYPES,
   TEXT_MIME_TYPES,
   type FilePurpose,
   type FileRecord,
 } from '@atrium/shared'
-import { toAccountKey, toWorkspaceKey } from '@common/storage'
+import { toAccountKey, toPreviewKey, toWorkspaceKey } from '@common/storage'
 import {
   ENCODED_NAME_RESERVED_PATTERN,
   FALLBACK_NAME_UNSAFE_PATTERN,
@@ -15,6 +17,7 @@ import {
   IMAGE_RESIZE,
   INLINE_DISPOSITION,
   MIME_PARAMETERS_PATTERN,
+  PREVIEW_RESIZE,
 } from './files.constants'
 import type { FileRow } from './files.types'
 
@@ -51,12 +54,34 @@ export async function reencodeImage(
   }
 }
 
+export function hasPreview(purpose: FilePurpose, mime: string): boolean {
+  return purpose === FILE_PURPOSE.ATTACHMENT && isImageMime(mime)
+}
+
+export function toPreviewImage(image: Uint8Array): Promise<Buffer> {
+  return sharp(image).resize(PREVIEW_RESIZE).webp().toBuffer()
+}
+
 export function toPermanentKey(file: FileRow): string {
   const { workspaceId, uploadedById, key } = file
 
   if (workspaceId === null) return toAccountKey(uploadedById, key)
 
   return toWorkspaceKey(workspaceId, key)
+}
+
+export function toObjectKeys(file: FileRow): string[] {
+  const { status, key, previewKey, purpose, mime } = file
+
+  if (status === FILE_STATUS.READY) {
+    return [key, previewKey].filter((stored) => stored !== null)
+  }
+
+  const permanentKey = toPermanentKey(file)
+
+  if (!hasPreview(purpose, mime)) return [key, permanentKey]
+
+  return [key, permanentKey, toPreviewKey(permanentKey)]
 }
 
 export function toLinkSignedAt(now: Date): Date {

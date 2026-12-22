@@ -19,6 +19,10 @@ export function toWorkspaceKey(workspaceId: string, temporaryKey: string): strin
   return `${WORKSPACE_KEY_PREFIX}/${workspaceId}/${toKeyName(temporaryKey)}`
 }
 
+export function toPreviewKey(key: string): string {
+  return `${key}-preview`
+}
+
 export function isObjectUnavailable(error: unknown): boolean {
   return error instanceof Error && UNAVAILABLE_OBJECT_ERRORS.includes(error.name)
 }

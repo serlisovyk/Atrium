@@ -44,6 +44,7 @@ export interface PlacedFile {
   key: string
   mime: string
   size: number
+  previewKey: string | null
 }
 
 export interface ReadyFile extends PlacedFile {

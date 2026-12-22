@@ -75,11 +75,18 @@ export class FilesRepository {
   }
 
   async updateReady(file: ReadyFile): Promise<number> {
-    const { id, claimedAt, key, mime, size } = file
+    const { id, claimedAt, key, mime, size, previewKey } = file
 
     const { count } = await this.prisma.db.file.updateMany({
       where: { id, claimedAt, status: FILE_STATUS.PENDING },
-      data: { key, mime, size, status: FILE_STATUS.READY, claimedAt: null },
+      data: {
+        key,
+        mime,
+        size,
+        previewKey,
+        status: FILE_STATUS.READY,
+        claimedAt: null,
+      },
     })
 
     return count

@@ -24,7 +24,7 @@ import {
 import { StorageService, toTemporaryKey } from '@common/storage'
 import { FileContentService } from './file-content.service'
 import { FilesRepository } from './files.repository'
-import { toFileRecord, toPermanentKey } from './files.utils'
+import { toFileRecord, toObjectKeys } from './files.utils'
 import {
   FILE_CONFIRMATION_LEASE_MS,
   FILE_CONFIRMATION_RUNNING_MESSAGE,
@@ -165,7 +165,7 @@ export class FilesService {
 
     if ('rejection' in content) return this.reject(file, content.rejection)
 
-    const { key, mime, size } = content
+    const { key, mime, size, previewKey } = content
 
     const updated = await this.filesRepository.updateReady({
       id: file.id,
@@ -173,6 +173,7 @@ export class FilesService {
       key,
       mime,
       size,
+      previewKey,
     })
 
     if (updated === 0) return this.answerTaken(file)
@@ -201,8 +202,10 @@ export class FilesService {
 
   private async reject(file: FileRow, rejection: FileRejection): Promise<never> {
     if (rejection !== ERROR_CODE.FILE_NOT_UPLOADED) {
-      await this.storageService.removeObject(file.key)
-      await this.storageService.removeObject(toPermanentKey(file))
+      for (const key of toObjectKeys(file)) {
+        await this.storageService.removeObject(key)
+      }
+
       await this.filesRepository.deleteById(file.id)
     }
 

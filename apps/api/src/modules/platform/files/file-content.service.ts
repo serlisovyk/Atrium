@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { ERROR_CODE } from '@atrium/shared'
-import { StorageService } from '@common/storage'
+import { StorageService, toPreviewKey } from '@common/storage'
 import {
+  hasPreview,
   isImageMime,
   matchesDeclaredType,
   reencodeImage,
   toPermanentKey,
+  toPreviewImage,
 } from './files.utils'
 import { FILE_SIGNATURE_BYTES, IMAGE_OUTPUT_MIME } from './files.constants'
 import type { FileContent, FileRow } from './files.types'
@@ -47,7 +49,25 @@ export class FileContentService {
 
     await this.storageService.putObject(key, image, IMAGE_OUTPUT_MIME)
 
-    return { key, mime: IMAGE_OUTPUT_MIME, size: image.length }
+    const previewKey = await this.placePreview(file, key, image)
+
+    return { key, mime: IMAGE_OUTPUT_MIME, size: image.length, previewKey }
+  }
+
+  private async placePreview(
+    file: FileRow,
+    key: string,
+    image: Uint8Array,
+  ): Promise<string | null> {
+    if (!hasPreview(file.purpose, file.mime)) return null
+
+    const previewKey = toPreviewKey(key)
+
+    const preview = await toPreviewImage(image)
+
+    await this.storageService.putObject(previewKey, preview, IMAGE_OUTPUT_MIME)
+
+    return previewKey
   }
 
   private async placeAsUploaded(file: FileRow, etag: string): Promise<FileContent> {
@@ -74,6 +94,6 @@ export class FileContentService {
 
     if (!isCopied) return { rejection: ERROR_CODE.FILE_NOT_UPLOADED }
 
-    return { key, mime: file.mime, size: file.size }
+    return { key, mime: file.mime, size: file.size, previewKey: null }
   }
 }

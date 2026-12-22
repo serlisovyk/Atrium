@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { StorageService } from '@common/storage'
-import { toPermanentKey } from '../files.utils'
+import { toObjectKeys } from '../files.utils'
 import {
   FILE_CONFIRMATION_LEASE_MS,
   FILE_PENDING_TTL_MS,
@@ -10,7 +10,6 @@ import {
 } from '../files.constants'
 import type { FileRow } from '../files.types'
 import { FileCleanupRepository } from './file-cleanup.repository'
-import { toObjectKeys } from './file-cleanup.utils'
 import {
   ABANDONED_FILES_BATCH_SIZE,
   FILE_OBJECTS_LEFT_MESSAGE,
@@ -56,7 +55,7 @@ export class FileCleanupService {
 
     if (!file) return 0
 
-    await this.storageService.removeObject(file.key)
+    await this.removeEachObject(file)
     await this.fileCleanupRepository.deleteManyByIds([id])
 
     return 1
@@ -185,11 +184,14 @@ export class FileCleanupService {
   }
 
   private async removeBatch(files: FileRow[]): Promise<void> {
-    for (const file of files) {
-      await this.storageService.removeObject(file.key)
-      await this.storageService.removeObject(toPermanentKey(file))
-    }
+    for (const file of files) await this.removeEachObject(file)
 
     await this.fileCleanupRepository.deleteManyByIds(files.map(({ id }) => id))
+  }
+
+  private async removeEachObject(file: FileRow): Promise<void> {
+    for (const key of toObjectKeys(file)) {
+      await this.storageService.removeObject(key)
+    }
   }
 }

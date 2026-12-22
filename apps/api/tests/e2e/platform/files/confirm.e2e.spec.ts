@@ -14,7 +14,7 @@ import {
   toDeclaredFile,
 } from '@tests/support/domain/files'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
-import { createPhotoWithPlace } from '@tests/support/fakes/build-image'
+import { createImage, createPhotoWithPlace } from '@tests/support/fakes/build-image'
 import { fakeStorage } from '@tests/support/fakes/fake-storage'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
@@ -101,6 +101,38 @@ describe('POST /api/v1/workspaces/:slug/files/:id/confirm', () => {
   })
 
   test.each([
+    [1200, 600, 480, 240],
+    [300, 200, 300, 200],
+  ])(
+    'makes a preview of a %i×%i picture, never enlarged',
+    async (width, height, previewWidth, previewHeight) => {
+      const picture = await createImage({ width, height })
+      const { id } = await upload(picture, 'image/png')
+
+      await confirm(id)
+
+      const [confirmedFile] = db.files
+      const preview = await fakeStorage.readObject(confirmedFile?.previewKey ?? '')
+
+      expect(confirmedFile?.previewKey).toBe(`${confirmedFile?.key}-preview`)
+      await expect(sharp(preview?.body).metadata()).resolves.toMatchObject({
+        format: 'webp',
+        width: previewWidth,
+        height: previewHeight,
+      })
+    },
+  )
+
+  test('makes no preview of a document', async () => {
+    const { id } = await upload(PDF_BYTES, 'application/pdf')
+
+    await confirm(id)
+
+    expect(db.files).toEqual([expect.objectContaining({ previewKey: null })])
+    expect(fakeStorage.keys()).toHaveLength(1)
+  })
+
+  test.each([
     ['HTML named an image', HTML_BYTES, 'image/png', 'FILE_TYPE_MISMATCH'],
     ['HTML named a PDF', HTML_BYTES, 'application/pdf', 'FILE_TYPE_MISMATCH'],
     [
@@ -125,6 +157,8 @@ describe('POST /api/v1/workspaces/:slug/files/:id/confirm', () => {
     const { id, key } = await upload(HTML_BYTES, 'application/pdf')
     const permanentKey = `workspaces/${team.teamId}/${key.slice('tmp/'.length)}`
     await fakeStorage.putObject(permanentKey, PDF_BYTES, 'application/pdf')
+    changeFiles({ mime: 'image/png' })
+    await fakeStorage.putObject(`${permanentKey}-preview`, PDF_BYTES, 'image/webp')
 
     await confirm(id)
 

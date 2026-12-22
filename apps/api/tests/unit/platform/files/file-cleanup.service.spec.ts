@@ -90,6 +90,65 @@ describe('FileCleanupService.removeAbandoned', () => {
   })
 })
 
+describe('FileCleanupService and the preview of a picture', () => {
+  const body = new Uint8Array([1])
+
+  async function addPreviewed(fields = {}) {
+    const key = `workspaces/w/${crypto.randomUUID()}`
+    const previewKey = `${key}-preview`
+    const row = addFile({
+      workspaceId: 'w',
+      status: 'ready',
+      mime: 'image/webp',
+      key,
+      previewKey,
+      ...fields,
+    })
+
+    await fakeStorage.putObject(key, body, 'image/webp')
+    await fakeStorage.putObject(previewKey, body, 'image/webp')
+
+    return row
+  }
+
+  test('removes it with a released file', async () => {
+    const { id } = await addPreviewed({ releasedAt: NOW })
+
+    await expect(service.removeReleased(id)).resolves.toBe(1)
+    expect(fakeStorage.keys()).toEqual([])
+  })
+
+  test('removes it with the files of a workspace', async () => {
+    await addPreviewed()
+
+    await expect(service.removeOfWorkspace('w', NOW)).resolves.toBe(1)
+    expect(fakeStorage.keys()).toEqual([])
+  })
+
+  test('removes it with the files nothing uses', async () => {
+    await addPreviewed({ releasedAt: NOW })
+
+    await service.removeOrphaned(NOW)
+
+    expect(fakeStorage.keys()).toEqual([])
+  })
+
+  test('removes the one an interrupted confirmation left', async () => {
+    addFile({
+      workspaceId: 'w',
+      key: 'tmp/left',
+      mime: 'image/png',
+      createdAt: ago(25),
+    })
+    await putBoth('tmp/left', 'workspaces/w/left')
+    await fakeStorage.putObject('workspaces/w/left-preview', body, 'image/webp')
+
+    await service.removeAbandoned(NOW)
+
+    expect(fakeStorage.keys()).toEqual([])
+  })
+})
+
 async function addStored(workspaceId: string | null, fields = {}) {
   const row = addFile({
     workspaceId,

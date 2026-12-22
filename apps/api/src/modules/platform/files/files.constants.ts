@@ -49,6 +49,8 @@ export const ICON_SIDE = 256
 
 export const ATTACHMENT_SIDE_MAX = 4096
 
+export const PREVIEW_SIDE_MAX = 480
+
 export const FILE_UPLOAD_RATE_LIMIT = { limit: 30, ttl: MS_PER_MINUTE }
 
 export const IMAGE_RESIZE = {
@@ -78,6 +80,13 @@ export const IMAGE_RESIZE = {
   },
 } as const
 
+export const PREVIEW_RESIZE = {
+  width: PREVIEW_SIDE_MAX,
+  height: PREVIEW_SIDE_MAX,
+  fit: 'inside',
+  withoutEnlargement: true,
+} as const
+
 export const FILE_SELECT = {
   id: true,
   workspaceId: true,
@@ -88,6 +97,7 @@ export const FILE_SELECT = {
   mime: true,
   size: true,
   status: true,
+  previewKey: true,
   createdAt: true,
 } as const
 
