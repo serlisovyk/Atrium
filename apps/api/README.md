@@ -145,6 +145,8 @@ The tools, by the scope a token needs:
 | `projects:read`    | `list-projects`, `get-project`, `list-project-guests`                    |
 | `projects:write`   | `create-project`, `update-project`, `archive-project`, `restore-project` |
 | `projects:write`   | `add-project-guest`, `remove-project-guest`                              |
+| `projects:read`    | `list-statuses`                                                          |
+| `projects:write`   | `create-status`, `update-status`, `reorder-status`, `delete-status`      |
 | `members:read`     | `list-members`, `list-invites`                                           |
 | `members:write`    | `change-member-role`, `remove-member`, `create-invite`, `revoke-invite`  |
 
