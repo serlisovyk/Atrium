@@ -4,6 +4,8 @@ import {
   createAccountFileRequestSchema,
   createFileUploadResponseSchema,
   createWorkspaceFileRequestSchema,
+  fileLinksRequestSchema,
+  fileLinksResponseSchema,
   fileParamsSchema,
   fileResponseSchema,
   workspaceFileParamsSchema,
@@ -165,5 +167,41 @@ describe('createFileUploadResponseSchema', () => {
     }
 
     expect(createFileUploadResponseSchema.parse(response)).toEqual(response)
+  })
+})
+
+describe('fileLinksRequestSchema', () => {
+  const ids = (count: number) =>
+    Array.from({ length: count }, () => crypto.randomUUID())
+
+  test.each([1, 100])('takes %i ids', (count) => {
+    const result = fileLinksRequestSchema.safeParse({ ids: ids(count) })
+
+    expect(result.success).toBe(true)
+  })
+
+  test.each([
+    ['no ids', {}],
+    ['an empty list', { ids: [] }],
+    ['101 ids', { ids: ids(101) }],
+    ['a value that is not a uuid', { ids: [ID, 'tmp'] }],
+  ])('rejects %s', (_, body) => {
+    expect(fileLinksRequestSchema.safeParse(body).success).toBe(false)
+  })
+})
+
+describe('fileLinksResponseSchema', () => {
+  test('keeps the id, the URL and when it stops, not the key', () => {
+    const link = {
+      id: ID,
+      url: 'http://localhost:8333/atrium/workspaces/w/a?X-Amz-Signature=1',
+      expiresAt: '2026-12-22T12:00:00.000Z',
+    }
+
+    const parsed = fileLinksResponseSchema.parse({
+      links: [{ ...link, key: 'workspaces/w/a' }],
+    })
+
+    expect(parsed).toEqual({ links: [link] })
   })
 })

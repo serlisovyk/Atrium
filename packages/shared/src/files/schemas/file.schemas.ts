@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { workspaceParamsSchema } from '@/workspaces/schemas'
 import {
   ACCOUNT_FILE_PURPOSES,
+  FILE_LINKS_MAX,
   FILE_MIME_MAX_LENGTH,
   FILE_NAME_MAX_LENGTH,
   FILE_NAME_PATTERN,
@@ -78,4 +79,18 @@ export const createFileUploadResponseSchema = z.object({
     url: z.url(),
     fields: z.record(z.string(), z.string()),
   }),
+})
+
+export const fileLinksRequestSchema = z.object({
+  ids: z.array(z.uuid()).min(1).max(FILE_LINKS_MAX),
+})
+
+export const fileLinkSchema = z.object({
+  id: z.uuid(),
+  url: z.url(),
+  expiresAt: z.iso.datetime(),
+})
+
+export const fileLinksResponseSchema = z.object({
+  links: z.array(fileLinkSchema),
 })

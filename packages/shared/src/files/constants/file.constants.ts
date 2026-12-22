@@ -77,3 +77,5 @@ export const FILE_NAME_MAX_LENGTH = 255
 export const FILE_NAME_PATTERN = /^\P{Cc}+$/u
 
 export const FILE_MIME_MAX_LENGTH = 100
+
+export const FILE_LINKS_MAX = 100
