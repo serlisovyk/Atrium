@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { Menu } from './menu'
+import { MenuGroup } from './menu-group'
 import { MenuItem } from './menu-item'
 import { MenuItemRadio } from './menu-item-radio'
 
@@ -116,5 +117,48 @@ describe('Menu', () => {
     expect(
       screen.getByRole('menuitemradio', { name: 'Dark', hidden: true }),
     ).toHaveAttribute('aria-checked', 'false')
+  })
+})
+
+describe('MenuGroup', () => {
+  test('names a group of items by its visible label', () => {
+    render(
+      <Menu label="Appearance" trigger="Appearance">
+        <MenuGroup label="Theme">
+          <MenuItemRadio isChecked onSelect={vi.fn()}>
+            Light
+          </MenuItemRadio>
+        </MenuGroup>
+      </Menu>,
+    )
+
+    const group = screen.getByRole('group', { name: 'Theme', hidden: true })
+
+    expect(
+      within(group).getByRole('menuitemradio', { name: 'Light', hidden: true }),
+    ).toBeChecked()
+    expect(within(group).getByText('Theme')).toBeInTheDocument()
+  })
+
+  test('keeps the arrows moving across the groups', () => {
+    render(
+      <Menu label="Appearance" trigger="Appearance">
+        <MenuGroup label="Language">
+          <MenuItem onSelect={vi.fn()}>First</MenuItem>
+        </MenuGroup>
+        <MenuGroup label="Theme">
+          <MenuItem onSelect={vi.fn()}>Second</MenuItem>
+        </MenuGroup>
+      </Menu>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }))
+    fireEvent.keyDown(screen.getByRole('menu', { hidden: true }), {
+      key: 'ArrowDown',
+    })
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Second', hidden: true }),
+    ).toHaveFocus()
   })
 })

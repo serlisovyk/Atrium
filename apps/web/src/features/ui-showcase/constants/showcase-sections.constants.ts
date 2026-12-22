@@ -81,7 +81,7 @@ export const SHOWCASE_SECTIONS: readonly ShowcaseSectionDefinition[] = [
   },
   {
     id: 'menu',
-    components: ['Menu', 'MenuItem', 'MenuItemRadio'],
+    components: ['Menu', 'MenuGroup', 'MenuItem', 'MenuItemRadio'],
     Section: MenuSection,
   },
   { id: 'popover-chip', components: ['PopoverChip'], Section: PopoverChipSection },

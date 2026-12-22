@@ -21,6 +21,7 @@ export {
   LineChart,
   LoadError,
   Menu,
+  MenuGroup,
   MenuItem,
   MenuItemRadio,
   MultiSelectField,
