@@ -161,3 +161,31 @@ export function useSetSprintsEnabledMutation(slug: string, key: string) {
 
   return { setSprintsEnabled, isPending, isError }
 }
+
+export function useSetProjectIconMutation(slug: string, key: string) {
+  const {
+    mutate: setPicture,
+    isPending,
+    error,
+    reset,
+  } = useMutation({
+    mutationFn: (fileId: string) => projectsService.setIcon(slug, key, fileId),
+    meta: { invalidates: [API_QUERY_KEYS.projects(slug)] },
+  })
+
+  return { setPicture, isPending, error, reset }
+}
+
+export function useRemoveProjectIconMutation(slug: string, key: string) {
+  const {
+    mutate: removePicture,
+    isPending,
+    isError,
+    reset,
+  } = useMutation({
+    mutationFn: () => projectsService.removeIcon(slug, key),
+    meta: { invalidates: [API_QUERY_KEYS.projects(slug)] },
+  })
+
+  return { removePicture, isPending, isError, reset }
+}

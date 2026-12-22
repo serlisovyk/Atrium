@@ -82,6 +82,10 @@ class ApiRoutes {
     return `${this.WORKSPACES}/${encodeURIComponent(slug)}`
   }
 
+  workspaceIcon(slug: string) {
+    return `${this.workspace(slug)}/icon`
+  }
+
   transfer(slug: string) {
     return `${this.workspace(slug)}/transfer`
   }
@@ -120,6 +124,10 @@ class ApiRoutes {
 
   restoreProject(slug: string, key: string) {
     return `${this.project(slug, key)}/restore`
+  }
+
+  projectIcon(slug: string, key: string) {
+    return `${this.project(slug, key)}/icon`
   }
 
   projectMembers(slug: string, key: string) {

@@ -7,13 +7,14 @@ import {
   type Workspace,
   type WorkspaceRole,
 } from '@atrium/shared'
+import { answerUpload } from '@shared/testing/answer-upload'
 import { errorResponse } from '@shared/testing/error-response'
 import { MEMBERS } from '@features/members/testing'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
-import { SECOND_WORKSPACE, WORKSPACE } from './workspace.fixture'
+import { ICON_URL, SECOND_WORKSPACE, WORKSPACE } from './workspace.fixture'
 
 const WORKSPACE_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/([^/]+)(?:\/(members|transfer))?$/
+  /^\/api\/v1\/workspaces\/([^/]+)(?:\/(members|transfer|icon))?$/
 
 const WORKSPACES_PATH = '/api/v1/workspaces'
 
@@ -60,7 +61,9 @@ export function stubWorkspaceSettingsApi(
 
     const match = WORKSPACE_PATH_PATTERN.exec(pathname)
 
-    if (!match) return Response.json({}, { status: 401 })
+    if (!match) {
+      return answerUpload(request) ?? Response.json({}, { status: 401 })
+    }
 
     const [, encodedSlug = '', child] = match
     const slug = decodeURIComponent(encodedSlug)
@@ -69,6 +72,17 @@ export function stubWorkspaceSettingsApi(
     if (!workspace) return errorResponse(404, 'NOT_FOUND')
 
     if (child === 'members') return Response.json({ members })
+
+    if (child === 'icon') {
+      const iconUrl = request.method === 'PUT' ? ICON_URL : null
+      const updatedWorkspace = { ...workspace, iconUrl }
+
+      replaceWorkspace(slug, updatedWorkspace)
+
+      if (!iconUrl) return new Response(null, { status: 204 })
+
+      return Response.json({ workspace: updatedWorkspace })
+    }
 
     const body: unknown =
       request.method === 'GET' ? undefined : await request.clone().json()

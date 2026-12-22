@@ -1,0 +1,18 @@
+.placeholder {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar-size-lg);
+  height: var(--avatar-size-lg);
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-sunken);
+
+  & > svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}

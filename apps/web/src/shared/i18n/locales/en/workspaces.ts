@@ -2,6 +2,9 @@ import type { LocaleShape } from '../../types'
 import type { workspaces as ukWorkspaces } from '../uk/workspaces'
 
 export const workspaces = {
+  icon: {
+    removeDescription: 'The building icon comes back instead of the picture.',
+  },
   lost: 'You are no longer in this workspace',
   switcher: {
     label: 'Workspaces',

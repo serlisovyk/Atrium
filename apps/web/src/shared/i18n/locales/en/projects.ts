@@ -2,6 +2,9 @@ import type { LocaleShape } from '../../types'
 import type { projects as ukProjects } from '../uk/projects'
 
 export const projects = {
+  icon: {
+    removeDescription: 'The key of the project comes back instead of the picture.',
+  },
   title: 'Projects',
   lost: 'You no longer have access to this project',
   presence: 'Now in the project: {{names}}',

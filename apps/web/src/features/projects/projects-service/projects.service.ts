@@ -46,6 +46,16 @@ class ProjectsService extends BaseService {
     })
   }
 
+  setIcon(slug: string, key: string, fileId: string) {
+    return this.put(API_ROUTES.projectIcon(slug, key), projectResponseSchema, {
+      fileId,
+    })
+  }
+
+  removeIcon(slug: string, key: string) {
+    return this.delete(API_ROUTES.projectIcon(slug, key), emptyResponseSchema)
+  }
+
   listGuests(slug: string, key: string) {
     return this.get(API_ROUTES.projectGuests(slug, key), projectGuestsResponseSchema)
   }

@@ -1,5 +1,7 @@
 import type { Workspace } from '@atrium/shared'
 
+export const ICON_URL = 'http://storage.test/atrium/icons/new.webp'
+
 export const WORKSPACE: Workspace = {
   id: '0b8f6f6e-6a0a-4a53-9a43-3f1d4b6c7a01',
   name: 'Ada Lab',

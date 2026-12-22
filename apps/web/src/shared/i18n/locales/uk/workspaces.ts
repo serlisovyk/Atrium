@@ -1,4 +1,7 @@
 export const workspaces = {
+  icon: {
+    removeDescription: 'Замість картинки знову буде значок будівлі.',
+  },
   lost: 'Вас більше немає в цьому просторі',
   switcher: {
     label: 'Простори',

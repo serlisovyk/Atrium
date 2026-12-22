@@ -25,6 +25,16 @@ class WorkspacesService extends BaseService {
     return this.patch(API_ROUTES.workspace(slug), workspaceResponseSchema, request)
   }
 
+  setIcon(slug: string, fileId: string) {
+    return this.put(API_ROUTES.workspaceIcon(slug), workspaceResponseSchema, {
+      fileId,
+    })
+  }
+
+  removeIcon(slug: string) {
+    return this.delete(API_ROUTES.workspaceIcon(slug), emptyResponseSchema)
+  }
+
   remove(slug: string, request: DeleteWorkspaceRequest) {
     return this.delete(API_ROUTES.workspace(slug), emptyResponseSchema, {
       data: request,

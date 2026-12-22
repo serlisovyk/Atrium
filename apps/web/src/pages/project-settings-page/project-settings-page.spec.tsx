@@ -109,7 +109,7 @@ describe('ProjectSettingsPage', () => {
       ).toBeVisible()
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
       expect(getMenuLabels()).toEqual(MENU_LABELS)
-      expect(getCardTitles()).toEqual(['Загальне'])
+      expect(getCardTitles()).toEqual(['Загальне', 'Іконка'])
       expect(screen.getByLabelText(NAME_LABEL)).toHaveValue('Website')
       expect(screen.getByLabelText(DESCRIPTION_LABEL)).toHaveValue(
         'The public site and its blog',
@@ -133,7 +133,9 @@ describe('ProjectSettingsPage', () => {
       expect(
         await screen.findByRole('heading', { level: 2, name: title }),
       ).toBeVisible()
-      expect(getCardTitles()).toEqual([title])
+      expect(getCardTitles()).toEqual(
+        section === 'general' ? [title, 'Іконка'] : [title],
+      )
       expect(screen.getByRole('link', { name: title })).toHaveAttribute(
         'aria-current',
         'page',
@@ -244,7 +246,7 @@ describe('ProjectSettingsPage', () => {
     ])('titles the tab by the section for %s', async (_name, url, title) => {
       await renderSettings('owner', url)
 
-      await screen.findByRole('heading', { level: 2 })
+      await screen.findAllByRole('heading', { level: 2 })
 
       await waitFor(() => expect(document.title).toBe(title))
     })

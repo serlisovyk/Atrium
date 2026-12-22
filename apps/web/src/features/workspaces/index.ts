@@ -4,6 +4,7 @@ export {
   DeleteWorkspaceSection,
   WorkspaceDetailsSection,
   WorkspaceEditorGuard,
+  WorkspaceIconSection,
   WorkspaceLayer,
   WorkspaceManagerGuard,
   WorkspaceManagerOnly,

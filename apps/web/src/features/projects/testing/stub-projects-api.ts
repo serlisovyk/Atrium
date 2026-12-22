@@ -10,14 +10,15 @@ import {
   type ProjectGuest,
   type Workspace,
 } from '@atrium/shared'
+import { answerUpload } from '@shared/testing/answer-upload'
 import { errorResponse } from '@shared/testing/error-response'
 import { stubFetchHandler } from '@shared/testing/stub-fetch-handler'
 import { MEMBERS, toProjectMember } from '@features/members/testing'
-import { WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
+import { ICON_URL, WORKSPACE, answerWorkspaces } from '@features/workspaces/testing'
 import { PROJECT, SAMPLE_PROJECT, SECOND_PROJECT } from './project.fixture'
 
 const PROJECTS_PATH_PATTERN =
-  /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+)(?:\/(archive|restore|guests)(?:\/([^/]+))?)?)?$/
+  /^\/api\/v1\/workspaces\/[^/]+\/projects(?:\/([^/]+)(?:\/(archive|restore|guests|icon)(?:\/([^/]+))?)?)?$/
 
 const MEMBERS_PATH_PATTERN = /^\/api\/v1\/workspaces\/[^/]+\/members$/
 
@@ -99,7 +100,9 @@ export function stubProjectsApi(
 
     if (!match) {
       return (
-        answerWorkspaces(request, [workspace]) ?? Response.json({}, { status: 401 })
+        answerWorkspaces(request, [workspace]) ??
+        answerUpload(request) ??
+        Response.json({}, { status: 401 })
       )
     }
 
@@ -234,6 +237,21 @@ export function stubProjectsApi(
 
     if (request.method === 'GET') {
       return Response.json({ project: { ...project, isSaved: isSaved(project) } })
+    }
+
+    if (action === 'icon') {
+      if (project.archivedAt !== null) {
+        return errorResponse(409, 'PROJECT_ARCHIVED')
+      }
+
+      const iconUrl = request.method === 'PUT' ? ICON_URL : null
+      const changed = { ...project, iconUrl }
+
+      replaceProject(changed)
+
+      if (!iconUrl) return new Response(null, { status: 204 })
+
+      return Response.json({ project: { ...changed, isSaved: false } })
     }
 
     if (request.method === 'DELETE') {

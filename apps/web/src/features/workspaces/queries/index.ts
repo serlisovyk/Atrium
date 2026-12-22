@@ -2,6 +2,8 @@ export {
   useCreateWorkspaceMutation,
   useDeleteWorkspaceMutation,
   useOpenedWorkspaceQuery,
+  useRemoveWorkspaceIconMutation,
+  useSetWorkspaceIconMutation,
   useUpdateWorkspaceMutation,
   useWorkspaceQuery,
   useWorkspacesQuery,

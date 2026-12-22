@@ -7,6 +7,12 @@ export const upload = {
     drop: 'Виберіть картинку або перетягніть її сюди',
     limits: 'PNG, JPEG або WebP, до {{size}} МБ',
   },
+  icon: {
+    title: 'Іконка',
+    changeLabel: 'Змінити іконку',
+    removeLabel: 'Прибрати іконку',
+    removeTitle: 'Прибрати іконку?',
+  },
   errors: {
     type: 'Цей тип файлу не підходить',
     size: 'Файл завеликий: можна до {{size}} МБ',

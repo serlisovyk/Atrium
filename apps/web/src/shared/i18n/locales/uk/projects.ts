@@ -1,4 +1,7 @@
 export const projects = {
+  icon: {
+    removeDescription: 'Замість картинки знову буде ключ проєкту.',
+  },
   title: 'Проєкти',
   lost: 'Ви більше не маєте доступу до цього проєкту',
   presence: 'Зараз у проєкті: {{names}}',

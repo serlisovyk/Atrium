@@ -10,7 +10,9 @@ export {
   useProjectQuery,
   useProjectsQuery,
   useRemoveProjectGuestMutation,
+  useRemoveProjectIconMutation,
   useRestoreProjectMutation,
+  useSetProjectIconMutation,
   useSetSprintsEnabledMutation,
   useUpdateProjectMutation,
 } from './projects.queries'
