@@ -11,6 +11,7 @@ index is `README.md`.
 | `src/modules/tracker/projects/time-report/` | time report by sprint and by period; owner services only         |
 | `src/modules/tracker/projects/guests/`      | guests of a project, MCP tools                                   |
 | `src/modules/tracker/projects/sample/`      | a filled project made through the tracker services               |
+| `src/modules/tracker/projects/icon/`        | the icon of a project: endpoints, release on a deletion          |
 | `src/modules/tracker/statuses/`             | statuses, MCP tools; `StatusesRemovalService` deletes one        |
 | `src/modules/tracker/labels/`               | labels of a project, MCP tool                                    |
 | `src/modules/tracker/sprints/`              | sprints: CRUD, MCP tool; services for lifecycle and name lookup  |

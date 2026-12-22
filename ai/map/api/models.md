@@ -28,6 +28,6 @@ Each model has one owner, each module one repository; other modules go through i
 | `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)                 |
 | `taskWatcher`                       | `tasks/watchers`                  |                                                                      |
 | `taskLink`                          | `tasks/links`                     | `tasks/linking`: the routes and the rules                            |
-| `file`                              | `platform/files` (and `cleanup`)  | nested selects of the avatar of a person                             |
+| `file`                              | `platform/files` (and `cleanup`)  | nested selects of avatars and of icons                               |
 | `timeEntry`                         | `tracker/time-entries`            | `TasksReadService`, `analytics`, `time-report`: the sums.            |
 | `taskTimer`                         | `tracker/task-timers`             |                                                                      |

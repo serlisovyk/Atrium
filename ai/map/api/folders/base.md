@@ -29,6 +29,7 @@ index is `README.md`.
 | `src/modules/platform/files/`       | uploads, links; `cleanup/` of objects, `removal/` queue `file-removal`        |
 | `platform/files/assignment/`        | takes a confirmed file for an owner, releases the replaced one                |
 | `platform/files/avatars/`           | `AvatarUrlsService`: the link of the avatar of a person in an answer          |
+| `platform/files/icons/`             | `IconUrlsService`: the link of the icon of a workspace or a project           |
 | `src/modules/activity/`             | `notifications/` (`queue/`, `preferences/`, `reminders/`), `saved/`           |
 | `prisma/`                           | `schema.prisma`, `models/` (a file per model), `migrations/`                  |
 | `tests/`                            | `e2e/`, `integration/`, `unit/`, helpers in `support/`                        |
