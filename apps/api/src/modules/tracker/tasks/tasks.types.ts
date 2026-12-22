@@ -1,5 +1,7 @@
+import type { z } from 'zod'
 import type { Task, TaskPriority } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
+import type { getTaskToolSchema, listTasksToolSchema } from './tasks.schema'
 import type {
   RANKED_TASK_SELECT,
   SUBTASK_LINK_SELECT,
@@ -15,6 +17,10 @@ import type {
   TASK_SPRINT_SELECT,
   TASK_PARENT_SELECT,
 } from './tasks.constants'
+
+export type ListTasksToolInput = z.infer<typeof listTasksToolSchema>
+
+export type GetTaskToolInput = z.infer<typeof getTaskToolSchema>
 
 export type TaskRow = Prisma.TaskGetPayload<SelectQuery<typeof TASK_SELECT>>
 

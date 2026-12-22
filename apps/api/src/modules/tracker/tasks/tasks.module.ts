@@ -9,13 +9,14 @@ import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TimeEntriesModule } from '@modules/tracker/time-entries'
 import { TasksController } from './tasks.controller'
+import { TasksMcp } from './tasks.mcp'
 import { TasksEditConflictService } from './tasks-edit-conflict.service'
 import { TasksMoveService } from './tasks-move.service'
 import { TasksReadService } from './tasks-read.service'
 import { TasksRelationsService } from './tasks-relations.service'
 import { TasksService } from './tasks.service'
 import { TasksRepository } from './tasks.repository'
-import { BoardController, BoardService } from './board'
+import { BoardController, BoardMcp, BoardService } from './board'
 import { TaskCascadeModule } from './cascade'
 import { TaskHistoryModule } from './history'
 import { TaskLinkingController, TaskLinkingService } from './linking'
@@ -65,6 +66,8 @@ import { TaskWatchingController, TaskWatchingService } from './watching'
     TaskTrashRepository,
     TaskTrashService,
     TaskWatchingService,
+    TasksMcp,
+    BoardMcp,
   ],
   exports: [TasksService, TasksReadService, TaskReportsService],
 })

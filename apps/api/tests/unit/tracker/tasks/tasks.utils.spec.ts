@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
+import { TASK_KEY_PATTERN } from '@atrium/shared'
 import {
+  normalizeTaskKey,
   parseTaskKey,
   toSpentByTask,
   toTaskKey,
@@ -16,6 +18,22 @@ describe('parseTaskKey', () => {
   test('splits the key of a task into the project key and the number', () => {
     expect(parseTaskKey('WEB-12')).toEqual({ projectKey: PROJECT_KEY, number: 12 })
   })
+})
+
+describe('normalizeTaskKey', () => {
+  test.each(['WEB-12', 'web-12', '  Web-12  ', 'WEB - 12'])(
+    'reads %j as the key of the task',
+    (reference) => {
+      expect(normalizeTaskKey(reference)).toBe('WEB-12')
+    },
+  )
+
+  test.each(['WEB 12', 'WEB-', '12', 'WE B-12'])(
+    'does not make a key of %j',
+    (reference) => {
+      expect(normalizeTaskKey(reference)).not.toMatch(TASK_KEY_PATTERN)
+    },
+  )
 })
 
 describe('toSpentByTask', () => {

@@ -23,6 +23,7 @@ import {
   TASK_REF_SELECT,
   TASK_SELECT,
   TASK_RANK_DESC_ORDER,
+  TASK_TIE_BREAK,
   TASK_ID_SELECT,
   TASK_SPRINT_SELECT,
   TASK_PARENT_SELECT,
@@ -243,6 +244,15 @@ export class TasksRepository {
         project: toVisibleProjectsWhere(context, userId),
       },
       select: TASK_REF_SELECT,
+    })
+  }
+
+  selectSubtasks(parentId: string, limit: number): Promise<TaskRow[]> {
+    return this.prisma.db.task.findMany({
+      where: { parentId, ...ACTIVE_TASK },
+      select: TASK_SELECT,
+      orderBy: TASK_TIE_BREAK,
+      take: limit,
     })
   }
 

@@ -1,5 +1,6 @@
 import { TASK_KEY_SEPARATOR, type Task, type TaskWithWatch } from '@atrium/shared'
 import { toDateOnly, toLabelIds } from '@shared/utils'
+import { TASK_KEY_SPACING_PATTERN } from './tasks.constants'
 import type {
   SubtaskLinkRow,
   SubtaskProgress,
@@ -51,6 +52,17 @@ export function parseTaskKey(taskKey: string): TaskKeyParts {
   const [projectKey = '', number = ''] = taskKey.split(TASK_KEY_SEPARATOR)
 
   return { projectKey, number: Number(number) }
+}
+
+export function normalizeTaskKey(reference: string): string {
+  return reference
+    .trim()
+    .toUpperCase()
+    .replace(TASK_KEY_SPACING_PATTERN, TASK_KEY_SEPARATOR)
+}
+
+export function toTaskSummary<Item extends Task>(task: Item) {
+  return { ...task, description: undefined }
 }
 
 export function toSpentByTask(

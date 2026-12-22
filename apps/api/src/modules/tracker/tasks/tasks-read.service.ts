@@ -13,7 +13,7 @@ import type { WorkspaceContext } from '@modules/workspaces/access'
 import { TASK_NOT_FOUND_MESSAGE } from '@shared/constants'
 import { TasksRepository } from './tasks.repository'
 import { parseTaskKey, toSpentByTask, toTask, toTaskWithWatch } from './tasks.utils'
-import { NO_SPENT, NO_SUBTASKS } from './tasks.constants'
+import { NO_SPENT, NO_SUBTASKS, SUBTASKS_LISTED_MAX } from './tasks.constants'
 import type {
   SubtaskProgress,
   TaskSpent,
@@ -101,6 +101,15 @@ export class TasksReadService {
       task: this.toWatched(task, savedIds, watchStates),
       links,
     }
+  }
+
+  async findSubtasks(key: string, parentId: string): Promise<Task[]> {
+    const rows = await this.tasksRepository.selectSubtasks(
+      parentId,
+      SUBTASKS_LISTED_MAX,
+    )
+
+    return this.presentTasks(key, rows)
   }
 
   async findByKey(

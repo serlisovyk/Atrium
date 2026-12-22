@@ -26,7 +26,19 @@ export const SUBTASK_POINTS_MESSAGE = 'A subtask has no points of its own'
 
 export const NO_OPEN_STATUS_MESSAGE = 'The project has no open status for a new task'
 
+export const WRONG_TASK_KEY_MESSAGE =
+  'A task is named by the key of its project and its number, such as WEB-12'
+
+export const DEADLINE_NEEDS_TODAY_MESSAGE =
+  'The overdue and thisWeek deadlines need today, the date as YYYY-MM-DD'
+
 export const TASK_RANK_MAX_LENGTH = 24
+
+export const FIRST_PAGE = 1
+
+export const SUBTASKS_LISTED_MAX = 100
+
+export const TASK_KEY_SPACING_PATTERN = /\s*-\s*/
 
 export const BOARD_CLOSED_DAYS = 14
 
