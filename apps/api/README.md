@@ -242,10 +242,10 @@ schedule, the last result and the last error of each job in the web app and can 
 | `deadline-reminders`       | At 06:00 UTC tells the assignee `task_due_soon` (due date tomorrow, by the UTC date) and `task_overdue` (due date passed); once per due date, never for a closed task, the trash, an archived project or a task without an assignee |
 | `trash-purge`              | Deletes for good the tasks that have been in the trash for more than 30 days, with their subtasks, in batches of 500; one log line gives the total                                                                                  |
 | `remove-abandoned-uploads` | Nightly removes the uploads that were not confirmed within a day: their objects in the storage and their rows, in batches of 100                                                                                                    |
-| `remove-orphaned-files`    | Nightly removes the objects and the rows of the files whose workspace no longer exists                                                                                                                                              |
+| `remove-orphaned-files`    | Nightly removes the files nothing uses: of a deleted workspace, replaced or removed avatars, and confirmed avatars never set within two days                                                                                        |
 
-The `file-removal` queue removes the objects and rows of the files of a deleted workspace, queued
-after the deletion; `remove-orphaned-files` finds what a lost or failed job left.
+The `file-removal` queue removes the objects and rows of the files of a deleted workspace and of a
+replaced or removed avatar; `remove-orphaned-files` finds what a lost or failed job left.
 
 The `notify` queue turns assignments, status changes, comments, mentions in comments, added guests
 and accepted invites into notifications, pushed to the open tab as `notification:created`. A user

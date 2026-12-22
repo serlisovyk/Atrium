@@ -13,6 +13,9 @@ feature with files adds a purpose there, never a second way of uploading.
   content is not proven.
 - A key is built by the server, never holds the name of the client's file, and a `ready` object is
   never overwritten. An answer holds a file id, never a key or a ready URL.
+- A feature takes a file through `files/assignment`, inside a transaction: own, confirmed, of its
+  purpose, under a lock of the row. A replaced file is released and never taken again.
+- An answer carries `avatarUrl` only beside a person it already shows; MCP results carry none.
 - An object is found by its row: the row is removed only after the object, and `files` has no
   foreign key, so a deletion of an owner cannot take the row away in silence.
 - A file is read by id together with its uploader and its workspace; another one's is `404`, and a

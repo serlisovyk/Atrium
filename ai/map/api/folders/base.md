@@ -27,6 +27,8 @@ index is `README.md`.
 | `src/modules/platform/realtime/`    | the Socket.IO gateway, `RealtimeService`, `listeners/`, presence              |
 | `src/modules/platform/maintenance/` | queue `maintenance`: worker, schedule, `MaintenanceService`                   |
 | `src/modules/platform/files/`       | uploads, links; `cleanup/` of objects, `removal/` queue `file-removal`        |
+| `platform/files/assignment/`        | takes a confirmed file for an owner, releases the replaced one                |
+| `platform/files/avatars/`           | `AvatarUrlsService`: the link of the avatar of a person in an answer          |
 | `src/modules/activity/`             | `notifications/` (`queue/`, `preferences/`, `reminders/`), `saved/`           |
 | `prisma/`                           | `schema.prisma`, `models/` (a file per model), `migrations/`                  |
 | `tests/`                            | `e2e/`, `integration/`, `unit/`, helpers in `support/`                        |
