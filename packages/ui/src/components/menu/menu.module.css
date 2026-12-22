@@ -2,8 +2,10 @@
   position: fixed;
   inset: auto;
   min-width: var(--menu-min-width);
+  max-height: calc(100dvh - var(--header-height));
   margin: 0;
   padding: var(--space-2);
+  overflow-y: auto;
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   color: var(--color-text);
