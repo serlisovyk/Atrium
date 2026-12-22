@@ -2,11 +2,14 @@ import { Test } from '@nestjs/testing'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { FileCleanupService } from '@modules/platform/files/cleanup'
 import { FileCleanupRepository } from '@modules/platform/files/cleanup/file-cleanup.repository'
+import { WorkspaceAccessService } from '@modules/workspaces/access'
+import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
 import { PrismaService } from '@common/prisma'
 import { StorageService } from '@common/storage'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { fakeStorage } from '@tests/support/fakes/fake-storage'
 import { addFile } from '@tests/support/seed/files'
+import { addWorkspace } from '@tests/support/seed/workspaces'
 
 const NOW = new Date('2026-12-22T03:00:00.000Z')
 
@@ -24,6 +27,8 @@ beforeEach(async () => {
     providers: [
       FileCleanupService,
       FileCleanupRepository,
+      WorkspaceAccessService,
+      WorkspaceAccessRepository,
       { provide: PrismaService, useValue: fakePrisma },
       { provide: StorageService, useValue: fakeStorage },
     ],
@@ -80,5 +85,90 @@ describe('FileCleanupService.removeAbandoned', () => {
 
     await expect(service.removeAbandoned(NOW)).resolves.toBe(250)
     expect(db.files).toEqual([])
+  })
+})
+
+async function addStored(workspaceId: string | null, fields = {}) {
+  const row = addFile({
+    workspaceId,
+    status: 'ready',
+    key: `workspaces/${workspaceId}/${crypto.randomUUID()}`,
+    ...fields,
+  })
+
+  await fakeStorage.putObject(row.key, new Uint8Array([1]), 'text/plain')
+
+  return row
+}
+
+describe('FileCleanupService.removeOfWorkspace', () => {
+  test('removes the ready and pending files of that workspace only', async () => {
+    await addStored('w')
+    addFile({ workspaceId: 'w', key: 'tmp/pending' })
+    await putBoth('tmp/pending', 'workspaces/w/pending')
+    const other = await addStored('other')
+    const account = await addStored(null, { key: 'users/u/a' })
+
+    await expect(service.removeOfWorkspace('w', NOW)).resolves.toBe(2)
+
+    expect(db.files).toEqual([other, account])
+    expect(fakeStorage.keys()).toEqual([other.key, account.key])
+  })
+
+  test('keeps a file that is being confirmed for the sweep', async () => {
+    const claimed = await addStored('w', {
+      status: 'pending',
+      key: 'tmp/claimed',
+      claimedAt: new Date(NOW.getTime() - 1000),
+    })
+
+    await expect(service.removeOfWorkspace('w', NOW)).resolves.toBe(0)
+    expect(db.files).toEqual([claimed])
+    expect(fakeStorage.keys()).toEqual(['tmp/claimed'])
+  })
+
+  test('removes more than one batch', async () => {
+    await Promise.all(Array.from({ length: 1200 }, () => addStored('w')))
+
+    await expect(service.removeOfWorkspace('w', NOW)).resolves.toBe(1200)
+    expect(db.files).toEqual([])
+    expect(fakeStorage.keys()).toEqual([])
+  })
+
+  test('keeps the row of an object the storage did not remove, and fails', async () => {
+    const stuck = await addStored('w')
+    await addStored('w')
+    fakeStorage.failRemovalOf(stuck.key)
+
+    await expect(service.removeOfWorkspace('w', NOW)).rejects.toThrow(
+      'Objects of files were not removed: 1',
+    )
+    expect(db.files).toEqual([stuck])
+    expect(fakeStorage.keys()).toEqual([stuck.key])
+  })
+})
+
+describe('FileCleanupService.removeOrphaned', () => {
+  test('removes the files of the workspaces that no longer exist', async () => {
+    const { id } = addWorkspace('team')
+    const kept = await addStored(id)
+    const account = await addStored(null, { key: 'users/u/a' })
+    await addStored('gone')
+    await addStored('gone-too')
+
+    await expect(service.removeOrphaned(NOW)).resolves.toBe(2)
+    expect(db.files).toEqual([kept, account])
+    expect(fakeStorage.keys()).toEqual([kept.key, account.key])
+  })
+
+  test('cleans the other workspaces when an object of one is stuck', async () => {
+    const stuck = await addStored('gone')
+    await addStored('gone-too')
+    fakeStorage.failRemovalOf(stuck.key)
+
+    await expect(service.removeOrphaned(NOW)).rejects.toThrow(
+      'Objects of files were not removed: 1',
+    )
+    expect(db.files).toEqual([stuck])
   })
 })

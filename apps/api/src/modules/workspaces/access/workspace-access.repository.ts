@@ -84,6 +84,15 @@ export class WorkspaceAccessRepository {
     return viewers.map(({ userId }) => userId)
   }
 
+  async selectWorkspaceIds(ids: string[]): Promise<string[]> {
+    const workspaces = await this.prisma.db.workspace.findMany({
+      where: { id: { in: ids } },
+      select: { id: true },
+    })
+
+    return workspaces.map(({ id }) => id)
+  }
+
   selectViewingMemberships(
     userIds: readonly string[],
     workspaceIds: readonly string[],

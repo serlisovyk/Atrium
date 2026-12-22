@@ -62,6 +62,10 @@ export class WorkspaceAccessService {
     return this.workspaceAccessRepository.existsFullMembership(userId, workspaceId)
   }
 
+  findExistingIds(workspaceIds: string[]): Promise<string[]> {
+    return this.workspaceAccessRepository.selectWorkspaceIds(workspaceIds)
+  }
+
   findEditorIds(workspaceId: string): Promise<string[]> {
     return this.workspaceAccessRepository.selectEditorIds(workspaceId)
   }

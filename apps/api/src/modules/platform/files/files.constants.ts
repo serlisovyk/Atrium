@@ -95,3 +95,5 @@ export const FILE_LINK_SELECT = {
   name: true,
   mime: true,
 } as const
+
+export const FILE_BY_ID_ORDER = [{ id: 'asc' }] as const

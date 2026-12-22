@@ -5,9 +5,10 @@ import { FileContentService } from './file-content.service'
 import { FileLinksService } from './file-links.service'
 import { FilesService } from './files.service'
 import { FilesRepository } from './files.repository'
+import { FileRemovalModule } from './removal'
 
 @Module({
-  imports: [ThrottlerModule],
+  imports: [ThrottlerModule, FileRemovalModule],
   controllers: [FilesController],
   providers: [FilesRepository, FileContentService, FileLinksService, FilesService],
 })

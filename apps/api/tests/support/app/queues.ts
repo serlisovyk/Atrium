@@ -4,6 +4,8 @@ import type { TestingModuleBuilder } from '@nestjs/testing'
 import { vi } from 'vitest'
 import { NOTIFY_QUEUE } from '@modules/activity/notifications/notifications.constants'
 import { NotificationsProcessor } from '@modules/activity/notifications/queue'
+import { FILE_REMOVAL_QUEUE } from '@modules/platform/files/removal/file-removal.constants'
+import { FileRemovalProcessor } from '@modules/platform/files/removal/file-removal.processor'
 import { MAINTENANCE_QUEUE } from '@modules/platform/maintenance/maintenance.constants'
 import { MaintenanceProcessor } from '@modules/platform/maintenance/maintenance.processor'
 
@@ -40,6 +42,10 @@ export function withoutQueues(builder: TestingModuleBuilder): TestingModuleBuild
     .overrideProvider(getQueueToken(MAINTENANCE_QUEUE))
     .useValue(createFakeQueue())
     .overrideProvider(MaintenanceProcessor)
+    .useValue({})
+    .overrideProvider(getQueueToken(FILE_REMOVAL_QUEUE))
+    .useValue(createFakeQueue(FILE_REMOVAL_QUEUE))
+    .overrideProvider(FileRemovalProcessor)
     .useValue({})
     .overrideProvider(getQueueToken(NOTIFY_QUEUE))
     .useValue(createFakeQueue(NOTIFY_QUEUE))
