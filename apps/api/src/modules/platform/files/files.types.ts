@@ -64,3 +64,5 @@ export interface AssignableLookup {
   uploadedById: string
   workspaceId?: string
 }
+
+export type ToFileUrl = (file: LinkableFile | null) => string | null

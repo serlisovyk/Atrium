@@ -9,7 +9,7 @@ import {
   FILE_LINK_CACHE_CONTROL,
   FILE_LINK_EXPIRES_SECONDS,
 } from './files.constants'
-import type { LinkableFile } from './files.types'
+import type { LinkableFile, ToFileUrl } from './files.types'
 
 @Injectable()
 export class FileLinksService {
@@ -27,6 +27,20 @@ export class FileLinksService {
     const links = await this.createLinks(files)
 
     return { links }
+  }
+
+  async createUrlLookup(
+    files: readonly (LinkableFile | null)[],
+  ): Promise<ToFileUrl> {
+    const present = files.filter((file) => file !== null)
+
+    const distinct = new Map(present.map((file) => [file.id, file]))
+
+    const links = await this.createLinks([...distinct.values()])
+
+    const urls = new Map(links.map(({ id, url }) => [id, url]))
+
+    return (file) => (file ? (urls.get(file.id) ?? null) : null)
   }
 
   createLinks(files: LinkableFile[]): Promise<FileLink[]> {

@@ -6,8 +6,8 @@ export const NO_AVATARS_PROVIDERS = [
   {
     provide: FileLinksService,
     useValue: {
-      createLinks: (files: AvatarFile[]) =>
-        Promise.resolve(files.map(({ id }) => ({ id, url: id }))),
+      createUrlLookup: () =>
+        Promise.resolve((file: AvatarFile | null) => file?.id ?? null),
     },
   },
 ]
