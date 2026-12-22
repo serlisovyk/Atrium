@@ -1,31 +1,18 @@
 import { Globe } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Menu, MenuItemRadio } from '@atrium/ui'
-import { getCurrentLanguage, LANGUAGES } from '@shared/i18n'
-import { useSetLanguage } from '../../hooks'
+import { Menu } from '@atrium/ui'
+import { LanguageOptions } from '../language-options'
 import { MenuTrigger } from '../menu-trigger'
 
 export function LanguageMenu() {
-  const { t, i18n } = useTranslation()
-
-  const setLanguage = useSetLanguage()
-
-  const currentLanguage = getCurrentLanguage(i18n.language)
+  const { t } = useTranslation()
 
   return (
     <Menu
       label={t('preferences.language.label')}
       trigger={<MenuTrigger icon={Globe} label={t('preferences.language.label')} />}
     >
-      {LANGUAGES.map((language) => (
-        <MenuItemRadio
-          key={language}
-          isChecked={currentLanguage === language}
-          onSelect={() => setLanguage(language)}
-        >
-          {t(`preferences.language.${language}`)}
-        </MenuItemRadio>
-      ))}
+      <LanguageOptions />
     </Menu>
   )
 }

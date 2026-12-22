@@ -2,7 +2,7 @@ Atrium can be used from the keyboard, and the interface follows the system setti
 
 ## Accessibility settings
 
-The "Accessibility" button in the header (also on the sign-in and registration pages) opens a window with the same settings as the "Accessibility" section of the account's "General" page:
+The "Accessibility" button in the header (also on the sign-in and registration pages; in the header of a narrow screen it is an item of the "Language and appearance" menu) opens a window with the same settings as the "Accessibility" section of the account's "General" page:
 
 - text size: "Standard" (100%), "Large" (112%) or "Extra large" (125%);
 - "High contrast": darker text and clearer borders;
@@ -30,7 +30,7 @@ Moving a card on the board is announced step by step: which card was picked up, 
 
 ## Theme and language
 
-The theme (light, dark or system, which follows the setting of your OS) and the language (Ukrainian or English) are chosen in the menus in the header.
+The theme (light, dark or system, which follows the setting of your OS) and the language (Ukrainian or English) are chosen in the menus in the header. On a narrow screen it is one menu, "Language and appearance".
 
 ## High contrast
 

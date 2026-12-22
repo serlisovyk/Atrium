@@ -4,6 +4,7 @@ export type { Theme } from './types'
 export {
   AccessibilityButton,
   LanguageMenu,
+  PreferencesMenu,
   PreferencesSection,
   ThemeMenu,
 } from './components'

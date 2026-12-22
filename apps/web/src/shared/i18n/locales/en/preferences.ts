@@ -2,6 +2,9 @@ import type { LocaleShape } from '../../types'
 import type { preferences as ukPreferences } from '../uk/preferences'
 
 export const preferences = {
+  menu: {
+    label: 'Language and appearance',
+  },
   theme: {
     label: 'Theme',
     system: 'System',

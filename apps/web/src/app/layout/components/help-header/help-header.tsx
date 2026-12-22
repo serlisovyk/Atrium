@@ -1,16 +1,14 @@
 import type { HeaderProps } from '@app/types'
-import { AccessibilityButton, LanguageMenu, ThemeMenu } from '@features/preferences'
 import { HeaderActions } from '../header-actions'
 import { HeaderFrame } from '../header-frame'
+import { HeaderPreferences } from '../header-preferences'
 import { HelpSessionLink } from '../help-session-link'
 
 export function HelpHeader(props: HeaderProps) {
   return (
     <HeaderFrame {...props}>
       <HeaderActions>
-        <LanguageMenu />
-        <ThemeMenu />
-        <AccessibilityButton />
+        <HeaderPreferences />
         <HelpSessionLink />
       </HeaderActions>
     </HeaderFrame>

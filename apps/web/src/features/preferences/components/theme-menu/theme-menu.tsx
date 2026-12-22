@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { Menu, MenuItemRadio } from '@atrium/ui'
-import { THEME_ICONS, THEMES } from '../../constants'
+import { Menu } from '@atrium/ui'
+import { THEME_ICONS } from '../../constants'
+import { useTheme } from '../../hooks'
 import { MenuTrigger } from '../menu-trigger'
-import { useSetTheme, useTheme } from '../../hooks'
+import { ThemeOptions } from '../theme-options'
 
 export function ThemeMenu() {
   const { t } = useTranslation()
 
   const theme = useTheme()
-  const setTheme = useSetTheme()
 
   return (
     <Menu
@@ -20,15 +20,7 @@ export function ThemeMenu() {
         />
       }
     >
-      {THEMES.map((item) => (
-        <MenuItemRadio
-          key={item}
-          isChecked={theme === item}
-          onSelect={() => setTheme(item)}
-        >
-          {t(`preferences.theme.${item}`)}
-        </MenuItemRadio>
-      ))}
+      <ThemeOptions />
     </Menu>
   )
 }

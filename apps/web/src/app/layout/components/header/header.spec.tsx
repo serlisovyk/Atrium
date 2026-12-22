@@ -42,6 +42,7 @@ function stubApi(workspaces: Workspace[] = [WORKSPACE, SECOND_WORKSPACE]) {
 
 describe('Header', () => {
   test('holds the menu button, the workspace, language, theme and accessibility controls and the user link', async () => {
+    stubMatchMedia(true)
     stubApi()
 
     await renderWithRouter(
@@ -69,6 +70,7 @@ describe('Header', () => {
   })
 
   test('holds a link to the help before the language menu', async () => {
+    stubMatchMedia(true)
     stubApi()
 
     await renderWithRouter(<Header />)
@@ -83,6 +85,7 @@ describe('Header', () => {
   })
 
   test('shows the lost connection before the language and theme buttons, and only while it is lost', async () => {
+    stubMatchMedia(true)
     stubApi()
 
     await renderWithRouter(<Header />)
@@ -110,7 +113,38 @@ describe('Header', () => {
     await renderWithRouter(<Header />)
 
     expect(screen.queryByRole('button', { name: 'Меню' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Мова та вигляд' }),
+    ).toBeInTheDocument()
+  })
+
+  test('gathers the language, the theme and the accessibility in one menu below the desktop width', async () => {
+    stubApi()
+
+    await renderWithRouter(<Header />)
+
+    expect(
+      screen.getByRole('button', { name: 'Мова та вигляд' }),
+    ).toBeInTheDocument()
+
+    for (const name of ['Мова', 'Тема', 'Доступність']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    }
+  })
+
+  test('swaps the menu for the separate buttons when the window reaches the desktop width', async () => {
+    const media = stubMatchMedia(false)
+
+    stubApi()
+
+    await renderWithRouter(<Header />)
+
+    act(() => media.emitChange(true))
+
+    expect(screen.getByRole('button', { name: 'Тема' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Мова та вигляд' }),
+    ).not.toBeInTheDocument()
   })
 
   describe('search button', () => {

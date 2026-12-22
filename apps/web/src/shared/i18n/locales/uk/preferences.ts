@@ -1,4 +1,7 @@
 export const preferences = {
+  menu: {
+    label: 'Мова та вигляд',
+  },
   theme: {
     label: 'Тема',
     system: 'Системна',

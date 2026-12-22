@@ -190,7 +190,9 @@ describe('HelpLayout', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Сторінку не знайдено' }),
     ).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Мова' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Мова та вигляд' }),
+    ).toBeInTheDocument()
   })
 
   test('titles the tab of an unknown section as not found', async () => {
