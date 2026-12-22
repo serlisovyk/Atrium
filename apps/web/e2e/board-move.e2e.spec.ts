@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
+import { expectNoBlockingViolations } from './support/check-a11y'
 import { BOARD_NAMES, seedBoard } from './support/seed-board'
 import type { Credentials } from './support/seed-board'
 
@@ -60,6 +61,7 @@ test('a card moved by one member lands in the new column of another member witho
   await expect(
     ownerPage.getByRole('group', { name: `Зараз у проєкті: ${BOARD_NAMES.member}` }),
   ).toBeVisible()
+  await expectNoBlockingViolations(ownerPage)
 
   const card = column(ownerPage, from).getByRole('link', { name: task })
   const target = column(ownerPage, to)
@@ -97,6 +99,11 @@ test('a card moved by one member lands in the new column of another member witho
   await expect(
     column(ownerPage, from).getByRole('link', { name: task }),
   ).toBeHidden()
+
+  await column(ownerPage, to).getByRole('link', { name: task }).click()
+
+  await expect(ownerPage.getByRole('dialog').getByLabel('Назва')).toHaveValue(task)
+  await expectNoBlockingViolations(ownerPage)
 
   await Promise.all([ownerPage.context().close(), memberPage.context().close()])
 })

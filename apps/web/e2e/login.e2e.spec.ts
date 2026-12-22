@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { expectNoBlockingViolations } from './support/check-a11y'
 
 test('a registered user signs in, stays signed in after a reload and logs out', async ({
   page,
@@ -17,6 +18,7 @@ test('a registered user signs in, stays signed in after a reload and logs out', 
 
   await page.goto('/login')
   await expect(page.getByRole('heading', { level: 1, name: 'Вхід' })).toBeVisible()
+  await expectNoBlockingViolations(page)
 
   await page.getByLabel('Електронна пошта').fill(email)
   await page.getByLabel('Пароль', { exact: true }).fill(password)

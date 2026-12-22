@@ -34,7 +34,7 @@ export function WatchTaskButton({ task, projectKey }: WatchTaskButtonProps) {
         strokeWidth={ICON_STROKE_WIDTH}
         aria-hidden="true"
       />
-      <span className={styles.text}>{action}</span>
+      <span className={styles.text}>{action}</span>{' '}
       {watcherCount > 0 && (
         <span className={styles.count} aria-hidden="true">
           {watcherCount}

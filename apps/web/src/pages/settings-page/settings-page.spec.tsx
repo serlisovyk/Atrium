@@ -108,7 +108,7 @@ describe('SettingsPage', () => {
       slug: 'ada-lab',
     })
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Простори' })).toHaveTextContent(
+      expect(screen.getByRole('button', { name: /^Простори/ })).toHaveTextContent(
         'Ada Research',
       )
     })

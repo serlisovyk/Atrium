@@ -207,9 +207,10 @@ describe('Header', () => {
 
       await renderRoute('/workspaces/study-group')
 
-      const trigger = screen.getByRole('button', { name: 'Простори' })
+      const trigger = screen.getByRole('button', { name: /^Простори/ })
 
       expect(await within(trigger).findByText('Study Group')).toBeInTheDocument()
+      expect(trigger).toHaveAccessibleName('Простори: Study Group')
       expect(
         screen.getByRole('menuitemradio', { name: 'Study Group', hidden: true }),
       ).toHaveAttribute('aria-checked', 'true')
@@ -231,7 +232,7 @@ describe('Header', () => {
       )
 
       expect(
-        await within(screen.getByRole('button', { name: 'Простори' })).findByText(
+        await within(screen.getByRole('button', { name: /^Простори/ })).findByText(
           'Study Group',
         ),
       ).toBeInTheDocument()
@@ -274,7 +275,7 @@ describe('Header', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Створити' }))
 
       expect(
-        await within(screen.getByRole('button', { name: 'Простори' })).findByText(
+        await within(screen.getByRole('button', { name: /^Простори/ })).findByText(
           'Нова',
         ),
       ).toBeInTheDocument()

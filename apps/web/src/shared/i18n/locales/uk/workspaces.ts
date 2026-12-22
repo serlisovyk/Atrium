@@ -2,6 +2,7 @@ export const workspaces = {
   lost: 'Вас більше немає в цьому просторі',
   switcher: {
     label: 'Простори',
+    current: 'Простори: {{name}}',
     create: 'Створити простір',
   },
   summary: {

@@ -5,6 +5,7 @@ export const workspaces = {
   lost: 'You are no longer in this workspace',
   switcher: {
     label: 'Workspaces',
+    current: 'Workspaces: {{name}}',
     create: 'Create workspace',
   },
   summary: {

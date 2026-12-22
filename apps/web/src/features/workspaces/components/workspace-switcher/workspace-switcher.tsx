@@ -17,10 +17,14 @@ export function WorkspaceSwitcher() {
     closeCreate,
   } = useWorkspaceSwitcher()
 
+  const label = currentWorkspace
+    ? t('workspaces.switcher.current', { name: currentWorkspace.name })
+    : t('workspaces.switcher.label')
+
   return (
     <>
       <Menu
-        label={t('workspaces.switcher.label')}
+        label={label}
         trigger={
           <>
             <Building2
