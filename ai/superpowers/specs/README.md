@@ -279,3 +279,5 @@ the spec of the feature you change.
   and remove members, list, create and revoke invites: scopes, roles, errors.
 - [Web: task edit conflict](2026-12-22-my-701-web-task-edit-conflict.md): MY-701, the warning, its
   two actions and what stands still meanwhile.
+- [MCP tools of statuses](2026-12-22-my-548-mcp-status-tools.md): MY-548, the MCP tools of the
+  statuses of a project, chosen by name, scopes and errors.
