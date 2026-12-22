@@ -1,4 +1,6 @@
+import type { z } from 'zod'
 import type { Prisma, SelectQuery } from '@common/prisma'
+import type { projectGuestToolSchema } from './project-guests.schema'
 import type { PROJECT_GUEST_SELECT } from './project-guests.constants'
 
 export type ProjectGuestRow = Prisma.ProjectGuestGetPayload<
@@ -19,3 +21,5 @@ export interface ProjectGuestRemovedPayload {
   userId: string
   resyncProjectIds: string[]
 }
+
+export type ProjectGuestToolInput = z.infer<typeof projectGuestToolSchema>

@@ -13,7 +13,11 @@ import { ProjectsSetupService } from './projects-setup.service'
 import { ProjectsService } from './projects.service'
 import { ProjectsRepository } from './projects.repository'
 import { ProjectAccessModule } from './access'
-import { ProjectGuestsController, ProjectGuestsService } from './guests'
+import {
+  ProjectGuestsController,
+  ProjectGuestsMcp,
+  ProjectGuestsService,
+} from './guests'
 
 @Module({
   imports: [
@@ -34,6 +38,7 @@ import { ProjectGuestsController, ProjectGuestsService } from './guests'
     ProjectsSetupService,
     ProjectGuestsService,
     ProjectsMcp,
+    ProjectGuestsMcp,
   ],
   exports: [ProjectsService, ProjectGuestsService],
 })

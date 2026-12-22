@@ -6,5 +6,5 @@ export {
   TEXT_SIZES,
   THEMES,
 } from './constants'
-export { nameSchema, textSizeSchema } from './schemas'
+export { emailSchema, nameSchema, textSizeSchema } from './schemas'
 export type { Language, TextSize, User } from './types'

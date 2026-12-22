@@ -25,6 +25,10 @@ export class WorkspaceAccessService {
     return this.workspaceAccessRepository.selectMembership(userId, workspaceId)
   }
 
+  findMemberIdByEmail(workspaceId: string, email: string): Promise<string | null> {
+    return this.workspaceAccessRepository.selectUserIdByEmail(workspaceId, email)
+  }
+
   findContext(userId: string, slug: string): Promise<WorkspaceContext | null> {
     return this.workspaceAccessRepository.selectContextBySlug(userId, slug)
   }

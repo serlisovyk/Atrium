@@ -560,6 +560,7 @@ export {
   DEFAULT_LANGUAGE,
   DEFAULT_TEXT_SIZE,
   DEFAULT_THEME,
+  emailSchema,
   LANGUAGES,
   nameSchema,
   textSizeSchema,

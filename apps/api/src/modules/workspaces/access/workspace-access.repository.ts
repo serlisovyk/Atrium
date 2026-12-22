@@ -37,6 +37,18 @@ export class WorkspaceAccessRepository {
     })
   }
 
+  async selectUserIdByEmail(
+    workspaceId: string,
+    email: string,
+  ): Promise<string | null> {
+    const membership = await this.prisma.db.membership.findFirst({
+      where: { workspaceId, user: { email } },
+      select: { userId: true },
+    })
+
+    return membership?.userId ?? null
+  }
+
   async existsFullMembership(userId: string, workspaceId: string): Promise<boolean> {
     const count = await this.prisma.db.membership.count({
       where: { userId, workspaceId, role: { not: WORKSPACE_ROLE.GUEST } },
