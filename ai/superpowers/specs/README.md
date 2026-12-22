@@ -174,3 +174,4 @@ of the feature you change.
 - [Task edit conflict](2026-12-21-my-698-api-task-edit-conflict.md): MY-698, `expectedUpdatedAt` on the task update, `409 TASK_EDIT_CONFLICT` with the current task in `details.task`, no write on a conflict.
 - [MCP endpoint](2026-12-21-my-544-api-mcp-endpoint.md): MY-544, `POST /api/v1/mcp` with a personal token, `401` and `403`, the tools `get-my-account` and `update-my-settings`, what never goes through MCP.
 - [MCP tools of workspaces](2026-12-22-my-545-mcp-workspace-tools.md): MY-545, list, read, create and change a workspace and read its audit log through MCP, scopes and errors.
+- [MCP project tools](2026-12-22-my-547-mcp-project-tools.md): MY-547, the MCP tools of projects and their guests: scopes, roles, errors, the guest chosen by email.

@@ -312,3 +312,4 @@ only the plan of the feature you change.
 - [Process: coverage thresholds](2026-12-21-my-695-coverage-thresholds.md): MY-695, a threshold per package one point below the measured coverage, enforced by `verify:full` and CI, the steps.
 - [API: MCP endpoint](2026-12-21-my-544-api-mcp-endpoint.md): MY-544, `@nestjs/mcp` on NestJS 11, the library's auth gate with our verifier, `@Public()` past the JWT guard, the account tools, the steps.
 - [API: MCP tools of workspaces](2026-12-22-my-545-mcp-workspace-tools.md): MY-545, five tools over the existing services, the roles of the REST routes, no `actorId`, the steps.
+- [API: MCP project tools](2026-12-22-my-547-mcp-project-tools.md): MY-547, nine tools over the project services, the email lookup in the workspace access service, the steps.
