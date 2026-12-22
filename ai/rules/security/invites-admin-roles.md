@@ -40,10 +40,9 @@
   added to (`project_guests`): the list and the open filter by it in the one `where` of
   `ProjectAccessService`, and any other project is the same `404` as a missing one. Only a guest can
   be added; a promotion, leaving and removal delete the rows, a demotion starts with none.
-- Who may change or remove whom is one pure function (`canChangeRole`, `canRemove` of
-  `modules/workspaces/members`, over `MANAGEABLE_ROLES` of `@atrium/shared`, which invite links use
-  too): nobody touches the owner or an equal role, nobody is given `owner`, so a workspace always
-  has exactly one owner.
+- Who may change or remove whom is one pure function (`canChangeMemberRole`, `canRemoveMember` of
+  `@atrium/shared`, over its `MANAGEABLE_ROLES`, which invite links use too): nobody touches the
+  owner or an equal role, nobody is given `owner`, so a workspace always has exactly one owner.
 - A role is read from the membership of the auth context on the server; the web app hides what a
   role cannot do, but the API is what enforces it.
 - The detailed access model for documents is decided with their phase; do not invent it ahead of the
