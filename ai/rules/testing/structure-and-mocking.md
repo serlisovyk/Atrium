@@ -96,6 +96,7 @@
   no `flushdb`, no key pattern of another test) and never a fixed port or a counter shared between
   files. A spec that makes an app on another Redis database passes its own URL; the adapter channel
   carries the database number, so apps of two databases never meet.
+- An e2e app gets `fakeStorage` instead of `StorageService`, so `pnpm test` needs no storage.
 - The integration workers share one bucket of the storage: a test builds its keys with the key
   builders and touches only its own.
 - Keep a mock small and explicit.

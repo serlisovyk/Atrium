@@ -177,3 +177,5 @@ The records in force, by theme.
 - [A task edit conflict is checked by `updatedAt`](2026-12-21-task-edit-conflict-by-updated-at.md):
   optional `expectedUpdatedAt`, one conditional write, `409 TASK_EDIT_CONFLICT` with the current
   task.
+- [An upload is confirmed by the API, one flow for every file](2026-12-22-uploads-are-confirmed-by-the-api.md):
+  presigned POST to `tmp/`, a checked and processed object under the permanent key.

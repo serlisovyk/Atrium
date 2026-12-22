@@ -113,10 +113,10 @@ https) and `TRUST_PROXY=1` for one proxy, so the rate limits see the client addr
 `X-Forwarded-For`. `$connection_upgrade` is the usual nginx `map` of `$http_upgrade`.
 
 For AWS S3 leave `S3_ENDPOINT` empty, set `S3_FORCE_PATH_STYLE=false` and give the key of
-`S3_ACCESS_KEY_ID` the rights to put, get and delete the objects of the bucket, and to list it (a
-missing object otherwise answers as denied). The bucket is private and set up by hand: a CORS rule
-for `GET` and `POST` from the web origin, and a lifecycle rule that expires the prefix `tmp/` after
-one day.
+`S3_ACCESS_KEY_ID` the rights to put, get and delete the objects of the bucket, and `s3:ListBucket`
+on the bucket: without it S3 answers `403` instead of `404` for a missing object, and a confirmation
+without an upload becomes a `500`. The bucket is private and set up by hand: a CORS rule for `GET`
+and `POST` from the web origin, and a lifecycle rule that expires the prefix `tmp/` after one day.
 
 ## 🤖 MCP
 
@@ -235,12 +235,13 @@ the API still starts and the worker connects when Redis is back. BullMQ keeps it
 prefix `atrium` (`atrium-test` in tests) on the same `REDIS_URL`. The server admin sees the
 schedule, the last result and the last error of each job in the web app and can run one on demand.
 
-| Job                     | What it does                                                                                                                                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cleanup-expired`       | Deletes the expired refresh tokens; the invites 30 days after they expired or were revoked; the password reset links that expired or were used at once (the audit log keeps the history). One log line gives the count per table    |
-| `stop-forgotten-timers` | Stops a time-tracking timer that has run for more than 12 hours; its time entry is exactly 12 hours from the start                                                                                                                  |
-| `deadline-reminders`    | At 06:00 UTC tells the assignee `task_due_soon` (due date tomorrow, by the UTC date) and `task_overdue` (due date passed); once per due date, never for a closed task, the trash, an archived project or a task without an assignee |
-| `trash-purge`           | Deletes for good the tasks that have been in the trash for more than 30 days, with their subtasks, in batches of 500; one log line gives the total                                                                                  |
+| Job                        | What it does                                                                                                                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cleanup-expired`          | Deletes the expired refresh tokens; the invites 30 days after they expired or were revoked; the password reset links that expired or were used at once (the audit log keeps the history). One log line gives the count per table    |
+| `stop-forgotten-timers`    | Stops a time-tracking timer that has run for more than 12 hours; its time entry is exactly 12 hours from the start                                                                                                                  |
+| `deadline-reminders`       | At 06:00 UTC tells the assignee `task_due_soon` (due date tomorrow, by the UTC date) and `task_overdue` (due date passed); once per due date, never for a closed task, the trash, an archived project or a task without an assignee |
+| `trash-purge`              | Deletes for good the tasks that have been in the trash for more than 30 days, with their subtasks, in batches of 500; one log line gives the total                                                                                  |
+| `remove-abandoned-uploads` | Nightly removes the uploads that were not confirmed within a day: their objects in the storage and their rows, in batches of 100                                                                                                    |
 
 The `notify` queue turns assignments, status changes, comments, mentions in comments, added guests
 and accepted invites into notifications, pushed to the open tab as `notification:created`. A user

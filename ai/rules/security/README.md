@@ -12,3 +12,4 @@ decision `socket-io-with-redis-adapter`.
   admin, workspace and project roles.
 - [Security: auth, secrets, logs and input](auth-and-input.md): tokens and sessions, secrets, logs,
   input and origin, the dependency audit, code and secret scanning, what is proposed.
+- [Security: file uploads](file-uploads.md): types, images, keys and rows of uploaded files.

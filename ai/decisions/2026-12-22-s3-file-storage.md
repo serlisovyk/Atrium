@@ -11,7 +11,7 @@ a disk of one server ties the API to that machine.
 
 - Every file lives in an S3-compatible storage, AWS S3 in production; there is no second place.
 - The browser uploads straight to the storage by a presigned URL, and the server checks the file in
-  any case _(not implemented)_.
+  any case (`uploads-are-confirmed-by-the-api`).
 - The database and texts hold a key or a file id, never a ready URL, so a CDN can come later without
   rewriting data. Keys are immutable: a uuid in the name, an object is never overwritten.
 - Unconfirmed files are `tmp/<uuid>`, expired by a lifecycle rule after a day; permanent ones live

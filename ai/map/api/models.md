@@ -1,7 +1,7 @@
 # Map: API, models
 
 The model files lie in `apps/api/prisma/models/` by owner: `identity/`, `workspaces/`, `tracker/`,
-`tracker/tasks/`; the shared `auditEvent`, `notification` and `savedItem` in the root.
+`tracker/tasks/`; the shared `auditEvent`, `file`, `notification` and `savedItem` in the root.
 
 Each model has one owner, each module one repository; other modules go through its service
 (`ai/rules/architecture/`, Data access):
@@ -28,5 +28,6 @@ Each model has one owner, each module one repository; other modules go through i
 | `taskEvent`, `taskComment`          | `tasks/history`, `tasks/comments` | `search` (`taskComment`, own repository, reads only)                 |
 | `taskWatcher`                       | `tasks/watchers`                  |                                                                      |
 | `taskLink`                          | `tasks/links`                     | `tasks/linking`: the routes and the rules                            |
+| `file`                              | `platform/files` (and `cleanup`)  |                                                                      |
 | `timeEntry`                         | `tracker/time-entries`            | `TasksReadService`, `analytics`, `time-report`: the sums.            |
 | `taskTimer`                         | `tracker/task-timers`             |                                                                      |
