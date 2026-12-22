@@ -291,3 +291,5 @@ the spec of the feature you change.
   endpoint of links, what a link serves, the removal of a deleted workspace's files.
 - [A subtask stays in the sprint of its parent](2026-12-22-my-811-api-subtask-sprint.md): MY-811,
   `null` for a subtask, restoring one, completing a sprint.
+- [Avatar of an account in the API](2026-12-22-my-554-api-account-avatar.md): MY-554, setting and
+  removing it, where `avatarUrl` is answered, the errors, the sweep.

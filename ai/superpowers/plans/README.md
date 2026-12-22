@@ -565,3 +565,5 @@ Read only the plan of the feature you change.
   lint, axe in the Playwright scenarios, the steps.
 - [A subtask stays in the sprint of its parent](2026-12-22-my-811-api-subtask-sprint.md): MY-811,
   `null` refused for a subtask, restore and sprint completion keep the sprint, the steps.
+- [Avatar of an account in the API](2026-12-22-my-554-api-account-avatar.md): MY-554, the column,
+  the two endpoints, `avatarUrl` in every answer, the removal and the sweep, the steps.
