@@ -46,7 +46,7 @@ export function AvatarSettings({ user }: AvatarSettingsProps) {
   return (
     <PictureSettings
       target={AVATAR_UPLOAD_TARGET}
-      picture={<Avatar id={id} name={name} src={avatarUrl} />}
+      picture={<Avatar id={id} name={name} src={avatarUrl} size="lg" />}
       details={<p className={styles.email}>{email}</p>}
       hasPicture={avatarUrl !== null}
       canChange

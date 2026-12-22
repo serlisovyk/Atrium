@@ -90,6 +90,17 @@ function chooseFile(file = PICTURE) {
 }
 
 describe('AvatarSettings', () => {
+  test('shows the picture larger than beside a name', async () => {
+    stubAccountApi()
+
+    await renderProfile()
+
+    expect(screen.getByRole('img', { name: 'Ada' })).toHaveAttribute(
+      'data-size',
+      'lg',
+    )
+  })
+
   test('offers no removal to a person without a picture', async () => {
     stubAccountApi()
 
