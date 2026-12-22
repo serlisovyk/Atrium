@@ -19,6 +19,10 @@ updates:
             version-update:semver-minor,
             version-update:semver-major,
           ]
+      - dependency-name: '@nestjs/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
     groups:
       nestjs:
         patterns:
