@@ -9,6 +9,13 @@ describe('API_QUERY_KEYS', () => {
     expect(API_QUERY_KEYS.ACCESS_TOKENS).toEqual(['access-tokens'])
   })
 
+  test('holds the prefix of everything under any workspace', () => {
+    expect(API_QUERY_KEYS.WORKSPACE_DATA).toEqual(['workspace'])
+    expect(API_QUERY_KEYS.workspace('ada-lab').slice(0, 1)).toEqual(
+      API_QUERY_KEYS.WORKSPACE_DATA,
+    )
+  })
+
   test('builds the keys of a workspace from its slug', () => {
     expect(API_QUERY_KEYS.workspace('ada-lab')).toEqual(['workspace', 'ada-lab'])
     expect(API_QUERY_KEYS.members('ada-lab')).toEqual([

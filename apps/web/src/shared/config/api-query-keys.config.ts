@@ -10,6 +10,7 @@ class ApiQueryKeys {
   readonly ACCOUNT_AUDIT = ['account-audit']
 
   readonly WORKSPACES = ['workspaces']
+  readonly WORKSPACE_DATA = ['workspace']
 
   readonly NOTIFICATIONS = ['notifications']
   readonly NOTIFICATIONS_UNREAD_COUNT = [...this.NOTIFICATIONS, 'unread-count']
@@ -36,7 +37,7 @@ class ApiQueryKeys {
   }
 
   workspace(slug: string) {
-    return ['workspace', slug]
+    return [...this.WORKSPACE_DATA, slug]
   }
 
   members(slug: string) {

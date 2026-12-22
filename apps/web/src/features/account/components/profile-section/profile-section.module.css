@@ -9,16 +9,3 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
 }
-
-.identity {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  min-width: 0;
-}
-
-.email {
-  min-width: 0;
-  color: var(--color-text-muted);
-  overflow-wrap: anywhere;
-}

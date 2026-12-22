@@ -1,7 +1,8 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Avatar, LoadError, Spinner } from '@atrium/ui'
+import { LoadError, Spinner } from '@atrium/ui'
 import { useAccountQuery } from '../../queries'
+import { AvatarSettings } from '../avatar-settings'
 import { ProfileForm } from '../profile-form'
 import styles from './profile-section.module.css'
 
@@ -20,10 +21,7 @@ export function ProfileSection() {
       {isPending && <Spinner label={t('account.loading')} />}
       {user && (
         <>
-          <div className={styles.identity}>
-            <Avatar id={user.id} name={user.name} />
-            <p className={styles.email}>{user.email}</p>
-          </div>
+          <AvatarSettings user={user} />
           <ProfileForm name={user.name} />
         </>
       )}

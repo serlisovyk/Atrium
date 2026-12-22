@@ -15,6 +15,14 @@ class AccountService extends BaseService {
     return this.patch(API_ROUTES.ACCOUNT, accountResponseSchema, request)
   }
 
+  setAvatar(fileId: string) {
+    return this.put(API_ROUTES.AVATAR, accountResponseSchema, { fileId })
+  }
+
+  removeAvatar() {
+    return this.delete(API_ROUTES.AVATAR, emptyResponseSchema)
+  }
+
   changePassword(request: ChangePasswordRequest) {
     return this.post(API_ROUTES.PASSWORD, emptyResponseSchema, request)
   }
