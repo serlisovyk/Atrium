@@ -20,8 +20,7 @@ Accessibility rested on attention alone: an icon button without a name passed re
   - options of a listbox have no focus and no keys of their own: the input holds both;
   - a menu and a segmented switch move the focus among their items, the container takes none;
   - the sidebar and the notification panel close on a delegated click of a link;
-  - the task description focuses its textarea because the person asked to edit it;
-  - the date trigger keeps `aria-invalid`, which its styles and the field rules read.
+  - the task description focuses its textarea because the person asked to edit it.
 - **The rendered page** is checked by axe (`@axe-core/playwright`) inside the Playwright scenarios,
   in both colour schemes. Only `serious` and `critical` violations fail.
 - An exemption from axe is one rule on one element, with its reason in the helper.

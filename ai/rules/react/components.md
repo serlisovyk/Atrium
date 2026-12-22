@@ -59,7 +59,8 @@
   text repeats it (voice control users say what they see).
 - The lint (`jsx-a11y-x`) takes text, an expression, `aria-label`, `aria-labelledby` or a `text`
   prop for a name, never a child component alone (an icon). A rule that does not fit a pattern is
-  set in `eslint.config.js` by file, never by a comment (decision `automatic-accessibility-checks`).
+  set in `eslint.config.js` by file, never by a comment (decision
+  `accessibility-checked-by-lint-and-axe`).
 - A field with an error is marked `aria-invalid` and linked to its message through
   `aria-describedby`; an inline form error is announced (`role="alert"`).
 - A disclosure control exposes `aria-expanded` and `aria-controls`. A modal is opened with
