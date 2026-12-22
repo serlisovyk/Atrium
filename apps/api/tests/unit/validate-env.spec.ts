@@ -6,6 +6,8 @@ const { DATABASE_URL, REDIS_URL, WEB_URL, JWT_ACCESS_SECRET } = TEST_ENV
 
 const VARIABLES = Object.keys(TEST_ENV)
 
+const VARIABLES_EMPTY_WHEN_OFF = ['ADMIN_EMAILS', 'S3_ENDPOINT']
+
 function withEnv(overrides: Record<string, string>): Record<string, string> {
   return { ...TEST_ENV, ...overrides }
 }
@@ -31,6 +33,14 @@ describe('validateEnv', () => {
       redis: { url: REDIS_URL },
       queue: { prefix: 'atrium-test' },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmails: [] },
+      storage: {
+        endpoint: TEST_ENV.S3_ENDPOINT,
+        region: TEST_ENV.S3_REGION,
+        bucket: TEST_ENV.S3_BUCKET,
+        accessKeyId: TEST_ENV.S3_ACCESS_KEY_ID,
+        secretAccessKey: TEST_ENV.S3_SECRET_ACCESS_KEY,
+        forcePathStyle: true,
+      },
     })
   })
 
@@ -40,7 +50,7 @@ describe('validateEnv', () => {
     )
   })
 
-  test.each(VARIABLES.filter((name) => name !== 'ADMIN_EMAILS'))(
+  test.each(VARIABLES.filter((name) => !VARIABLES_EMPTY_WHEN_OFF.includes(name)))(
     'rejects an empty %s and names it',
     (name) => {
       expect(() => validateEnv(withEnv({ [name]: '' }))).toThrow(
@@ -51,7 +61,7 @@ describe('validateEnv', () => {
 
   test('names every missing variable at once', () => {
     expect(() => validateEnv({})).toThrow(
-      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAILS/,
+      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAILS[\s\S]*S3_ENDPOINT[\s\S]*S3_REGION[\s\S]*S3_BUCKET[\s\S]*S3_ACCESS_KEY_ID[\s\S]*S3_SECRET_ACCESS_KEY[\s\S]*S3_FORCE_PATH_STYLE/,
     )
   })
 
@@ -75,6 +85,38 @@ describe('validateEnv', () => {
     const env = validateEnv(withEnv({ HOME: '/home/atrium' }))
 
     expect(env).not.toHaveProperty('HOME')
+  })
+
+  test('takes an empty S3_ENDPOINT as the storage of AWS', () => {
+    const env = validateEnv(withEnv({ S3_ENDPOINT: '' }))
+
+    expect(env.storage.endpoint).toBe('')
+  })
+
+  test('addresses the bucket by the host name when S3_FORCE_PATH_STYLE is false', () => {
+    const env = validateEnv(withEnv({ S3_FORCE_PATH_STYLE: 'false' }))
+
+    expect(env.storage.forcePathStyle).toBe(false)
+  })
+
+  test.each([
+    ['S3_ENDPOINT', 'localhost:8333'],
+    ['S3_FORCE_PATH_STYLE', 'yes'],
+  ])('rejects a malformed %s', (name, value) => {
+    expect(() => validateEnv(withEnv({ [name]: value }))).toThrow(
+      new RegExp(`  - ${name}: `),
+    )
+  })
+
+  test('keeps the values of the storage credentials out of the message', () => {
+    const source = withEnv({
+      S3_ACCESS_KEY_ID: 'very-secret-key-id',
+      S3_SECRET_ACCESS_KEY: 'very-secret-value',
+      S3_ENDPOINT: 'very-secret-value',
+    })
+
+    expect(() => validateEnv(source)).toThrow(/S3_ENDPOINT/)
+    expect(() => validateEnv(source)).not.toThrow(/very-secret/)
   })
 
   test('rejects an unknown NODE_ENV', () => {

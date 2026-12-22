@@ -29,6 +29,56 @@ services:
       timeout: 5s
       retries: 10
 
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    environment:
+      AWS_ACCESS_KEY_ID: atrium
+      AWS_SECRET_ACCESS_KEY: atrium-secret
+      S3_BUCKET: atrium
+    ports:
+      - '8333:8333'
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -sfI
+        - --aws-sigv4
+        - aws:amz:us-east-1:s3
+        - -u
+        - atrium:atrium-secret
+        - http://localhost:8333/atrium
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  storage-setup:
+    image: chrislusf/seaweedfs:4.59
+    depends_on:
+      storage:
+        condition: service_healthy
+    entrypoint: ['/bin/sh', '-ec']
+    command:
+      - |
+        put() {
+          curl -sSf --aws-sigv4 aws:amz:us-east-1:s3 -u atrium:atrium-secret -X PUT \
+            --data-binary "$$2" "http://storage:8333/atrium?$$1="
+        }
+        put cors '<CORSConfiguration><CORSRule>
+          <AllowedOrigin>http://localhost:5173</AllowedOrigin>
+          <AllowedMethod>GET</AllowedMethod>
+          <AllowedMethod>POST</AllowedMethod>
+          <AllowedHeader>*</AllowedHeader>
+        </CORSRule></CORSConfiguration>'
+        put lifecycle '<LifecycleConfiguration><Rule>
+          <ID>expire-tmp</ID>
+          <Status>Enabled</Status>
+          <Filter><Prefix>tmp/</Prefix></Filter>
+          <Expiration><Days>1</Days></Expiration>
+        </Rule></LifecycleConfiguration>'
+
 volumes:
   postgres-data:
   redis-data:
+  storage-data:

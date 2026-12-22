@@ -8,6 +8,7 @@ import type {
   AuthConfig,
   QueueConfig,
   RawEnv,
+  StorageConfig,
 } from './config.types'
 
 export function getConfigService(
@@ -47,6 +48,17 @@ export function toAuthConfig(env: RawEnv): AuthConfig {
   }
 }
 
+export function toStorageConfig(env: RawEnv): StorageConfig {
+  return {
+    endpoint: env.S3_ENDPOINT,
+    region: env.S3_REGION,
+    bucket: env.S3_BUCKET,
+    accessKeyId: env.S3_ACCESS_KEY_ID,
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+    forcePathStyle: env.S3_FORCE_PATH_STYLE,
+  }
+}
+
 export function toAppEnv(env: RawEnv): AppEnv {
   return {
     app: toAppConfig(env),
@@ -54,6 +66,7 @@ export function toAppEnv(env: RawEnv): AppEnv {
     redis: { url: env.REDIS_URL },
     queue: toQueueConfig(env),
     auth: toAuthConfig(env),
+    storage: toStorageConfig(env),
   }
 }
 

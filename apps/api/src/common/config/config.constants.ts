@@ -1,5 +1,8 @@
 export const NOT_SET_MESSAGE = 'must be set'
 
+export const NOT_SET_OR_HTTP_URL_MESSAGE =
+  'must be set to an http or https URL, or left empty for AWS'
+
 export const QUEUE_PREFIX = 'atrium'
 
 export const TEST_QUEUE_PREFIX = 'atrium-test'
@@ -16,7 +19,11 @@ export const POSTGRES_PROTOCOL_PATTERN = /^postgres(ql)?$/
 
 export const REDIS_PROTOCOL_PATTERN = /^rediss?$/
 
+export const STORAGE_PROTOCOL_PATTERN = /^https?$/
+
 export const EMAIL_LIST_SEPARATOR = ','
+
+export const BOOLEAN_VALUES = { TRUE: 'true', FALSE: 'false' } as const
 
 export const NODE_ENV = {
   DEVELOPMENT: 'development',

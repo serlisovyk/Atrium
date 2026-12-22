@@ -8,4 +8,10 @@ export const TEST_ENV = {
   WEB_URL: 'http://localhost:5173',
   JWT_ACCESS_SECRET: 'test-access-secret-of-at-least-32-chars',
   ADMIN_EMAILS: '',
+  S3_ENDPOINT: 'http://localhost:8333',
+  S3_REGION: 'us-east-1',
+  S3_BUCKET: 'atrium',
+  S3_ACCESS_KEY_ID: 'atrium',
+  S3_SECRET_ACCESS_KEY: 'atrium-secret',
+  S3_FORCE_PATH_STYLE: 'true',
 }

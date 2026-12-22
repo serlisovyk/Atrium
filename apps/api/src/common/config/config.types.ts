@@ -21,6 +21,15 @@ export interface AuthConfig {
   adminEmails: string[]
 }
 
+export interface StorageConfig {
+  endpoint: string
+  region: string
+  bucket: string
+  accessKeyId: string
+  secretAccessKey: string
+  forcePathStyle: boolean
+}
+
 export interface UrlConfig {
   url: string
 }
@@ -31,4 +40,5 @@ export interface AppEnv {
   redis: UrlConfig
   queue: QueueConfig
   auth: AuthConfig
+  storage: StorageConfig
 }
