@@ -1,3 +1,4 @@
+export { findIconEventKey } from './find-icon-event-key'
 export { findWorkspaceRole } from './find-workspace-role'
 export { getAuditEventIcon } from './get-audit-event-icon'
 export { hasAuditFilters } from './has-audit-filters'

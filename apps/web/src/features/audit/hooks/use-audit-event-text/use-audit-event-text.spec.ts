@@ -220,6 +220,42 @@ const EVENT_CASES: readonly EventCase[] = [
     uk: 'Розблоковано акаунт Grace',
     en: 'Unbanned the account Grace',
   },
+  {
+    label: 'an icon set of workspace_renamed',
+    event: buildAuditEvent(1, {
+      type: 'workspace_renamed',
+      details: { from: 'Сайт', to: 'Сайт', icon: 'set' },
+    }),
+    uk: 'Змінено іконку простору',
+    en: 'Changed the workspace icon',
+  },
+  {
+    label: 'an icon removed of workspace_renamed',
+    event: buildAuditEvent(1, {
+      type: 'workspace_renamed',
+      details: { from: 'Сайт', to: 'Сайт', icon: 'removed' },
+    }),
+    uk: 'Прибрано іконку простору',
+    en: 'Removed the workspace icon',
+  },
+  {
+    label: 'an icon set of project_renamed',
+    event: buildAuditEvent(1, {
+      type: 'project_renamed',
+      details: { from: 'Сайт', to: 'Сайт', icon: 'set' },
+    }),
+    uk: 'Змінено іконку проєкту Сайт',
+    en: 'Changed the icon of the project Сайт',
+  },
+  {
+    label: 'an icon removed of project_renamed',
+    event: buildAuditEvent(1, {
+      type: 'project_renamed',
+      details: { from: 'Сайт', to: 'Сайт', icon: 'removed' },
+    }),
+    uk: 'Прибрано іконку проєкту Сайт',
+    en: 'Removed the icon of the project Сайт',
+  },
 ]
 
 describe('useAuditEventText', () => {

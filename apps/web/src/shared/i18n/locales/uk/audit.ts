@@ -28,6 +28,16 @@ export const audit = {
   },
   deletedAccount: 'Видалений акаунт',
   missing: '—',
+  icon: {
+    workspace: {
+      set: 'Змінено іконку простору',
+      removed: 'Прибрано іконку простору',
+    },
+    project: {
+      set: 'Змінено іконку проєкту {{name}}',
+      removed: 'Прибрано іконку проєкту {{name}}',
+    },
+  },
   events: {
     workspace_created: 'Створено простір «{{name}}» ({{slug}})',
     workspace_renamed: 'Змінено назву простору: «{{from}}» → «{{to}}»',

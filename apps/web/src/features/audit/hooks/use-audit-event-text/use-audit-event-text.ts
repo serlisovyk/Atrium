@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { AuditEvent } from '@atrium/shared'
-import { findWorkspaceRole } from '../../utils'
+import { findIconEventKey, findWorkspaceRole } from '../../utils'
 
 export function useAuditEventText() {
   const { t } = useTranslation()
@@ -21,6 +21,10 @@ export function useAuditEventText() {
 
   const getEventText = ({ type, target, reason, details }: AuditEvent) => {
     const getDetail = (key: string) => details?.[key] ?? t('audit.missing')
+
+    const iconKey = findIconEventKey({ type, details })
+
+    if (iconKey) return t(iconKey, { name: getDetail('to') })
 
     return t(`audit.events.${type}`, {
       target: getAccountName(target),

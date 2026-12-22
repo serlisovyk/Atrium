@@ -31,6 +31,16 @@ export const audit = {
   },
   deletedAccount: 'Deleted account',
   missing: '—',
+  icon: {
+    workspace: {
+      set: 'Changed the workspace icon',
+      removed: 'Removed the workspace icon',
+    },
+    project: {
+      set: 'Changed the icon of the project {{name}}',
+      removed: 'Removed the icon of the project {{name}}',
+    },
+  },
   events: {
     workspace_created: 'Created the workspace “{{name}}” ({{slug}})',
     workspace_renamed: 'Renamed the workspace: “{{from}}” → “{{to}}”',
