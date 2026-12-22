@@ -62,13 +62,13 @@ export const IMAGE_RESIZE = {
     width: ICON_SIDE,
     height: ICON_SIDE,
     fit: 'cover',
-    withoutEnlargement: true,
+    withoutEnlargement: false,
   },
   [FILE_PURPOSE.PROJECT_ICON]: {
     width: ICON_SIDE,
     height: ICON_SIDE,
     fit: 'cover',
-    withoutEnlargement: true,
+    withoutEnlargement: false,
   },
   [FILE_PURPOSE.ATTACHMENT]: {
     width: ATTACHMENT_SIDE_MAX,
