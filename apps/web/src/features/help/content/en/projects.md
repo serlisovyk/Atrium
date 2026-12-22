@@ -8,6 +8,8 @@ The owner and admins create projects: "Projects", "Create a project". A name and
 
 The gear button in the project header. The sections: "General", "Statuses", "Labels", "Templates", "Sprints", "Access" and "Danger zone". The owner and admins see all of them, a member only "Labels". A template stores the beginning of a new task's title, sprints are switched on when needed: they add the "Backlog" view.
 
+In the "General" section an owner or an admin can give the project an icon: it appears in the sidebar, the project list and the search, and the key stays beside it (in the collapsed sidebar the picture takes the place of the key). An archived project keeps its icon, but it cannot be changed.
+
 ## Statuses
 
 A status is a column of the board. The default ones are "Backlog", "To do", "In progress", "Review", "Done" and "Canceled" (in the language of whoever created the project). The owner and admins add, rename, recolour and delete statuses. The order is changed with the arrows in the settings or by dragging a column on the board. When you delete a status that holds tasks, choose where they move.

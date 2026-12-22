@@ -27,6 +27,10 @@ Sees only the projects they were added to: the owner or an admin does it in the 
 
 The owner changes the role of an admin, a member and a guest, an admin that of a member and a guest. Nobody gives the "Owner" role: the ownership is transferred separately. The people who can be removed from the workspace are the same people whose role can be changed. The role and the removal are on the "Members" page, next to the person's name.
 
+## Workspace icon
+
+In "Settings", in the "Icon" block, an owner or an admin sets a picture for the workspace: it appears in the workspace menu and beside the name on the overview. Without a picture the building icon stays.
+
 ## Audit log
 
 The owner and admins see the events of the workspace in the "Audit log": invitations (created, used, revoked), role changes, removed members, projects created, archived and deleted, project guests added and removed, changes of the workspace itself. The events can be searched and filtered by type, author and period. The log only grows: an entry cannot be changed or deleted.
