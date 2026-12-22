@@ -13,6 +13,9 @@ export const PROJECT_ARCHIVED_MESSAGE = 'Project is archived'
 export const PROJECT_KEY_MISMATCH_MESSAGE =
   'The key does not match the key of the project'
 
+export const NO_PROJECT_CHANGES_MESSAGE =
+  'Give at least one of name, description and sprintsEnabled'
+
 export const PROJECT_SELECT = {
   id: true,
   name: true,

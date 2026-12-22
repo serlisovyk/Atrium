@@ -7,6 +7,7 @@ import { StatusesModule } from '@modules/tracker/statuses'
 import { TaskTimersModule } from '@modules/tracker/task-timers'
 import { TaskCascadeModule } from '@modules/tracker/tasks/cascade'
 import { ProjectsController } from './projects.controller'
+import { ProjectsMcp } from './projects.mcp'
 import { ProjectsArchiveService } from './projects-archive.service'
 import { ProjectsSetupService } from './projects-setup.service'
 import { ProjectsService } from './projects.service'
@@ -32,6 +33,7 @@ import { ProjectGuestsController, ProjectGuestsService } from './guests'
     ProjectsArchiveService,
     ProjectsSetupService,
     ProjectGuestsService,
+    ProjectsMcp,
   ],
   exports: [ProjectsService, ProjectGuestsService],
 })

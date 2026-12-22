@@ -1,5 +1,12 @@
+import type { z } from 'zod'
 import type { Project } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
+import type {
+  createProjectToolSchema,
+  projectToolSchema,
+  listProjectsToolSchema,
+  updateProjectToolSchema,
+} from './projects.schema'
 import type {
   PROJECT_LIST_SELECT,
   PROJECT_REF_SELECT,
@@ -33,3 +40,11 @@ export interface ProjectDeletedPayload {
   projectId: string
   userIds: string[]
 }
+
+export type ProjectToolInput = z.infer<typeof projectToolSchema>
+
+export type ListProjectsToolInput = z.infer<typeof listProjectsToolSchema>
+
+export type CreateProjectToolInput = z.infer<typeof createProjectToolSchema>
+
+export type UpdateProjectToolInput = z.infer<typeof updateProjectToolSchema>
