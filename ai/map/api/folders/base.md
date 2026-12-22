@@ -16,7 +16,7 @@ index is `README.md`.
 | `src/common/failure-limiter/`       | `FailureLimiter` and its module: the failure counters                         |
 | `src/common/prisma/`                | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`                    |
 | `src/common/redis/`                 | `RedisService`, `RedisCounter`, `RedisIoAdapter`                              |
-| `src/common/storage/`               | `StorageService` over S3, presigned POST, the builders of its object keys     |
+| `src/common/storage/`               | `StorageService` over S3, presigned POST and GET, batch removal, object keys  |
 | `src/common/queue/`                 | `QueueModule`: BullMQ connection, defaults, worker logging                    |
 | `src/shared/request-context/`       | `X-Tab-Id` and `X-Request-Id` of a request                                    |
 | `src/common/logger/`                | `LoggerModule.forRoot(paths)`; hidden paths in `app.constants.ts`             |
@@ -26,7 +26,7 @@ index is `README.md`.
 | `src/modules/admin/`                | `accounts/` (`/admin/users`, `/admin/audit`), `jobs/`; `@ServerAdmin()`       |
 | `src/modules/platform/realtime/`    | the Socket.IO gateway, `RealtimeService`, `listeners/`, presence              |
 | `src/modules/platform/maintenance/` | queue `maintenance`: worker, schedule, `MaintenanceService`                   |
-| `src/modules/platform/files/`       | uploads: start, confirm, `cleanup/` of the abandoned ones                     |
+| `src/modules/platform/files/`       | uploads, links; `cleanup/` of objects, `removal/` queue `file-removal`        |
 | `src/modules/activity/`             | `notifications/` (`queue/`, `preferences/`, `reminders/`), `saved/`           |
 | `prisma/`                           | `schema.prisma`, `models/` (a file per model), `migrations/`                  |
 | `tests/`                            | `e2e/`, `integration/`, `unit/`, helpers in `support/`                        |

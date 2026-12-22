@@ -227,7 +227,7 @@ answers `503` when one of them is down.
 
 ## 🌙 Background jobs
 
-The API process runs a BullMQ worker for the queue `maintenance`. Four jobs are scheduled in Redis,
+The API process runs a BullMQ worker for the queue `maintenance`. Its jobs are scheduled in Redis,
 so each runs once a day however many API instances are up, at 03:00 UTC or, for the reminders, at
 06:00 UTC (the schedule is registered on every start and never duplicated); a failed job is retried
 3 times with a growing delay, and is logged with its error. If Redis is down when the API starts,
@@ -242,6 +242,10 @@ schedule, the last result and the last error of each job in the web app and can 
 | `deadline-reminders`       | At 06:00 UTC tells the assignee `task_due_soon` (due date tomorrow, by the UTC date) and `task_overdue` (due date passed); once per due date, never for a closed task, the trash, an archived project or a task without an assignee |
 | `trash-purge`              | Deletes for good the tasks that have been in the trash for more than 30 days, with their subtasks, in batches of 500; one log line gives the total                                                                                  |
 | `remove-abandoned-uploads` | Nightly removes the uploads that were not confirmed within a day: their objects in the storage and their rows, in batches of 100                                                                                                    |
+| `remove-orphaned-files`    | Nightly removes the objects and the rows of the files whose workspace no longer exists                                                                                                                                              |
+
+The `file-removal` queue removes the objects and rows of the files of a deleted workspace, queued
+after the deletion; `remove-orphaned-files` finds what a lost or failed job left.
 
 The `notify` queue turns assignments, status changes, comments, mentions in comments, added guests
 and accepted invites into notifications, pushed to the open tab as `notification:created`. A user

@@ -16,7 +16,7 @@ Each model has one owner, each module one repository; other modules go through i
 | `notification`                      | `notifications`                   |                                                                      |
 | `notificationPreference`            | `notifications/preferences`       | `notifications/queue` (through its service)                          |
 | `savedItem`                         | `saved`                           |                                                                      |
-| `workspace`                         | `workspaces/workspaces`           |                                                                      |
+| `workspace`                         | `workspaces/workspaces`           | `workspaces/access` (own repository, which ids exist)                |
 | `membership`                        | `workspaces/members`              | `workspaces/access` (own repository, reads only)                     |
 | `invite`                            | `workspaces/invites`              |                                                                      |
 | `project`, `projectGuest`           | `tracker/projects` (and `guests`) | `tracker/projects/access` (own repository, reads only), `search`     |

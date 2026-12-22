@@ -178,4 +178,7 @@ The records in force, by theme.
   optional `expectedUpdatedAt`, one conditional write, `409 TASK_EDIT_CONFLICT` with the current
   task.
 - [An upload is confirmed by the API, one flow for every file](2026-12-22-uploads-are-confirmed-by-the-api.md):
-  presigned POST to `tmp/`, a checked and processed object under the permanent key.
+  presigned POST to `tmp/`, a checked and processed object under the permanent key (partly
+  superseded).
+- [A file is read by a link signed by the hour, and removed by a job](2026-12-22-file-links-signed-by-the-hour.md):
+  presigned `GET` for one to two hours, stable within an hour; a job and a nightly sweep remove.

@@ -1,6 +1,6 @@
 # An upload is confirmed by the API, one flow for every file
 
-Date: 2026-12-22 · Status: accepted
+Date: 2026-12-22 · Status: partly superseded by 2026-12-22-file-links-signed-by-the-hour.md
 
 ## Context
 
@@ -24,8 +24,8 @@ keeps the place it was taken at. Avatars, icons and attachments all need the sam
 ## Consequences
 
 - A rejected file leaves neither an object nor a row.
-- Files of a deleted workspace or project stay in the storage until a task removes them by their
-  rows.
+- Files of a deleted project stay in the storage until a task removes them by their rows (for a
+  deleted workspace: `file-links-signed-by-the-hour`).
 - An image of the largest size costs a few hundred megabytes of memory while it is re-encoded.
 - Rejected: an upload through the API (it would carry every byte); a queue (a second state to show
   and nothing to gain); storing images as sent (metadata, and bytes nobody decoded); hashing or
