@@ -15,7 +15,8 @@ updates on a schedule. The candidates were Renovate and Dependabot.
   `@types/*`, the linters and Prettier, then everything else); a major update is a pull request of
   its own.
 - `typescript` minor and major updates are ignored: it stays on 6.0.x until `typescript-eslint`
-  supports a newer one.
+  supports a newer one. `socket.io` is ignored too: `@nestjs/platform-socket.io` pins an exact
+  version, and a second copy breaks the adapter; it moves by hand together with NestJS.
 - No automerge: a bot pull request is merged locally like any branch (`ai/skills/merge.md`, "A
   Dependabot pull request").
 
