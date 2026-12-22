@@ -8,8 +8,12 @@ import {
 } from '@atrium/shared'
 import { toAccountKey, toWorkspaceKey } from '@common/storage'
 import {
+  ENCODED_NAME_RESERVED_PATTERN,
+  FALLBACK_NAME_UNSAFE_PATTERN,
+  FILE_LINK_WINDOW_MS,
   IMAGE_PIXELS_MAX,
   IMAGE_RESIZE,
+  INLINE_DISPOSITION,
   MIME_PARAMETERS_PATTERN,
 } from './files.constants'
 import type { FileRow } from './files.types'
@@ -55,6 +59,23 @@ export function toPermanentKey(file: FileRow): string {
   return toWorkspaceKey(workspaceId, key)
 }
 
+export function toLinkSignedAt(now: Date): Date {
+  return new Date(now.getTime() - (now.getTime() % FILE_LINK_WINDOW_MS))
+}
+
+export function toContentDisposition(name: string, mime: string): string {
+  if (isImageMime(mime)) return INLINE_DISPOSITION
+
+  const fallback = name.replace(FALLBACK_NAME_UNSAFE_PATTERN, '_')
+
+  const encoded = encodeURIComponent(name).replace(
+    ENCODED_NAME_RESERVED_PATTERN,
+    toPercentCode,
+  )
+
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`
+}
+
 export function toFileRecord(file: FileRow): FileRecord {
   const { id, purpose, name, mime, size, status, createdAt } = file
 
@@ -67,6 +88,10 @@ export function toFileRecord(file: FileRow): FileRecord {
     status,
     createdAt: createdAt.toISOString(),
   }
+}
+
+function toPercentCode(character: string): string {
+  return `%${character.charCodeAt(0).toString(16).toUpperCase()}`
 }
 
 async function detectMime(head: Uint8Array): Promise<string | undefined> {

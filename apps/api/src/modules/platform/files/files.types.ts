@@ -1,8 +1,16 @@
 import type { FilePurpose } from '@atrium/shared'
 import type { Prisma, SelectQuery } from '@common/prisma'
-import type { FILE_REJECTION_MESSAGE, FILE_SELECT } from './files.constants'
+import type {
+  FILE_LINK_SELECT,
+  FILE_REJECTION_MESSAGE,
+  FILE_SELECT,
+} from './files.constants'
 
 export type FileRow = Prisma.FileGetPayload<SelectQuery<typeof FILE_SELECT>>
+
+export type LinkableFile = Prisma.FileGetPayload<
+  SelectQuery<typeof FILE_LINK_SELECT>
+>
 
 export interface FileOwner {
   uploadedById: string

@@ -7,10 +7,12 @@ import {
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { RateLimit } from '@common/throttler'
+import { FileLinksService } from './file-links.service'
 import { FilesService } from './files.service'
 import {
   CreateAccountFileRequestDto,
   CreateWorkspaceFileRequestDto,
+  FileLinksRequestDto,
   FileParamsDto,
   WorkspaceFileParamsDto,
 } from './files.dto'
@@ -19,6 +21,7 @@ import {
   FilesConfirmInWorkspaceDocs,
   FilesCreateDocs,
   FilesCreateInWorkspaceDocs,
+  FilesLinksInWorkspaceDocs,
   FilesTagDocs,
 } from './files.swagger'
 import { FILE_UPLOAD_RATE_LIMIT } from './files.constants'
@@ -26,7 +29,10 @@ import { FILE_UPLOAD_RATE_LIMIT } from './files.constants'
 @FilesTagDocs()
 @Controller()
 export class FilesController {
-  constructor(private readonly filesService: FilesService) {}
+  constructor(
+    private readonly filesService: FilesService,
+    private readonly fileLinksService: FileLinksService,
+  ) {}
 
   @FilesCreateDocs()
   @RateLimit(FILE_UPLOAD_RATE_LIMIT)
@@ -52,6 +58,17 @@ export class FilesController {
     @Body() body: CreateWorkspaceFileRequestDto,
   ) {
     return this.filesService.createForWorkspace(context, user.id, body)
+  }
+
+  @FilesLinksInWorkspaceDocs()
+  @WorkspaceMember(...NON_GUEST_ROLES)
+  @HttpCode(HttpStatus.OK)
+  @Post('workspaces/:slug/files/links')
+  linksInWorkspace(
+    @CurrentWorkspace() context: WorkspaceContext,
+    @Body() { ids }: FileLinksRequestDto,
+  ) {
+    return this.fileLinksService.listInWorkspace(context, ids)
   }
 
   @FilesConfirmInWorkspaceDocs()

@@ -10,6 +10,8 @@ export const FAKE_STORAGE_URL = 'http://storage.test/atrium'
 
 const objects = new Map<string, FakeObject>()
 
+const failingKeys = new Set<string>()
+
 let version = 0
 
 function put(key: string, body: Uint8Array, contentType: string) {
@@ -39,6 +41,18 @@ export const fakeStorage = {
 
     return Promise.resolve(form)
   },
+  signDownload: (download: Parameters<StorageService['signDownload']>[0]) => {
+    const { key, contentType, contentDisposition, signedAt } = download
+
+    const query = new URLSearchParams({
+      type: contentType,
+      disposition: contentDisposition,
+      signedAt: signedAt.toISOString(),
+      expires: String(download.expiresInSeconds),
+    })
+
+    return Promise.resolve(`${FAKE_STORAGE_URL}/${key}?${query.toString()}`)
+  },
   findObjectInfo: (key: string) => {
     const object = objects.get(key)
 
@@ -66,6 +80,19 @@ export const fakeStorage = {
 
     return Promise.resolve()
   },
+  removeObjects: (keys: readonly string[]) => {
+    const failed = keys.filter((key) => failingKeys.has(key))
+
+    for (const key of keys) {
+      if (!failingKeys.has(key)) objects.delete(key)
+    }
+
+    return Promise.resolve(failed)
+  },
+  failRemovalOf: (key: string) => failingKeys.add(key),
   keys: () => [...objects.keys()],
-  reset: () => objects.clear(),
+  reset: () => {
+    objects.clear()
+    failingKeys.clear()
+  },
 }

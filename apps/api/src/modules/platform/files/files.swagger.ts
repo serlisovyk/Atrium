@@ -12,6 +12,7 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger'
 import { ZodResponse } from 'nestjs-zod'
+import { FILE_LINKS_MAX } from '@atrium/shared'
 import { ErrorResponseDto } from '@common/errors'
 import { RateLimitDocs } from '@common/throttler'
 import {
@@ -20,13 +21,19 @@ import {
   UNAUTHORIZED_DESCRIPTION,
   WORKSPACE_NOT_FOUND_DESCRIPTION,
 } from '@shared/constants'
-import { CreateFileUploadResponseDto, FileResponseDto } from './files.dto'
+import {
+  CreateFileUploadResponseDto,
+  FileLinksResponseDto,
+  FileResponseDto,
+} from './files.dto'
 
 const UPLOAD_DESCRIPTION =
   'Makes a `pending` file and answers the form of a presigned POST: send `multipart/form-data` to `upload.url` with every field of `upload.fields`, then the file as `file`, within five minutes. The storage takes only that key and type, not an empty body and at most `size` bytes. Then confirm the file.'
 
 const CONFIRM_DESCRIPTION =
   'Checks the uploaded object (its size and the content of its declared type), moves it to its permanent key and answers the file `ready`. An image comes out as WebP without metadata. A confirmation of a `ready` file answers it again. A file that fails a check is removed; one not confirmed within a day is gone too.'
+
+const LINKS_DESCRIPTION = `Signs a \`GET\` URL for each id that is a \`ready\` file of the workspace, at most ${FILE_LINKS_MAX} ids. Any other id is absent from the answer, whether it exists or not. A URL is the same within an hour, so a browser can cache an image, and works for one to two hours: ask again before \`expiresAt\`. An image opens inline, any other file downloads under its name.`
 
 const ID_PARAM = { name: 'id', description: 'The id of the file.' }
 
@@ -143,6 +150,38 @@ export function FilesConfirmInWorkspaceDocs() {
     ApiNotFoundResponse({
       description:
         'There is no such workspace for the caller, or no such file of the caller in it.',
+      type: ErrorResponseDto,
+    }),
+  )
+}
+
+export function FilesLinksInWorkspaceDocs() {
+  return applyDecorators(
+    ApiParam(SLUG_PARAM),
+    ApiBearerAuth(),
+    ApiOperation({
+      summary: 'Get links for reading files of a workspace',
+      description: LINKS_DESCRIPTION,
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The links of the files the caller may read.',
+      type: FileLinksResponseDto,
+    }),
+    ApiBadRequestResponse({
+      description: '`ids` is missing, empty, too long or holds a non-uuid.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description: UNAUTHORIZED_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiForbiddenResponse({
+      description: FORBIDDEN_DESCRIPTION,
+      type: ErrorResponseDto,
+    }),
+    ApiNotFoundResponse({
+      description: WORKSPACE_NOT_FOUND_DESCRIPTION,
       type: ErrorResponseDto,
     }),
   )

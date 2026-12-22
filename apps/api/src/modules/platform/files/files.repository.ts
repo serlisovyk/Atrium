@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import { FILE_STATUS } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
-import { FILE_SELECT } from './files.constants'
+import { FILE_LINK_SELECT, FILE_SELECT } from './files.constants'
 import type {
   FileClaim,
   FileLookup,
   FileRow,
+  LinkableFile,
   NewFile,
   ReadyFile,
 } from './files.types'
@@ -20,6 +21,13 @@ export class FilesRepository {
 
   selectOwned(lookup: FileLookup): Promise<FileRow | null> {
     return this.prisma.db.file.findFirst({ where: lookup, select: FILE_SELECT })
+  }
+
+  selectReady(workspaceId: string, ids: string[]): Promise<LinkableFile[]> {
+    return this.prisma.db.file.findMany({
+      where: { id: { in: ids }, workspaceId, status: FILE_STATUS.READY },
+      select: FILE_LINK_SELECT,
+    })
   }
 
   async updateClaim(claim: FileClaim): Promise<number> {

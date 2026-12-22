@@ -3,6 +3,8 @@ import {
   createAccountFileRequestSchema,
   createFileUploadResponseSchema,
   createWorkspaceFileRequestSchema,
+  fileLinksRequestSchema,
+  fileLinksResponseSchema,
   fileParamsSchema,
   fileResponseSchema,
   workspaceFileParamsSchema,
@@ -27,3 +29,7 @@ export class FileResponseDto extends createZodDto(fileResponseSchema) {}
 export class CreateFileUploadResponseDto extends createZodDto(
   createFileUploadResponseSchema,
 ) {}
+
+export class FileLinksRequestDto extends createZodDto(fileLinksRequestSchema) {}
+
+export class FileLinksResponseDto extends createZodDto(fileLinksResponseSchema) {}

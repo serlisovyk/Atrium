@@ -65,6 +65,7 @@ function workspace(slug: string) {
     search: `${base}/search`,
     files: `${base}/files`,
     fileConfirm: (id: string) => `${base}/files/${id}/confirm`,
+    fileLinks: `${base}/files/links`,
     myTasks: `${base}/my-tasks`,
     members: (userId?: string) => item(`${base}/members`, userId),
     invites: (id?: string) => item(`${base}/invites`, id),

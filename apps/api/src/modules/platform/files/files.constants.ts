@@ -1,5 +1,5 @@
 import { ERROR_CODE, FILE_PURPOSE } from '@atrium/shared'
-import { MS_PER_MINUTE } from '@shared/constants'
+import { MS_PER_HOUR, MS_PER_MINUTE } from '@shared/constants'
 
 export const FILE_NOT_FOUND_MESSAGE = 'File not found'
 
@@ -20,6 +20,18 @@ export const FILE_UPLOAD_EXPIRES_SECONDS = 5 * 60
 export const FILE_CONFIRMATION_LEASE_MS = 2 * MS_PER_MINUTE
 
 export const FILE_PENDING_TTL_MS = 24 * 60 * MS_PER_MINUTE
+
+export const FILE_LINK_WINDOW_MS = MS_PER_HOUR
+
+export const FILE_LINK_EXPIRES_SECONDS = 2 * 60 * 60
+
+export const FILE_LINK_CACHE_CONTROL = 'private, max-age=3600, immutable'
+
+export const INLINE_DISPOSITION = 'inline'
+
+export const FALLBACK_NAME_UNSAFE_PATTERN = /[^ -~]|["\\%]/gu
+
+export const ENCODED_NAME_RESERVED_PATTERN = /['()*]/g
 
 export const FILE_SIGNATURE_BYTES = 64 * 1024
 
@@ -75,4 +87,11 @@ export const FILE_SELECT = {
   size: true,
   status: true,
   createdAt: true,
+} as const
+
+export const FILE_LINK_SELECT = {
+  id: true,
+  key: true,
+  name: true,
+  mime: true,
 } as const
