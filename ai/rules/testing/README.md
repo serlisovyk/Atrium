@@ -13,4 +13,4 @@ tests; a package's own `test:watch` script watches. Work is test-driven. Why: de
 - [Testing: structure, coverage and mocking](structure-and-mocking.md): how a test is built,
   coverage, what may be mocked.
 - [Testing: manual API check](manual-api-check.md): calling an endpoint by hand on a throwaway
-  server, database and Redis.
+  server, database, Redis and storage.

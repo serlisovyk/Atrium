@@ -31,6 +31,8 @@
   a real value.
 - Nothing secret is built into the web bundle: whatever the browser receives is public.
 - Tests use their own throwaway values, never a real secret.
+- An error of the storage SDK holds the access key id and the signed request: `StorageService`
+  passes on the action and the error name only.
 
 ## Logs
 
@@ -52,6 +54,8 @@
 
 ## Input and origin
 
+- A key of the file storage is built by the server only; a client's file name never gets into it
+  (decision `s3-file-storage`).
 - Input is bounded by its schema (lengths, ranges, page limits), so one request cannot ask for
   unbounded work.
 - Every answer of the API carries the `helmet` security headers, set before any other middleware and

@@ -76,6 +76,8 @@ The records in force, by theme.
 - [REST with a generated OpenAPI document](2026-12-04-rest-and-openapi.md)
 - [zod schemas in the shared package](2026-12-04-zod-schemas-in-shared-package.md)
 - [Shared schemas: a file per resource](2026-12-06-shared-schema-file-per-resource.md)
+- [Files live in an S3-compatible storage, addressed by keys](2026-12-22-s3-file-storage.md):
+  presigned upload, keys instead of URLs, SeaweedFS for development and CI.
 - [Prisma as the ORM](2026-12-04-prisma-orm.md) (partly superseded)
 - [The audit logs are searched with ILIKE, without a search column or an index](2026-12-13-audit-search-by-ilike.md)
 - [Search on PostgreSQL full-text search and `pg_trgm`, no search service](2026-12-15-postgres-full-text-search.md)

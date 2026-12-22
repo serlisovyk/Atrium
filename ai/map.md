@@ -27,7 +27,7 @@ does not: `ai/rules/docs.md`.
 | `scripts/verify/`                                    | `pnpm verify`, `verify:full`: the checks, parallel     |
 | `vitest.config.js`                                   | the root Vitest run of `scripts/` (`pnpm test`)        |
 | `.size-limit.json`                                   | the gzip budgets of the built web bundle (`pnpm size`) |
-| `docker-compose.dev.yml`                             | the dev PostgreSQL and Redis (`db:up`, `db:down`)      |
+| `docker-compose.dev.yml`                             | dev PostgreSQL, Redis, S3 storage (`db:up`, `db:down`) |
 | `.github/workflows/ci.yml`, `.github/dependabot.yml` | CI per push; dependency updates                        |
 | `README.md`                                          | for people: overview, quick start, the root scripts    |
 | `apps/*/README.md`, `packages/*/README.md`           | for people: env, scripts and how to run that part      |

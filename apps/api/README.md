@@ -1,7 +1,7 @@
 # @atrium/api
 
 🧩 The Atrium REST API: NestJS on PostgreSQL through Prisma, with Redis for rate limits, the BullMQ
-queues and the Socket.IO gateway.
+queues and the Socket.IO gateway, and an S3-compatible storage for files.
 
 - **Contract**: every route is under `/api/v1`. The paths, bodies, status codes and who may call a
   route are the generated OpenAPI document: Swagger UI at `/docs`, the document at `/openapi.json`.
@@ -23,17 +23,26 @@ REDIS_URL=redis://localhost:6379
 WEB_URL=http://localhost:5173
 JWT_ACCESS_SECRET=<at least 32 random characters>
 ADMIN_EMAILS=
+S3_ENDPOINT=http://localhost:8333
+S3_REGION=us-east-1
+S3_BUCKET=atrium
+S3_ACCESS_KEY_ID=atrium
+S3_SECRET_ACCESS_KEY=atrium-secret
+S3_FORCE_PATH_STYLE=true
 ```
 
-The URLs point at the database and the Redis of `pnpm db:up`. The env is validated at startup: a
-missing, empty or malformed value stops the API at once and names every offending key, never its
-value.
+The addresses point at the database, the Redis and the storage of `pnpm db:up`. The env is validated
+at startup: a missing, empty or malformed value stops the API at once and names every offending key,
+never its value.
 
-## 🐳 Docker and the database
+## 🐳 Docker, the database and the storage
 
 `pnpm db:up` starts the dev PostgreSQL 16 (port `5432`; the user, the password and the database are
 all `atrium`) and Redis 7 (port `6379`), each with its data in a named volume; `pnpm db:down` stops
-them. A fresh database needs the Prisma migrations before the API can store anything:
+them. It also starts SeaweedFS, the S3-compatible storage (port `8333`, the access key `atrium`, the
+secret `atrium-secret`) with the bucket `atrium`, which takes browser requests from
+`http://localhost:5173` and drops the objects under `tmp/` after a day. A fresh database needs the
+Prisma migrations before the API can store anything:
 
 ```bash
 pnpm --filter @atrium/api exec prisma migrate deploy
@@ -64,12 +73,12 @@ none; it replaces the old `ADMIN_EMAIL`: rename the line in an existing `.env`).
 exists because the API refuses a reset link for an account of the list on purpose: an admin who
 cannot sign in makes theirs from the console.
 
-Integration tests take `DATABASE_URL` (and `REDIS_URL`) as a template: the run migrates that
-database, copies it for each of the four workers (`<name>_w<n>`, dropped at the end; the user must
-be allowed to create databases and the server must have a `postgres` database) and gives each worker
-a Redis database of its number (`/1` to `/4`, so keep those free). The tests do not read
-`apps/api/.env`, the variables come from the shell, and a variable they do not need to point
-somewhere gets a test value:
+Integration tests need the storage of `S3_ENDPOINT` with its bucket and take `DATABASE_URL` (and
+`REDIS_URL`) as a template: the run migrates that database, copies it for each of the four workers
+(`<name>_w<n>`, dropped at the end; the user must be allowed to create databases and the server must
+have a `postgres` database) and gives each worker a Redis database of its number (`/1` to `/4`, so
+keep those free). The tests do not read `apps/api/.env`, the variables come from the shell, and a
+variable they do not need to point somewhere gets a test value:
 
 ```bash
 DATABASE_URL=postgresql://atrium:atrium@localhost:5432/atrium pnpm --filter @atrium/api test:integration
@@ -102,6 +111,12 @@ location / { root /srv/atrium/web; try_files $uri /index.html; }
 Set `NODE_ENV=production` (the refresh cookie becomes `Secure`, so the domain must be served over
 https) and `TRUST_PROXY=1` for one proxy, so the rate limits see the client address from
 `X-Forwarded-For`. `$connection_upgrade` is the usual nginx `map` of `$http_upgrade`.
+
+For AWS S3 leave `S3_ENDPOINT` empty, set `S3_FORCE_PATH_STYLE=false` and give the key of
+`S3_ACCESS_KEY_ID` the rights to put, get and delete the objects of the bucket, and to list it (a
+missing object otherwise answers as denied). The bucket is private and set up by hand: a CORS rule
+for `GET` and `POST` from the web origin, and a lifecycle rule that expires the prefix `tmp/` after
+one day.
 
 ## 🤖 MCP
 

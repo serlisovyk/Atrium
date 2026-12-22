@@ -28,6 +28,7 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 
 - Node.js 24, pnpm workspaces, TypeScript (strict)
 - NestJS 11, PostgreSQL 16 with Prisma 7, Redis 7, BullMQ, Socket.IO, nestjs-pino
+- S3-compatible file storage: AWS S3, SeaweedFS in development
 - zod and nestjs-zod, Swagger / OpenAPI
 - React 19 with the React Compiler, Vite, TanStack Router and Query, Zustand, i18next
 - CSS Modules and an own component library, no UI kit
@@ -37,11 +38,11 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 ## 🏁 Quick Start
 
 You need Node.js 24 or newer, pnpm (the version is pinned in `packageManager`; Corepack installs it)
-and Docker for the dev PostgreSQL and Redis.
+and Docker for the dev PostgreSQL, Redis and file storage.
 
 ```bash
 pnpm install      # dependencies, the pre-commit hook and the Prisma client; needs no database
-pnpm db:up        # PostgreSQL on 5432 and Redis on 6379 in Docker
+pnpm db:up        # PostgreSQL on 5432, Redis on 6379 and S3 storage on 8333 in Docker
 ```
 
 Create `apps/api/.env` (the keys are described in `apps/api/.env.sample`) and `apps/web/.env`:
@@ -57,6 +58,12 @@ REDIS_URL=redis://localhost:6379
 WEB_URL=http://localhost:5173
 JWT_ACCESS_SECRET=<at least 32 random characters>
 ADMIN_EMAILS=
+S3_ENDPOINT=http://localhost:8333
+S3_REGION=us-east-1
+S3_BUCKET=atrium
+S3_ACCESS_KEY_ID=atrium
+S3_SECRET_ACCESS_KEY=atrium-secret
+S3_FORCE_PATH_STYLE=true
 
 # apps/web/.env
 API_URL=http://localhost:3000
@@ -81,7 +88,7 @@ packages/
   shared/     zod schemas, their types and constants: the API contract
   ui/         own components, design tokens, light and dark themes
 ai/           agent docs: maps, rules, decisions, workflow, plans
-docker-compose.dev.yml   dev PostgreSQL and Redis
+docker-compose.dev.yml   dev PostgreSQL, Redis and S3 storage
 ```
 
 Each part has its own README: [`apps/api`](apps/api/README.md) (env, Docker, scripts, production,
@@ -112,7 +119,7 @@ are in its README.
 | `pnpm test:e2e`                    | Playwright, outside `pnpm test`: [`apps/web`](apps/web/README.md)                   |
 | `pnpm size`                        | gzip size of the built web bundle against `.size-limit.json`; build first           |
 | `pnpm audit:deps`                  | `high` and `critical` vulnerabilities in production dependencies; needs the network |
-| `pnpm db:up`, `pnpm db:down`       | starts and stops the dev PostgreSQL and Redis                                       |
+| `pnpm db:up`, `pnpm db:down`       | starts and stops the dev PostgreSQL, Redis, S3                                      |
 
 Integration tests of the API need a database: [`apps/api`](apps/api/README.md).
 
@@ -120,10 +127,10 @@ Integration tests of the API need a database: [`apps/api`](apps/api/README.md).
 
 GitHub Actions runs four parallel jobs on every push: `check` (lint, Stylelint, the docs check, the
 format check, the build, the bundle size, the typecheck and the tests with coverage thresholds),
-`integration` (the API integration tests against PostgreSQL 16 and Redis 7 services), `e2e` (the
-Playwright scenarios in Chromium on the same services; the report and the traces of a failure are
-kept for 7 days) and `audit` (`pnpm audit:deps`). The pre-commit hook runs ESLint, Stylelint and
-Prettier on the staged files via Husky and lint-staged.
+`integration` (the API integration tests against PostgreSQL 16, Redis 7 and SeaweedFS services),
+`e2e` (the Playwright scenarios in Chromium on PostgreSQL and Redis; the report and the traces of a
+failure are kept for 7 days) and `audit` (`pnpm audit:deps`). The pre-commit hook runs ESLint,
+Stylelint and Prettier on the staged files via Husky and lint-staged.
 
 Dependabot opens a weekly pull request per group of minor and patch updates of the npm packages and
 the GitHub Actions, and one per major update (`.github/dependabot.yml`); it does not merge anything.

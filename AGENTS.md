@@ -26,6 +26,7 @@ on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is s
 | API                 | NestJS, REST + OpenAPI under `/api/v1`                                        |
 | Validation          | zod schemas in `packages/shared`, used by forms and endpoints                 |
 | Database            | PostgreSQL + Prisma 7                                                         |
+| Files               | S3-compatible storage: AWS S3; SeaweedFS in development and CI                |
 | Frontend            | Vite, React 19, React Compiler                                                |
 | Router              | TanStack Router, file-based routes with the Vite plugin                       |
 | Server state        | TanStack Query; WebSocket events invalidate its cache                         |
@@ -43,9 +44,8 @@ on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is s
 | Interface languages | Ukrainian (primary) and English                                               |
 | Runtime             | Node 24 or newer, pnpm pinned in `packageManager`                             |
 
-A target stack, not what is installed: a part arrives with the task that needs it. A _(proposed)_
-row is the design spec's working choice, not confirmed by the author: confirm it in the plan of its
-phase.
+A target stack, not what is installed: a part arrives with its task. A _(proposed)_ row is the
+design spec's working choice, not confirmed by the author: confirm it in the plan of its phase.
 
 ## Read First
 

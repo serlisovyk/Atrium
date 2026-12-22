@@ -16,6 +16,7 @@ index is `README.md`.
 | `src/common/failure-limiter/`       | `FailureLimiter` and its module: the failure counters                         |
 | `src/common/prisma/`                | `PrismaService`, `PrismaModule`, `isUniqueConstraintError`                    |
 | `src/common/redis/`                 | `RedisService`, `RedisCounter`, `RedisIoAdapter`                              |
+| `src/common/storage/`               | `StorageService` over S3, the builders of its object keys                     |
 | `src/common/queue/`                 | `QueueModule`: BullMQ connection, defaults, worker logging                    |
 | `src/shared/request-context/`       | `X-Tab-Id` and `X-Request-Id` of a request                                    |
 | `src/common/logger/`                | `LoggerModule.forRoot(paths)`; hidden paths in `app.constants.ts`             |
