@@ -8,7 +8,7 @@ describe('readDraft', () => {
   test('returns the text that was written', () => {
     writeDraft('key', 'Hello')
 
-    expect(readDraft('key')).toBe('Hello')
+    expect(readDraft('key')?.text).toBe('Hello')
   })
 
   test('returns null when nothing was written', () => {

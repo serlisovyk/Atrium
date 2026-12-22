@@ -1,1 +1,1 @@
-export { draftSchema } from './drafts.schemas'
+export { draftBaseSchema, draftSchema } from './drafts.schemas'

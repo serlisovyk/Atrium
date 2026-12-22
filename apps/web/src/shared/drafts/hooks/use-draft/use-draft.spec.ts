@@ -26,6 +26,19 @@ describe('useDraft', () => {
     expect(result.current.restored).toBeNull()
   })
 
+  test('keeps the version the text was written against', () => {
+    const base = { text: 'Old', updatedAt: '2026-12-22T10:00:00.000Z' }
+    const writer = renderHook(() => useDraft('key'))
+
+    act(() => writer.result.current.save('Hello', base))
+    writer.unmount()
+
+    const reader = renderHook(() => useDraft('key'))
+
+    expect(reader.result.current.restored).toBe('Hello')
+    expect(reader.result.current.restoredBase).toEqual(base)
+  })
+
   test('writes the text 500 ms after the last change', () => {
     const { result } = renderHook(() => useDraft('key'))
 
@@ -44,7 +57,7 @@ describe('useDraft', () => {
       vi.advanceTimersByTime(100)
     })
 
-    expect(readDraft('key')).toBe('Hello')
+    expect(readDraft('key')?.text).toBe('Hello')
   })
 
   test('writes the pending text when the component unmounts', () => {
@@ -53,7 +66,7 @@ describe('useDraft', () => {
     act(() => result.current.save('Hello'))
     unmount()
 
-    expect(readDraft('key')).toBe('Hello')
+    expect(readDraft('key')?.text).toBe('Hello')
   })
 
   test('discard removes the draft and the pending write', () => {
