@@ -31,6 +31,7 @@ The server admin's routes call `requireServerAdmin` (`features/auth`).
 | row animation of lists        | `useRowMotion` in `shared/hooks`                           |
 | audit log icons               | `AUDIT_EVENT_ICONS` in `features/audit`                    |
 | the component showcase        | `features/ui-showcase`, route `dev/ui`                     |
+| what a full header gives up   | `useHeaderFit`, `HEADER_FIT_STEPS` in `app/layout`         |
 
 ## Preload and prefetch
 
