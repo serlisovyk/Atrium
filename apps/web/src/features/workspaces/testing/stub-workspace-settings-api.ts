@@ -48,6 +48,12 @@ export function stubWorkspaceSettingsApi(
     if (workspace) replaceWorkspace(slug, { ...workspace, role })
   }
 
+  const changeWorkspace = (slug: string, changes: Partial<Workspace>) => {
+    const workspace = findWorkspace(slug)
+
+    if (workspace) replaceWorkspace(slug, { ...workspace, ...changes })
+  }
+
   const removeWorkspace = (slug: string) => {
     workspaces = workspaces.filter((candidate) => candidate.slug !== slug)
   }
@@ -136,5 +142,5 @@ export function stubWorkspaceSettingsApi(
     return Response.json({ workspace })
   })
 
-  return { fetchMock, setRole, removeWorkspace }
+  return { fetchMock, setRole, changeWorkspace, removeWorkspace }
 }

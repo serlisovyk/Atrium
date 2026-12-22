@@ -1,13 +1,18 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { SOCKET_EVENT } from '@atrium/shared'
+import { SOCKET_EVENT, workspaceEventSchema, type Workspace } from '@atrium/shared'
 import { renderRoute } from '@app/testing/render-route'
 import { TAB_ID } from '@shared/api'
 import { countRequests } from '@shared/testing/count-requests'
 import { fakeSocket } from '@shared/testing/fake-socket'
 import { useToastStore } from '@shared/toast'
 import { PROJECT, stubProjectsApi } from '@features/projects/testing'
-import { SECOND_WORKSPACE, stubWorkspaceSettingsApi, WORKSPACE } from '../../testing'
+import {
+  ICON_URL,
+  SECOND_WORKSPACE,
+  stubWorkspaceSettingsApi,
+  WORKSPACE,
+} from '../../testing'
 
 const OTHER_TAB_ID = '0b5e8f7a-4c1d-4e2b-9a3f-6d8c1e2f3a4b'
 const PROJECTS_PATH = '/api/v1/workspaces/ada-lab/projects'
@@ -45,7 +50,71 @@ function emitProject(event: string, originId: string | null = OTHER_TAB_ID) {
   })
 }
 
+function emitWorkspace(
+  changes: Partial<Workspace> = {},
+  originId: string | null = OTHER_TAB_ID,
+) {
+  const workspace = workspaceEventSchema.shape.workspace.parse({
+    ...WORKSPACE,
+    ...changes,
+  })
+
+  act(() => {
+    fakeSocket.serverEmits(SOCKET_EVENT.WORKSPACE_UPDATED, {
+      originId,
+      workspace,
+    })
+  })
+}
+
 describe('useWorkspaceRealtime', () => {
+  test('shows the new name and icon of the open workspace', async () => {
+    const { changeWorkspace } = await openOverview()
+    const changes = { name: 'Renamed', iconUrl: ICON_URL }
+
+    changeWorkspace('ada-lab', changes)
+    emitWorkspace(changes)
+
+    const summary = await screen.findByRole('region', { name: 'Renamed' })
+
+    expect(summary.querySelector('[role="img"] img')).toHaveAttribute(
+      'src',
+      ICON_URL,
+    )
+    await waitFor(() => expect(document.title).toContain('Renamed'))
+  })
+
+  test('moves the open page to the new address of the workspace', async () => {
+    const { changeWorkspace, fetchMock, router } = await openOverview()
+    const changes = { slug: 'ada-works' }
+
+    changeWorkspace('ada-lab', changes)
+
+    const before = countRequests(fetchMock, '/api/v1/workspaces/ada-lab')
+
+    emitWorkspace(changes)
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/workspaces/ada-works')
+    })
+    expect(await screen.findByRole('region', { name: WORKSPACE.name })).toBeVisible()
+    expect(countRequests(fetchMock, '/api/v1/workspaces/ada-lab')).toBe(before)
+  })
+
+  test('ignores a change of another workspace', async () => {
+    const { fetchMock } = await openOverview()
+
+    const before = countRequests(fetchMock, WORKSPACES_PATH)
+
+    emitWorkspace({ id: SECOND_WORKSPACE.id })
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(countRequests(fetchMock, WORKSPACES_PATH)).toBe(before)
+  })
+
   test('joins the room of the open workspace', async () => {
     await openProjects()
 

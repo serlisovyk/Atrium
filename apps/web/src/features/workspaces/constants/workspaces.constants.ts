@@ -3,11 +3,13 @@ import {
   projectEventSchema,
   SOCKET_EVENT,
   WORKSPACE_ROLE,
+  workspaceEventSchema,
   type CreateWorkspaceRequest,
   type DeleteWorkspaceRequest,
   type ProjectDeletedEvent,
   type ProjectEvent,
   type UpdateWorkspaceRequest,
+  type WorkspaceEvent,
   type WorkspaceRole,
 } from '@atrium/shared'
 import type { FormFieldConfig } from '@shared/forms'
@@ -23,6 +25,9 @@ export const PROJECT_CHANGED_SUBSCRIPTIONS: readonly SocketSubscription<ProjectE
 
 export const PROJECT_DELETED_SUBSCRIPTIONS: readonly SocketSubscription<ProjectDeletedEvent>[] =
   [{ name: SOCKET_EVENT.PROJECT_DELETED, schema: projectDeletedEventSchema }]
+
+export const WORKSPACE_UPDATED_SUBSCRIPTIONS: readonly SocketSubscription<WorkspaceEvent>[] =
+  [{ name: SOCKET_EVENT.WORKSPACE_UPDATED, schema: workspaceEventSchema }]
 
 export const MANAGER_ROLES: readonly WorkspaceRole[] = [
   WORKSPACE_ROLE.OWNER,
