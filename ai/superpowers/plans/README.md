@@ -559,3 +559,5 @@ Read only the plan of the feature you change.
   confirmation, the `files` table, the checks of a file, the nightly sweep, the steps.
 - [MCP tools of labels and sprints](2026-12-22-my-810-mcp-labels-sprints.md): MY-810, two read
   tools, labels and a sprint of a task by name, the steps.
+- [File links and removal with a workspace](2026-12-22-my-552-api-file-links.md): MY-552, the
+  presigned GET, the batch endpoint, the removal job, the nightly sweep, the steps.

@@ -287,3 +287,5 @@ the spec of the feature you change.
   purposes with their types and sizes, the errors.
 - [MCP tools of labels and sprints](2026-12-22-my-810-mcp-labels-sprints.md): MY-810, the two read
   tools, the `labels` and `sprint` inputs of the task tools, errors.
+- [File links and removal with a workspace](2026-12-22-my-552-api-file-links.md): MY-552, the batch
+  endpoint of links, what a link serves, the removal of a deleted workspace's files.
