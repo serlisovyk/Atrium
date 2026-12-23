@@ -2,9 +2,14 @@ import { createZodDto } from 'nestjs-zod'
 import {
   accountResponseSchema,
   changePasswordRequestSchema,
+  deleteAccountRequestSchema,
   setAvatarRequestSchema,
   updateAccountRequestSchema,
 } from '@atrium/shared'
+
+export class DeleteAccountRequestDto extends createZodDto(
+  deleteAccountRequestSchema,
+) {}
 
 export class ChangePasswordRequestDto extends createZodDto(
   changePasswordRequestSchema,

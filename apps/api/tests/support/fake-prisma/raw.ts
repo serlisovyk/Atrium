@@ -113,9 +113,39 @@ function applyTaskLock({ values }: RawStatement): { id: string }[] {
     .map(({ id }) => ({ id }))
 }
 
+function applyUserLock({ values }: RawStatement): { id: string }[] {
+  return db.users.filter(({ id }) => id === values[0]).map(({ id }) => ({ id }))
+}
+
+function applyMembershipLock({ values }: RawStatement): unknown[] {
+  return db.memberships
+    .filter(({ userId }) => userId === values[0])
+    .map(({ workspaceId, role }) => ({ workspaceId, role }))
+}
+
+function applyWorkspaceLock({ values }: RawStatement): unknown[] {
+  const [ids] = values
+
+  if (!Array.isArray(ids)) return []
+
+  return db.workspaces
+    .filter(({ id }) => ids.includes(id))
+    .map(({ id, name, slug }) => ({ id, name, slug }))
+}
+
 function applyRawQuery(query: unknown): unknown[] {
-  if (isRawStatement(query) && query.sql.includes('"avatar_file_id"')) {
-    return applyAvatarLock(query)
+  if (isRawStatement(query) && query.sql.includes('FROM "users" WHERE')) {
+    return query.sql.includes('"avatar_file_id"')
+      ? applyAvatarLock(query)
+      : applyUserLock(query)
+  }
+
+  if (isRawStatement(query) && query.sql.includes('FROM "memberships"')) {
+    return applyMembershipLock(query)
+  }
+
+  if (isRawStatement(query) && query.sql.includes('SELECT "id", "name", "slug"')) {
+    return applyWorkspaceLock(query)
   }
 
   if (isRawStatement(query) && query.sql.includes('"icon_file_id"')) {

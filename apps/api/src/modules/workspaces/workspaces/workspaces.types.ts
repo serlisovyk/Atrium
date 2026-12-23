@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import type { WorkspaceEvent } from '@atrium/shared'
 import type { IconLink } from '@modules/platform/files/icons'
 import type { WorkspaceRow } from '@modules/workspaces/access'
+import type { MembershipWithdrawal } from '@modules/workspaces/members'
 import type {
   createWorkspaceToolSchema,
   updateWorkspaceToolSchema,
@@ -26,6 +27,11 @@ export interface RemovedWorkspace {
   id: string
   name: string
   slug: string
+}
+
+export interface WorkspacesDeparture {
+  deleted: WorkspaceDeletedPayload[]
+  withdrawals: MembershipWithdrawal[]
 }
 
 export interface WorkspaceDeletedPayload {

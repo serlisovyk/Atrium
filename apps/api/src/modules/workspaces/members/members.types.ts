@@ -17,6 +17,11 @@ export type MemberWorkspaceRow = Prisma.MembershipGetPayload<
   SelectQuery<typeof MEMBER_WORKSPACE_SELECT>
 >
 
+export interface LockedMembership {
+  workspaceId: string
+  role: WorkspaceRole
+}
+
 export interface MembershipRemoval {
   type: AuditEventType
   workspaceId: string

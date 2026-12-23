@@ -19,14 +19,17 @@ import {
 } from '@modules/identity/auth'
 import { getEnv, type AppEnv } from '@common/config'
 import { RateLimit } from '@common/throttler'
+import { AccountDeletionService } from './account-deletion.service'
 import { AccountService } from './account.service'
 import {
   ChangePasswordRequestDto,
+  DeleteAccountRequestDto,
   SetAvatarRequestDto,
   UpdateAccountRequestDto,
 } from './account.dto'
 import {
   AccountChangePasswordDocs,
+  AccountDeleteDocs,
   AccountGetDocs,
   AccountLogOutAllDocs,
   AccountRemoveAvatarDocs,
@@ -34,7 +37,10 @@ import {
   AccountTagDocs,
   AccountUpdateDocs,
 } from './account.swagger'
-import { PASSWORD_CHANGE_RATE_LIMIT } from './account.constants'
+import {
+  ACCOUNT_DELETION_RATE_LIMIT,
+  PASSWORD_CHANGE_RATE_LIMIT,
+} from './account.constants'
 
 @AccountTagDocs()
 @Controller('account')
@@ -43,6 +49,7 @@ export class AccountController {
 
   constructor(
     private readonly accountService: AccountService,
+    private readonly accountDeletionService: AccountDeletionService,
     configService: ConfigService<AppEnv, true>,
   ) {
     this.isCookieSecure = getEnv(configService, 'app.isProduction')
@@ -61,6 +68,20 @@ export class AccountController {
     @Body() body: UpdateAccountRequestDto,
   ) {
     return this.accountService.changeAccount(user.id, body)
+  }
+
+  @AccountDeleteDocs()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit(ACCOUNT_DELETION_RATE_LIMIT)
+  @Delete()
+  async deleteAccount(
+    @CurrentUser() user: AuthUser,
+    @Body() body: DeleteAccountRequestDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    await this.accountDeletionService.erase(user.id, body)
+
+    clearRefreshCookie(response, this.isCookieSecure)
   }
 
   @AccountSetAvatarDocs()

@@ -8,9 +8,9 @@ import {
   type WorkspaceWithIconRow,
 } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
-import { lockWorkspaceIcon } from './workspaces.sql'
+import { lockWorkspaceIcon, lockWorkspaceRows } from './workspaces.sql'
 import { WORKSPACE_ICON_SELECT } from './workspaces.constants'
-import type { NewWorkspace } from './workspaces.types'
+import type { NewWorkspace, RemovedWorkspace } from './workspaces.types'
 
 @Injectable()
 export class WorkspacesRepository {
@@ -52,6 +52,10 @@ export class WorkspacesRepository {
       data: { iconFileId },
       select: { id: true },
     })
+  }
+
+  lockRows(ids: readonly string[]): Promise<RemovedWorkspace[]> {
+    return this.prisma.db.$queryRaw<RemovedWorkspace[]>(lockWorkspaceRows(ids))
   }
 
   async delete(id: string): Promise<void> {

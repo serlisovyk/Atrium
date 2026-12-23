@@ -72,6 +72,14 @@ export class UsersService {
     return this.usersRepository.lockAvatar(id)
   }
 
+  reserve(id: string): Promise<boolean> {
+    return this.usersRepository.lockRow(id)
+  }
+
+  erase(id: string): Promise<void> {
+    return this.usersRepository.delete(id)
+  }
+
   changeAvatar(id: string, avatarFileId: string | null): Promise<void> {
     return this.usersRepository.updateAvatar(id, avatarFileId)
   }

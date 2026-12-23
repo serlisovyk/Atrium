@@ -65,18 +65,7 @@ export class AccountService {
   ): Promise<void> {
     const { currentPassword, newPassword } = request
 
-    const currentHash = await this.usersService.findPasswordHash(userId)
-
-    if (!currentHash) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
-
-    const isCurrentPasswordValid = await verify(currentHash, currentPassword)
-
-    if (!isCurrentPasswordValid) {
-      throw new BadRequestException({
-        message: WRONG_PASSWORD_MESSAGE,
-        details: { currentPassword: FIELD_ERROR_CODE.WRONG_PASSWORD },
-      })
-    }
+    await this.assertPassword(userId, currentPassword)
 
     const passwordHash = await hash(newPassword)
 
@@ -107,6 +96,21 @@ export class AccountService {
     })
 
     await this.sessionsService.announceEnded(userId)
+  }
+
+  async assertPassword(userId: string, password: string): Promise<void> {
+    const currentHash = await this.usersService.findPasswordHash(userId)
+
+    if (!currentHash) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    const isPasswordValid = await verify(currentHash, password)
+
+    if (isPasswordValid) return
+
+    throw new BadRequestException({
+      message: WRONG_PASSWORD_MESSAGE,
+      details: { currentPassword: FIELD_ERROR_CODE.WRONG_PASSWORD },
+    })
   }
 
   private async replaceAvatar(userId: string, fileId: string | null): Promise<void> {

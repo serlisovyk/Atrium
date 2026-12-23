@@ -2,6 +2,7 @@ import { applyDecorators, HttpStatus } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOperation,
@@ -62,6 +63,37 @@ export function AccountUpdateDocs() {
         'The token is missing, malformed or expired, or its user no longer exists.',
       type: ErrorResponseDto,
     }),
+  )
+}
+
+export function AccountDeleteDocs() {
+  return applyDecorators(
+    ApiBearerAuth(),
+    ApiOperation({
+      summary: 'Delete the account',
+      description:
+        'Deletes the user of the access token for good after checking the current password. Workspaces with no other member are deleted with it; the other workspaces lose the member as on leaving. Comments, history, time entries, links and attachments stay without a person, and a task the user created has `creatorId: null`. Takes a login session only, not a personal access token. Limited to 5 requests per 15 minutes per address, whatever the answer.',
+    }),
+    ApiNoContentResponse({
+      description:
+        'The account is deleted, every session is closed and the `atrium_refresh` cookie cleared.',
+    }),
+    ApiBadRequestResponse({
+      description:
+        'The password is missing or fails its rule, or it is wrong: `details` is then `{ currentPassword: WRONG_PASSWORD }` and nothing changes.',
+      type: ErrorResponseDto,
+    }),
+    ApiUnauthorizedResponse({
+      description:
+        'The token is missing, malformed or expired, or its user no longer exists.',
+      type: ErrorResponseDto,
+    }),
+    ApiConflictResponse({
+      description:
+        '`CANNOT_DELETE_SERVER_ADMIN`: the email is listed in `ADMIN_EMAILS`. `OWNS_WORKSPACES`: the user owns workspaces with other members; `details.workspaces` lists their `slug` and `name`, transfer or delete them first. Nothing changes.',
+      type: ErrorResponseDto,
+    }),
+    RateLimitDocs(),
   )
 }
 

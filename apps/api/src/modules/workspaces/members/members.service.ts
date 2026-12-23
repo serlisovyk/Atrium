@@ -34,6 +34,7 @@ import {
   WORKSPACE_MEMBERS_LIMIT_MESSAGE,
 } from './members.constants'
 import type {
+  LockedMembership,
   MemberRemovedPayload,
   MembershipRemoval,
   MembershipWithdrawal,
@@ -71,6 +72,17 @@ export class MembersService {
 
   findUserIds(workspaceId: string): Promise<string[]> {
     return this.membersRepository.selectUserIds(workspaceId)
+  }
+
+  reserveMembershipsOf(userId: string): Promise<LockedMembership[]> {
+    return this.membersRepository.lockOfUser(userId)
+  }
+
+  findSharedWorkspaceIds(
+    workspaceIds: readonly string[],
+    userId: string,
+  ): Promise<string[]> {
+    return this.membersRepository.selectSharedIds(workspaceIds, userId)
   }
 
   async promoteToOwner(workspaceId: string, userId: string): Promise<boolean> {

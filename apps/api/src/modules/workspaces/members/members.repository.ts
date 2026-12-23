@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { WORKSPACE_ROLE, type WorkspaceRole } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
+import { lockMembershipsOfUser } from './members.sql'
 import { toProjectMembersWhere } from './members.utils'
 import {
   MEMBER_ORDER,
@@ -9,7 +10,11 @@ import {
   MEMBER_WORKSPACE_SELECT,
   MEMBER_WORKSPACE_ORDER,
 } from './members.constants'
-import type { MemberRow, MemberWorkspaceRow } from './members.types'
+import type {
+  LockedMembership,
+  MemberRow,
+  MemberWorkspaceRow,
+} from './members.types'
 
 @Injectable()
 export class MembersRepository {
@@ -68,6 +73,24 @@ export class MembersRepository {
     })
 
     return members.map(({ userId }) => userId)
+  }
+
+  lockOfUser(userId: string): Promise<LockedMembership[]> {
+    return this.prisma.db.$queryRaw<LockedMembership[]>(
+      lockMembershipsOfUser(userId),
+    )
+  }
+
+  async selectSharedIds(
+    workspaceIds: readonly string[],
+    userId: string,
+  ): Promise<string[]> {
+    const groups = await this.prisma.db.membership.groupBy({
+      by: ['workspaceId'],
+      where: { workspaceId: { in: [...workspaceIds] }, userId: { not: userId } },
+    })
+
+    return groups.map(({ workspaceId }) => workspaceId)
   }
 
   async insertOwner(workspaceId: string, userId: string): Promise<void> {
