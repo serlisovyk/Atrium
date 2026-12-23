@@ -22,6 +22,12 @@ export interface NewWorkspace {
   slug: string
 }
 
+export interface RemovedWorkspace {
+  id: string
+  name: string
+  slug: string
+}
+
 export interface WorkspaceDeletedPayload {
   workspaceId: string
   userIds: string[]

@@ -9,6 +9,7 @@ import { WorkspacesController } from './workspaces.controller'
 import { WorkspacesMcp } from './workspaces.mcp'
 import { WorkspacesCreateService } from './workspaces-create.service'
 import { WorkspacesIconService } from './workspaces-icon.service'
+import { WorkspacesRemovalService } from './workspaces-removal.service'
 import { WorkspacesService } from './workspaces.service'
 import { WorkspacesRepository } from './workspaces.repository'
 
@@ -26,6 +27,7 @@ import { WorkspacesRepository } from './workspaces.repository'
     WorkspacesService,
     WorkspacesCreateService,
     WorkspacesIconService,
+    WorkspacesRemovalService,
     WorkspacesRepository,
     WorkspacesMcp,
   ],

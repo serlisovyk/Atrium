@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import type { AuditEventType, WorkspaceRole } from '@atrium/shared'
+import type { ClosedTimer } from '@modules/tracker/task-timers'
 import type { Prisma, SelectQuery } from '@common/prisma'
 import type {
   changeMemberRoleToolSchema,
@@ -22,6 +23,14 @@ export interface MembershipRemoval {
   userId: string
   role: WorkspaceRole
   actorId: string
+}
+
+export interface MembershipWithdrawal {
+  workspaceId: string
+  userId: string
+  actorId: string
+  resyncProjectIds: string[]
+  closedTimers: ClosedTimer[]
 }
 
 export interface MemberRoleChangedPayload {

@@ -35,6 +35,7 @@ import { MembersService } from '@modules/workspaces/members'
 import { emitBusEvent } from '@common/events'
 import { isUniqueConstraintError, PrismaService } from '@common/prisma'
 import { WORKSPACE_BUS_EVENT } from '@shared/constants'
+import { WorkspacesRemovalService } from './workspaces-removal.service'
 import { WorkspacesRepository } from './workspaces.repository'
 import {
   toSlugTakenException,
@@ -45,7 +46,6 @@ import {
   OWNER_TRANSFER_TO_SELF_MESSAGE,
   WORKSPACE_NAME_MISMATCH_MESSAGE,
 } from './workspaces.constants'
-import type { WorkspaceDeletedPayload } from './workspaces.types'
 
 @Injectable()
 export class WorkspacesService {
@@ -59,6 +59,7 @@ export class WorkspacesService {
     private readonly projectGuestsService: ProjectGuestsService,
     private readonly membersService: MembersService,
     private readonly iconUrlsService: IconUrlsService,
+    private readonly workspacesRemovalService: WorkspacesRemovalService,
   ) {}
 
   async list(userId: string): Promise<WorkspacesResponse> {
@@ -161,30 +162,11 @@ export class WorkspacesService {
       })
     }
 
-    const audience = await this.prisma.runTransaction(async () => {
-      const userIds = await this.membersService.findUserIds(workspace.id)
+    const event = await this.prisma.runTransaction(() =>
+      this.workspacesRemovalService.erase(userId, workspace),
+    )
 
-      const projectIds = await this.projectsService.findIds(workspace.id)
-
-      await this.workspacesRepository.delete(workspace.id)
-
-      await this.auditService.record({
-        type: AUDIT_EVENT_TYPE.WORKSPACE_DELETED,
-        actorId: userId,
-        workspaceId: workspace.id,
-        details: { name: workspace.name, slug: workspace.slug },
-      })
-
-      return { userIds, projectIds }
-    })
-
-    const event: WorkspaceDeletedPayload = {
-      workspaceId: workspace.id,
-      userIds: audience.userIds,
-      projectIds: audience.projectIds,
-    }
-
-    await emitBusEvent(this.eventEmitter, WORKSPACE_BUS_EVENT.DELETED, event)
+    await this.workspacesRemovalService.announce(event)
   }
 
   async transfer(

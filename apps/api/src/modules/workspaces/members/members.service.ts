@@ -36,6 +36,7 @@ import {
 import type {
   MemberRemovedPayload,
   MembershipRemoval,
+  MembershipWithdrawal,
   MemberWorkspaceRow,
 } from './members.types'
 
@@ -163,40 +164,40 @@ export class MembersService {
     })
   }
 
-  private async removeMembership(removal: MembershipRemoval): Promise<void> {
+  async withdraw(removal: MembershipRemoval): Promise<MembershipWithdrawal | null> {
     const { type, workspaceId, userId, role, actorId } = removal
 
-    const effects = await this.prisma.runTransaction(async () => {
-      const isDeleted = await this.membersRepository.deleteWithRole(
-        workspaceId,
-        userId,
-        role,
-      )
+    const isDeleted = await this.membersRepository.deleteWithRole(
+      workspaceId,
+      userId,
+      role,
+    )
 
-      if (!isDeleted) return null
+    if (!isDeleted) return null
 
-      const projectIds = await this.taskCascadeService.clearAssigneeInWorkspace(
-        userId,
-        workspaceId,
-        actorId,
-      )
+    const resyncProjectIds = await this.taskCascadeService.clearAssigneeInWorkspace(
+      userId,
+      workspaceId,
+      actorId,
+    )
 
-      const closedTimers = await this.taskTimersService.closeOfUserInWorkspace(
-        userId,
-        workspaceId,
-      )
+    const closedTimers = await this.taskTimersService.closeOfUserInWorkspace(
+      userId,
+      workspaceId,
+    )
 
-      await this.auditService.record({
-        type,
-        actorId,
-        targetId: userId,
-        workspaceId,
-      })
-
-      return { resyncIds: projectIds, closedTimers }
+    await this.auditService.record({
+      type,
+      actorId,
+      targetId: userId,
+      workspaceId,
     })
 
-    if (!effects) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+    return { workspaceId, userId, actorId, resyncProjectIds, closedTimers }
+  }
+
+  async announceWithdrawal(withdrawal: MembershipWithdrawal): Promise<void> {
+    const { workspaceId, userId, actorId, resyncProjectIds } = withdrawal
 
     const projectIds = await this.projectsService.findIds(workspaceId)
 
@@ -204,13 +205,21 @@ export class MembersService {
       workspaceId,
       userId,
       actorId,
-      resyncProjectIds: effects.resyncIds,
+      resyncProjectIds,
       projectIds,
     }
 
     await emitBusEvent(this.eventEmitter, MEMBER_BUS_EVENT.REMOVED, event)
 
-    await this.taskTimersService.announceStops(effects.closedTimers)
+    await this.taskTimersService.announceStops(withdrawal.closedTimers)
+  }
+
+  private async removeMembership(removal: MembershipRemoval): Promise<void> {
+    const withdrawal = await this.prisma.runTransaction(() => this.withdraw(removal))
+
+    if (!withdrawal) throw new NotFoundException(MEMBER_NOT_FOUND_MESSAGE)
+
+    await this.announceWithdrawal(withdrawal)
   }
 
   private async assertUnderLimit(workspaceId: string): Promise<void> {
