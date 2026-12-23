@@ -13,6 +13,11 @@ export function AvatarSection() {
           <Avatar key={name} id={`user-${index}`} name={name} />
         ))}
       </ShowcaseExample>
+      <ShowcaseExample title="A person who is gone">
+        <Avatar id="gone-small" name={samples.longText} size="sm" isAnonymous />
+        <Avatar id="gone" name={samples.longText} isAnonymous />
+        <Avatar id="gone-large" name={samples.longText} size="lg" isAnonymous />
+      </ShowcaseExample>
       <ShowcaseExample title="One word, long name, an unusual start">
         <Avatar id="one" name={samples.people[0]?.split(' ')[0] ?? ''} />
         <Avatar id="long" name={samples.longText} />

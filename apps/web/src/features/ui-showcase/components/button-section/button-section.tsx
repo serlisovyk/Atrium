@@ -11,6 +11,7 @@ export function ButtonSection() {
         <Button variant="primary">{samples.title}</Button>
         <Button variant="secondary">{samples.title}</Button>
         <Button variant="ghost">{samples.title}</Button>
+        <Button variant="danger">{samples.title}</Button>
       </ShowcaseExample>
       <ShowcaseExample title="Disabled">
         <Button variant="primary" disabled>
@@ -20,6 +21,9 @@ export function ButtonSection() {
           {samples.title}
         </Button>
         <Button variant="ghost" disabled>
+          {samples.title}
+        </Button>
+        <Button variant="danger" disabled>
           {samples.title}
         </Button>
       </ShowcaseExample>

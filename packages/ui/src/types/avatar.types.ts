@@ -8,4 +8,5 @@ export interface AvatarProps {
   src?: string | null
   shape?: AvatarShape
   size?: AvatarSize
+  isAnonymous?: boolean
 }

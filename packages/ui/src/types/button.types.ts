@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from 'react'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 interface ButtonBaseProps {
   variant?: ButtonVariant

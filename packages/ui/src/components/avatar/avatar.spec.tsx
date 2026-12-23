@@ -11,6 +11,17 @@ describe('Avatar', () => {
     expect(avatar).toHaveTextContent('AS')
   })
 
+  test('shows an icon and no initials for a person who is gone', () => {
+    render(<Avatar id="u1" name="Deleted user" isAnonymous />)
+
+    const avatar = screen.getByRole('img', { name: 'Deleted user' })
+
+    expect(avatar.textContent).toBe('')
+    expect(avatar).toHaveAttribute('data-anonymous')
+    expect(avatar).not.toHaveAttribute('data-tone')
+    expect(avatar.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
   test('shows one letter for a one-word name', () => {
     render(<Avatar id="u1" name="Олена" />)
 

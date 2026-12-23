@@ -12,6 +12,15 @@ describe('Button', () => {
     )
   })
 
+  test('marks a destructive action with its variant', () => {
+    render(<Button variant="danger">Delete</Button>)
+
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveAttribute(
+      'data-variant',
+      'danger',
+    )
+  })
+
   test('calls onClick', () => {
     const onClick = vi.fn()
 

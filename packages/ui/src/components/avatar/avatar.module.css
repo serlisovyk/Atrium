@@ -71,6 +71,16 @@
     color: var(--color-avatar-6-text);
     background-color: var(--color-avatar-6);
   }
+
+  &[data-anonymous] {
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-sunken);
+  }
+}
+
+.anonymous {
+  width: 60%;
+  height: 60%;
 }
 
 .image {
