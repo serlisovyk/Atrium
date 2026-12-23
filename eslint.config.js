@@ -9,10 +9,11 @@ import tseslint from 'typescript-eslint'
 
 const TS_FILES = '**/*.{ts,tsx,mts}'
 const TEST_FILES = '**/*.spec.{ts,tsx}'
-const API_FILES = 'apps/api/**/*.ts'
-const API_MODULE_FILES = 'apps/api/src/modules/**/*.ts'
+const API_APPS = 'apps/{api,backup}'
+const API_FILES = `${API_APPS}/**/*.ts`
+const API_MODULE_FILES = `${API_APPS}/src/modules/**/*.ts`
 const REPOSITORY_FILES = '**/*.repository.ts'
-const API_SOURCE_FILES = 'apps/api/src/**/*.ts'
+const API_SOURCE_FILES = `${API_APPS}/src/**/*.ts`
 const DEEP_RELATIVE_IMPORT = {
   group: ['../../../*'],
   message:
@@ -24,8 +25,8 @@ const PLATFORM_MODULE_FILE = 'apps/api/src/modules/platform/platform.module.ts'
 const API_TEST_MAX_LINES = 400
 const API_SRC_MAX_LINES = 300
 const API_SRC_MAX_LINES_FILES = [
-  'apps/api/src/**/*.service.ts',
-  'apps/api/src/**/*.utils.ts',
+  `${API_APPS}/src/**/*.service.ts`,
+  `${API_APPS}/src/**/*.utils.ts`,
 ]
 const WEB_FILES = '{apps/web,packages/ui}/**/*.{js,ts,tsx}'
 
@@ -530,7 +531,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/api/tests/**/*.ts'],
+    files: [`${API_APPS}/tests/**/*.ts`],
     ignores: ['apps/api/tests/support/http/api-routes.ts'],
     rules: {
       ...syntaxRules(API_TEST_SYNTAX),
@@ -539,7 +540,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/api/tests/**/*.spec.ts'],
+    files: [`${API_APPS}/tests/**/*.spec.ts`],
     ignores: ['apps/api/tests/support/http/api-routes.ts'],
     rules: syntaxRules([
       ...API_TEST_SYNTAX,
@@ -548,7 +549,7 @@ export default defineConfig([
     ]),
   },
   {
-    files: ['apps/api/tests/**/*.ts'],
+    files: [`${API_APPS}/tests/**/*.ts`],
     rules: { 'max-lines': ['error', API_TEST_MAX_LINES] },
   },
   {

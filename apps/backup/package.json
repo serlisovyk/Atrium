@@ -1,0 +1,42 @@
+{
+  "name": "@atrium/backup",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Atrium backup app: the nightly dump of the database, a NestJS process without HTTP",
+  "scripts": {
+    "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
+    "build": "nest build",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:coverage": "vitest run --project unit --coverage",
+    "test:watch": "vitest --project unit",
+    "test:integration": "vitest run --project integration"
+  },
+  "dependencies": {
+    "@atrium/shared": "workspace:*",
+    "@nestjs/bullmq": "^12.0.2",
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^11.2.14",
+    "bullmq": "^6.9.0",
+    "ioredis": "^6.2.0",
+    "nestjs-pino": "^5.3.2",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.24",
+    "@nestjs/testing": "^11.2.14",
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "^1.16.31",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "pino-pretty": "^13.2.0",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "catalog:"
+  }
+}
