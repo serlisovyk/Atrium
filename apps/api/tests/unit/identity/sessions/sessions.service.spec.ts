@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { UnauthorizedException } from '@nestjs/common'
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import { Test } from '@nestjs/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -6,6 +7,7 @@ import { SessionsService } from '@modules/identity/sessions'
 import { SessionsRepository } from '@modules/identity/sessions/sessions.repository'
 import { PrismaService } from '@common/prisma'
 import { MS_PER_HOUR } from '@shared/constants'
+import { hashToken } from '@shared/utils'
 import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { addUser } from '@tests/support/seed/users'
 
@@ -35,11 +37,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 function addToken(userId: string, expiresInHours: number) {
+  const tokenHash: string = randomUUID()
+
   const token = {
     id: randomUUID(),
     userId,
     sessionId: randomUUID(),
-    tokenHash: randomUUID(),
+    tokenHash,
     expiresAt: new Date(NOW.getTime() + expiresInHours * MS_PER_HOUR),
     rotatedAt: null,
     createdAt: NOW,
@@ -84,6 +88,25 @@ describe('SessionsService', () => {
       addToken(addUser('Owen').id, 1)
 
       expect(await service.removeExpired()).toBe(0)
+    })
+  })
+  describe('rotate', () => {
+    test('refuses a token deleted while it was being rotated and issues nothing', async () => {
+      const owen = addUser('Owen')
+      const token = addToken(owen.id, 1)
+
+      token.tokenHash = hashToken('refresh-token')
+
+      fakePrisma.refreshToken.updateMany.mockImplementationOnce(() => {
+        db.refreshTokens.length = 0
+
+        return Promise.resolve({ count: 0 })
+      })
+
+      await expect(service.rotate('refresh-token')).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      )
+      expect(fakePrisma.refreshToken.create).not.toHaveBeenCalled()
     })
   })
 })

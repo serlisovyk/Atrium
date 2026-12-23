@@ -44,6 +44,12 @@ export class SessionsService {
 
       const isReplay = !isRotated
 
+      if (isReplay) {
+        const remaining = await this.sessionsRepository.selectByHash(tokenHash)
+
+        if (!remaining) return
+      }
+
       const isStolen =
         isReplay && isOutsideReuseWindow(storedToken.rotatedAt ?? now, now)
 
