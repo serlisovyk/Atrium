@@ -1,0 +1,1 @@
+export const PICTURE_LINKS_STALE_TIME_MS = 30 * 60 * 1000

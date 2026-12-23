@@ -309,6 +309,10 @@ class ApiRoutes {
     return `${this.workspaceFiles(slug)}/${encodeURIComponent(fileId)}/confirm`
   }
 
+  workspaceFileLinks(slug: string) {
+    return `${this.workspaceFiles(slug)}/links`
+  }
+
   workspaceSearch(slug: string) {
     return `${this.workspace(slug)}/search`
   }

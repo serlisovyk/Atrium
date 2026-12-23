@@ -1,3 +1,6 @@
 export { getTaskItemLabel } from './get-task-item-label'
 export { toggleTaskItem } from './toggle-task-item'
 export { remarkMentions } from './remark-mentions'
+export { findPictureIds } from './find-picture-ids'
+export { getPictureId } from './get-picture-id'
+export { transformMarkdownUrl } from './transform-markdown-url'

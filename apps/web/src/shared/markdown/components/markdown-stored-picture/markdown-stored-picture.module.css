@@ -1,0 +1,20 @@
+.frame {
+  display: inline-block;
+  max-width: 100%;
+  margin-block: var(--space-1);
+  vertical-align: top;
+
+  &[data-loading] {
+    min-width: min(100%, var(--text-width-narrow));
+    min-height: calc(var(--control-height) * 4);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-sunken);
+  }
+}
+
+.picture {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: var(--radius-sm);
+}

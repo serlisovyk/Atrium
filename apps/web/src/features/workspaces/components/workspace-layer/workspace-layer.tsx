@@ -1,9 +1,20 @@
 import { Outlet } from '@tanstack/react-router'
-import { useLeaveLostWorkspace, useWorkspaceRealtime } from '../../hooks'
+import { PictureWorkspaceContext } from '@shared/markdown'
+import {
+  useLeaveLostWorkspace,
+  useWorkspace,
+  useWorkspaceRealtime,
+} from '../../hooks'
 
 export function WorkspaceLayer() {
+  const { slug } = useWorkspace()
+
   useLeaveLostWorkspace()
   useWorkspaceRealtime()
 
-  return <Outlet />
+  return (
+    <PictureWorkspaceContext value={slug}>
+      <Outlet />
+    </PictureWorkspaceContext>
+  )
 }

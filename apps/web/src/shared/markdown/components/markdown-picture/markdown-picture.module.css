@@ -1,0 +1,11 @@
+.placeholder {
+  display: block;
+  width: min(100%, var(--text-width-narrow));
+  height: calc(var(--control-height) * 4);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-sunken);
+
+  @media (forced-colors: active) {
+    outline: var(--border-width) solid transparent;
+  }
+}

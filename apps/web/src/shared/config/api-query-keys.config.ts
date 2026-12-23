@@ -158,6 +158,10 @@ class ApiQueryKeys {
     return [...this.workspace(slug), 'audit', request]
   }
 
+  fileLinks(slug: string, ids: readonly string[]) {
+    return [...this.workspace(slug), 'file-links', ids]
+  }
+
   workspaceSearch(slug: string, searchTerm: string) {
     return [...this.workspace(slug), 'search', searchTerm]
   }

@@ -152,6 +152,15 @@ describe('API_QUERY_KEYS', () => {
     ])
   })
 
+  test('builds the key of the links of files under the workspace', () => {
+    expect(API_QUERY_KEYS.fileLinks('ada-lab', ['id'])).toEqual([
+      'workspace',
+      'ada-lab',
+      'file-links',
+      ['id'],
+    ])
+  })
+
   test('builds the key of an invite link from its token', () => {
     expect(API_QUERY_KEYS.inviteLink('a-token')).toEqual(['invite-link', 'a-token'])
   })

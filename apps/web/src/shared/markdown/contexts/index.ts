@@ -1,2 +1,5 @@
+export { InsideLinkContext } from './inside-link'
 export { MarkdownToggleContext } from './markdown-toggle'
+export { PictureLinksContext } from './picture-links'
+export { PictureWorkspaceContext } from './picture-workspace'
 export { TaskItemContext } from './task-item'

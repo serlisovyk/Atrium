@@ -6,3 +6,10 @@ export type { MarkdownProps } from './markdown.types'
 export type { TaskItem } from './task-item.types'
 export type { MentionTreeFile, MentionTreeNode } from './remark-mentions.types'
 export type { MarkdownLinkProps, MarkdownMentionProps } from './markdown-link.types'
+export type { PictureLinks } from './picture-links.types'
+export type {
+  MarkdownPictureProps,
+  MarkdownPicturesProps,
+  MarkdownStoredPictureProps,
+  PictureState,
+} from './markdown-picture.types'

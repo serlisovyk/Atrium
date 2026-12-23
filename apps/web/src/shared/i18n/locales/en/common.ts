@@ -38,6 +38,10 @@ export const common = {
 
 export const markdown = {
   unknownMention: 'unknown',
+  picture: {
+    loading: 'Loading the picture',
+    unavailable: 'Picture unavailable',
+  },
 } as const satisfies LocaleShape<typeof ukMarkdown>
 
 export const invalidLink = {

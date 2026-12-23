@@ -8,7 +8,9 @@
   position: fixed;
   inset: auto;
   max-width: min(var(--text-width-narrow), calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100dvh - 2 * var(--space-4));
   margin: 0;
+  overflow-y: auto;
   padding: var(--space-3) var(--space-4);
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);

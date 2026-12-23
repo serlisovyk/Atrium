@@ -1,11 +1,27 @@
+import { use } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { MARKDOWN_COMPONENTS, MARKDOWN_PLUGINS } from '../../constants'
-import { MarkdownToggleContext } from '../../contexts'
+import { MarkdownToggleContext, PictureWorkspaceContext } from '../../contexts'
 import type { MarkdownProps } from '../../types'
-import { toggleTaskItem } from '../../utils'
+import { findPictureIds, toggleTaskItem, transformMarkdownUrl } from '../../utils'
+import { MarkdownPictures } from '../markdown-pictures'
 import styles from './markdown.module.css'
 
 export function Markdown({ children, onChange }: MarkdownProps) {
+  const slug = use(PictureWorkspaceContext)
+
+  const pictureIds = findPictureIds(children)
+
+  const content = (
+    <ReactMarkdown
+      remarkPlugins={MARKDOWN_PLUGINS}
+      components={MARKDOWN_COMPONENTS}
+      urlTransform={transformMarkdownUrl}
+    >
+      {children}
+    </ReactMarkdown>
+  )
+
   const toggle =
     onChange &&
     ((offset: number) => {
@@ -17,12 +33,12 @@ export function Markdown({ children, onChange }: MarkdownProps) {
   return (
     <div className={styles.markdown}>
       <MarkdownToggleContext value={toggle ?? null}>
-        <ReactMarkdown
-          remarkPlugins={MARKDOWN_PLUGINS}
-          components={MARKDOWN_COMPONENTS}
-        >
-          {children}
-        </ReactMarkdown>
+        {(!slug || pictureIds.length === 0) && content}
+        {slug && pictureIds.length > 0 && (
+          <MarkdownPictures slug={slug} ids={pictureIds}>
+            {content}
+          </MarkdownPictures>
+        )}
       </MarkdownToggleContext>
     </div>
   )

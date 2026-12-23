@@ -29,6 +29,10 @@ export const common = {
 
 export const markdown = {
   unknownMention: 'невідомий',
+  picture: {
+    loading: 'Завантаження зображення',
+    unavailable: 'Зображення недоступне',
+  },
 } as const
 
 export const invalidLink = {
