@@ -1,3 +1,4 @@
+import { isPictureFile } from '@shared/utils/is-picture-file'
 import type { FileDropHandlers } from '../../types'
 
 const FILES_TYPE = 'Files'
@@ -30,6 +31,12 @@ export function listenFileDrop(
   const handleOver = (event: DragEvent) => {
     if (!isFileDrag(event) || !event.dataTransfer) return
 
+    if (event.defaultPrevented) {
+      onDraggingChange(false)
+
+      return
+    }
+
     event.preventDefault()
 
     const accepted = isAccepted(event)
@@ -48,10 +55,17 @@ export function listenFileDrop(
   const handleDrop = (event: DragEvent) => {
     if (!isFileDrag(event)) return
 
+    const isClaimed = event.defaultPrevented
+
     event.preventDefault()
     onDraggingChange(false)
 
-    if (isAccepted(event)) onFiles([...(event.dataTransfer?.files ?? [])])
+    if (!isAccepted(event)) return
+
+    const files = [...(event.dataTransfer?.files ?? [])]
+    const rest = isClaimed ? files.filter((file) => !isPictureFile(file)) : files
+
+    if (rest.length > 0) onFiles(rest)
   }
 
   const handleElementDragStart = () => {

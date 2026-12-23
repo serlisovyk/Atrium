@@ -5,7 +5,7 @@ import { useTaskDraft } from '../use-task-draft'
 import { useTaskField } from '../use-task-field'
 
 export function useTaskTextField(props: UseTaskTextFieldProps) {
-  const { task, projectKey, name, canEdit } = props
+  const { task, projectKey, name, canEdit, isUploadRunning } = props
 
   const { restored, restoredBase, save, discard } = useTaskDraft(task, name)
 
@@ -15,6 +15,7 @@ export function useTaskTextField(props: UseTaskTextFieldProps) {
     name,
     restoredValue: canEdit ? (restored ?? undefined) : undefined,
     restoredBase,
+    isUploadRunning,
     onSaved: discard,
   })
 

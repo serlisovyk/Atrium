@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTranslateFieldError } from '@shared/forms'
 import { useShowToast } from '@shared/toast'
+import { toSavedText } from '@shared/utils/to-saved-text'
 import type { TaskFieldHeldValue, UseTaskFieldProps } from '../../types'
 import {
   isUntouchedValue,
@@ -16,6 +17,7 @@ import { useSaveTaskField } from '../use-save-task-field'
 
 export function useTaskField(props: UseTaskFieldProps) {
   const { task, projectKey, name, restoredValue, restoredBase, onSaved } = props
+  const { isUploadRunning } = props
 
   const { t } = useTranslation()
 
@@ -84,7 +86,25 @@ export function useTaskField(props: UseTaskFieldProps) {
     return base
   }
 
-  const send = async (nextValue: string, original: string, updatedAt: string) => {
+  const prepare = (text: string) => {
+    const saved = toSavedText(
+      text,
+      (key) => isMountedRef.current && Boolean(isUploadRunning?.(key)),
+    )
+
+    if (saved !== null && saved !== text) {
+      typedRef.current = saved
+      setHeld((current) => current && { ...current, current: saved })
+    }
+
+    return saved
+  }
+
+  const send = async (text: string, original: string, updatedAt: string) => {
+    const nextValue = prepare(text)
+
+    if (nextValue === null) return
+
     sendingRef.current = nextValue
     setHeld(
       (current) => current && { ...current, sent: nextValue, isConflicting: false },
@@ -133,17 +153,21 @@ export function useTaskField(props: UseTaskFieldProps) {
   }
 
   const commit = () => {
-    if (!held || held.isConflicting || sendingRef.current === held.current) return
+    if (!held || held.isConflicting) return
+
+    const current = prepare(held.current)
+
+    if (current === null || sendingRef.current === current) return
 
     const original = held.sent ?? held.original
 
-    if (held.current === original) {
+    if (current === original) {
       if (held.sent === null) setHeld(null)
 
       return
     }
 
-    void send(held.current, original, held.updatedAt)
+    void send(current, original, held.updatedAt)
   }
 
   const select = (nextValue: string) => {

@@ -1,6 +1,11 @@
 export const upload = {
   progress: 'Завантаження файлу',
   cancel: 'Скасувати',
+  textPicture: {
+    placeholder: 'Завантаження {{name}}…',
+    uploading: 'Завантажуються картинки…',
+    fallbackName: 'Зображення',
+  },
   picture: {
     change: 'Змінити',
     remove: 'Прибрати',

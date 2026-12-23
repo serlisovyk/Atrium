@@ -6,4 +6,5 @@ export interface UseTaskTextFieldProps {
   projectKey: string
   name: TaskTextFieldName
   canEdit: boolean
+  isUploadRunning?: (key: string) => boolean
 }

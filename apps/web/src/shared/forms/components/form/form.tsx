@@ -1,7 +1,8 @@
-import { Fragment, type KeyboardEvent } from 'react'
+import { useState, type SyntheticEvent, type KeyboardEvent } from 'react'
 import type { FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { parseApiError } from '@shared/api'
+import { dropStalePlaceholders, RunningUploadsContext } from '@shared/picture-insert'
 import { FormError } from '../form-error'
 import { FormField } from '../form-field'
 import { FormFieldChip } from '../form-field-chip'
@@ -30,6 +31,10 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
 
   const translateFieldError = useTranslateFieldError()
 
+  const [runningUploads] = useState(() => new Set<string>())
+
+  const isUploadRunning = (key: string) => runningUploads.has(key)
+
   const {
     register,
     control,
@@ -49,6 +54,7 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
     onChange,
     onSuccess,
     isResetOnSuccess,
+    isUploadRunning,
   })
 
   const chipFields = fields.filter(({ variant }) => variant === 'chip')
@@ -84,18 +90,23 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
 
   const isSubmitHeld = isSubmitDisabledUntilDirty && !isDirty
 
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    dropStalePlaceholders(event.currentTarget, isUploadRunning)
+    submit(event)
+  }
+
   const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
-    if (isSendShortcut(event)) submit(event)
+    if (isSendShortcut(event)) handleSubmit(event)
   }
 
   return (
     <form
       className={styles.form}
       noValidate
-      onSubmit={submit}
+      onSubmit={handleSubmit}
       onKeyDown={handleKeyDown}
     >
-      <Fragment key={resetKey}>
+      <RunningUploadsContext key={resetKey} value={runningUploads}>
         {plainFields.map((field) => renderField(field))}
         {chipFields.length > 0 && (
           <div className={styles.chips}>
@@ -111,7 +122,7 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
             ))}
           </div>
         )}
-      </Fragment>
+      </RunningUploadsContext>
       {chipFields.map(({ name, label }) => {
         const message = translateFieldError(getFieldError(name))
 

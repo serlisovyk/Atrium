@@ -9,4 +9,5 @@ export interface UseTaskFieldProps {
   restoredValue?: string
   restoredBase?: DraftBase
   onSaved?: () => void
+  isUploadRunning?: (key: string) => boolean
 }

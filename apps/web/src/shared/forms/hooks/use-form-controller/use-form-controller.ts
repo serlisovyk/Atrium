@@ -6,9 +6,9 @@ import {
   type FieldValues,
   type Path,
 } from 'react-hook-form'
-import { ZOD_RESOLVER_OPTIONS } from '../../constants'
+import { UPLOADING_ERROR_CODE, ZOD_RESOLVER_OPTIONS } from '../../constants'
 import type { FormErrorKind, UseFormControllerProps } from '../../types'
-import { applyFieldErrors, toFormErrorKind } from '../../utils'
+import { applyFieldErrors, findUploadingFields, toFormErrorKind } from '../../utils'
 import { useLinkedFields } from '../use-linked-fields'
 import { useRestoreFocus } from '../use-restore-focus'
 
@@ -25,6 +25,7 @@ export function useFormController<Values extends FieldValues>(
     onChange,
     onSuccess,
     isResetOnSuccess = false,
+    isUploadRunning,
   } = props
 
   const {
@@ -115,8 +116,18 @@ export function useFormController<Values extends FieldValues>(
     return true
   }
 
+  const holdForUploads = (values: Values) => {
+    const uploadingNames = findUploadingFields(fieldNames, values, isUploadRunning)
+
+    for (const name of uploadingNames) {
+      setError(name, { message: UPLOADING_ERROR_CODE })
+    }
+
+    return uploadingNames.length > 0
+  }
+
   const submitValues = async (values: Values) => {
-    if (isSubmittingRef.current) return
+    if (isSubmittingRef.current || holdForUploads(values)) return
 
     isSubmittingRef.current = true
 

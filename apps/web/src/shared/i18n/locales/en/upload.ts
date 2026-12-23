@@ -4,6 +4,11 @@ import type { upload as ukUpload } from '../uk/upload'
 export const upload = {
   progress: 'Uploading the file',
   cancel: 'Cancel',
+  textPicture: {
+    placeholder: 'Uploading {{name}}…',
+    uploading: 'Uploading pictures…',
+    fallbackName: 'Picture',
+  },
   picture: {
     change: 'Change',
     remove: 'Remove',

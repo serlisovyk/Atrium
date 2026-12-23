@@ -1,5 +1,13 @@
-import { useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react'
 import { isSendShortcut } from '@shared/forms'
+import { usePictureInsert } from '@shared/picture-insert'
 import type { TaskDescriptionMode, TaskDescriptionProps } from '../../types'
 import { useTaskTextField } from '../use-task-text-field'
 
@@ -8,6 +16,8 @@ export function useTaskDescription({
   projectKey,
   canEdit,
 }: TaskDescriptionProps) {
+  const pictures = usePictureInsert()
+
   const {
     value,
     error,
@@ -22,7 +32,13 @@ export function useTaskDescription({
     showNewValue,
     keepValue,
     restoreValue,
-  } = useTaskTextField({ task, projectKey, name: 'description', canEdit })
+  } = useTaskTextField({
+    task,
+    projectKey,
+    name: 'description',
+    canEdit,
+    isUploadRunning: pictures.isRunning,
+  })
 
   const sectionRef = useRef<HTMLElement>(null)
 
@@ -30,6 +46,15 @@ export function useTaskDescription({
   const [isRestored, setIsRestored] = useState(isDirty)
 
   const isEditing = mode === 'edit'
+  const { isUploading } = pictures
+
+  const commitAfterUploads = useEffectEvent(() => {
+    if (!isEditing) commit()
+  })
+
+  useEffect(() => {
+    if (!isUploading) commitAfterUploads()
+  }, [isUploading])
 
   const startEditing = () => {
     hold()
@@ -104,6 +129,7 @@ export function useTaskDescription({
     isConflicting,
     isSetAside,
     sectionRef,
+    pictures,
     change,
     changeMode,
     toggle: select,

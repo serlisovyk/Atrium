@@ -20,6 +20,22 @@ describe('useDraft', () => {
     expect(result.current.restored).toBe('Hello')
   })
 
+  test('restores a draft without the pictures that never arrived', () => {
+    writeDraft('key', 'a\n![Uploading…](atrium-upload:k1)\nb')
+
+    const { result } = renderHook(() => useDraft('key'))
+
+    expect(result.current.restored).toBe('a\nb')
+  })
+
+  test('restores nothing when only such a picture was typed', () => {
+    writeDraft('key', '![Uploading…](atrium-upload:k1)')
+
+    const { result } = renderHook(() => useDraft('key'))
+
+    expect(result.current.restored).toBeNull()
+  })
+
   test('restores nothing when there is no draft', () => {
     const { result } = renderHook(() => useDraft('key'))
 

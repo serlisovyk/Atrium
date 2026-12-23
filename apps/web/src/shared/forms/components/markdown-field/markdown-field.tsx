@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedSwitch, TextareaField } from '@atrium/ui'
 import { Markdown } from '@shared/markdown'
+import { PictureInsertStatus, usePictureInsert } from '@shared/picture-insert'
 import { useMentionAutocomplete } from '../../hooks'
 import { MentionSuggestions } from '../mention-suggestions'
 import type { MarkdownFieldProps, MarkdownMode } from '../../types'
@@ -20,6 +21,8 @@ export function MarkdownField(props: MarkdownFieldProps) {
   const [preview, setPreview] = useState('')
 
   const mentions = useMentionAutocomplete({ textareaRef })
+
+  const pictures = usePictureInsert()
 
   const isPreview = mode === 'preview'
 
@@ -57,7 +60,15 @@ export function MarkdownField(props: MarkdownFieldProps) {
         onChange={(event) => {
           void onChange(event)
           mentions.sync(event.currentTarget)
+
+          if (isPreview) {
+            setPreview(event.currentTarget.value)
+          }
         }}
+        onPaste={pictures.handlePaste}
+        onDragEnterCapture={pictures.handleDragOver}
+        onDragOverCapture={pictures.handleDragOver}
+        onDropCapture={pictures.handleDrop}
         onSelect={(event) => mentions.sync(event.currentTarget)}
         onKeyDown={mentions.handleKeyDown}
         onBlur={(event) => {
@@ -75,6 +86,10 @@ export function MarkdownField(props: MarkdownFieldProps) {
             onChange={handleModeChange}
           />
         }
+      />
+      <PictureInsertStatus
+        isUploading={pictures.isUploading}
+        failures={pictures.failures}
       />
       {mentions.isOpen && (
         <MentionSuggestions

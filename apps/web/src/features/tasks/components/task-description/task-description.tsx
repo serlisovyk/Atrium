@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { SegmentedSwitch } from '@atrium/ui'
 import { DraftNote } from '@shared/drafts'
 import { Markdown } from '@shared/markdown'
+import { PictureInsertStatus } from '@shared/picture-insert'
 import { useTaskDescription } from '../../hooks'
 import { TaskEditConflict } from '../task-edit-conflict'
 import { TaskSetAsideNote } from '../task-set-aside-note'
@@ -25,6 +26,7 @@ export function TaskDescription(props: TaskDescriptionProps) {
     isConflicting,
     isSetAside,
     sectionRef,
+    pictures,
     change,
     changeMode,
     toggle,
@@ -62,9 +64,10 @@ export function TaskDescription(props: TaskDescriptionProps) {
         )}
       </div>
       {isRestored && <DraftNote onDiscard={cancelEditing} />}
-      {isEditing && (
+      {(isEditing || pictures.isUploading) && (
         <textarea
           autoFocus
+          hidden={!isEditing}
           value={value}
           className={styles.textarea}
           aria-labelledby={headingId}
@@ -72,8 +75,16 @@ export function TaskDescription(props: TaskDescriptionProps) {
           aria-describedby={error ? errorId : undefined}
           onChange={(event) => change(event.target.value)}
           onKeyDown={handleKeyDown}
+          onPaste={pictures.handlePaste}
+          onDragEnterCapture={pictures.handleDragOver}
+          onDragOverCapture={pictures.handleDragOver}
+          onDropCapture={pictures.handleDrop}
         />
       )}
+      <PictureInsertStatus
+        isUploading={pictures.isUploading}
+        failures={pictures.failures}
+      />
       {!isEditing && hasValue && (
         <div className={styles.preview}>
           <Markdown onChange={canEdit ? toggle : undefined}>{value}</Markdown>

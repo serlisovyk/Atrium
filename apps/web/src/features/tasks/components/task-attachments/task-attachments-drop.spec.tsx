@@ -78,6 +78,28 @@ function leave(target: Element, relatedTarget: Element | null) {
 beforeEach(() => stubMatchMedia(true))
 
 describe('Dropping files on the task dialog', () => {
+  test('leaves a picture dropped on a markdown field to the text', async () => {
+    const { dialog, title, xhrs } = await renderDialog()
+    const field = within(dialog).getByRole('textbox', { name: 'Коментар' })
+    const file = new File(['abc'], 'a.png', { type: 'image/png' })
+    const note = new File(['abc'], 'b.pdf', { type: 'application/pdf' })
+    const items = [file, note].map(({ type }) => ({ kind: 'file', type }))
+    const dataTransfer = { types: ['Files'], files: [file, note], items }
+
+    drag('dragOver', title, dataTransfer)
+    drag('dragOver', field, dataTransfer)
+
+    expect(screen.queryByText(OVERLAY_TEXT)).not.toBeInTheDocument()
+
+    drag('drop', field, dataTransfer)
+
+    expect(field).toHaveDisplayValue(/atrium-upload:/)
+    expect(
+      within(dialog).getAllByRole('progressbar', { name: /^Завантаження/ }),
+    ).toHaveLength(1)
+    await waitFor(() => expect(xhrs).toHaveLength(2))
+  })
+
   test('shows an overlay while files are over it, until they leave', async () => {
     const { dialog, title } = await renderDialog()
     const dataTransfer = fileData()

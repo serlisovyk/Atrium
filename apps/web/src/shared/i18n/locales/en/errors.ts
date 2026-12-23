@@ -17,6 +17,7 @@ export const errors = {
     ESTIMATE_STEP: 'The step is 15 minutes',
     SAME_TASK: 'A task cannot be linked to itself',
     ALREADY_LINKED: 'These tasks are already linked this way',
+    PICTURE_UPLOADING: 'Wait for the picture to upload or remove its line',
     LINK_CYCLE: 'This link would make the tasks block each other in a circle',
   },
   form: {
