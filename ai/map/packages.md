@@ -46,14 +46,14 @@
 Entries: `.`, `./styles.css`, `./testing`; `dist/` is the build; `@ui/*` is its `src`. No i18n,
 router, query or `@atrium/shared`. Icons: `lucide-react`.
 
-| Folder                   | Holds                                                             |
-| ------------------------ | ----------------------------------------------------------------- |
-| `src/components/<name>/` | a component per folder, exported from `src/index.ts`              |
-| `src/constants/`         | `ICON_STROKE_WIDTH`, chart constants                              |
-| `src/hooks/`             | `usePopoverPlacement`, `useElementWidth`                          |
-| `src/utils/`             | popover placement, `wrap-index`, `has-transition`, chart geometry |
-| `src/styles/`            | tokens, themes, the reset, `row-motion.css`                       |
-| `src/testing/`           | `./testing`: browser stubs for the tests of the apps              |
+| Folder                   | Holds                                                                     |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `src/components/<name>/` | a component per folder, exported from `src/index.ts`                      |
+| `src/constants/`         | `ICON_STROKE_WIDTH`, chart constants                                      |
+| `src/hooks/`             | `usePopoverPlacement`, `useElementWidth`                                  |
+| `src/utils/`             | popover placement and fit, `wrap-index`, `has-transition`, chart geometry |
+| `src/styles/`            | tokens, themes, the reset, `row-motion.css`                               |
+| `src/testing/`           | `./testing`: browser stubs for the tests of the apps                      |
 
 Components, by role:
 

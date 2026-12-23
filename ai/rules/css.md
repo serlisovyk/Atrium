@@ -101,6 +101,12 @@ Prettier. No preprocessor, no CSS-in-JS, no utility framework, no UI kit (decisi
   block (the tokens do it). A component outside the top layer (the toast) takes the native `hidden`
   attribute as its closed state. One that must stay mounted for the exit drops its content on
   `transitionend`, or at once when `hasTransition` is false.
+- **A floating panel stays in the window.** Its module caps the height by
+  `--popover-available-height`, inside its own limit when it has one (`min()`), so a low window
+  gives one scrollbar. Its Floating UI options take one of two helpers: `fitToWindow` after `flip`
+  (the panel covers its anchor when it fits on neither side, and leaves the window with it), or
+  `fitBesideAnchor` for a list the person types into (never over the field: the roomier side, held
+  while the list fits there). A tooltip, a small label aside its anchor, takes neither.
 - **A list row's motion is the `data-row-motion` attribute** (`enter`, `new`), styled once in
   `row-motion.css` of `ui`; a feature sets it from `useRowMotion` and never animates a row itself.
 - The theme is written to the document only by `applyTheme`, which cross-fades with a view
