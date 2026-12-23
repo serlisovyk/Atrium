@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "description": "The Atrium backup app: the nightly dump of the database, a NestJS process without HTTP",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
     "build": "nest build",
