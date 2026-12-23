@@ -78,6 +78,26 @@ services:
           <Expiration><Days>1</Days></Expiration>
         </Rule></LifecycleConfiguration>'
 
+  backup:
+    profiles: [backup]
+    build:
+      context: .
+      dockerfile: apps/backup/Dockerfile
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      DATABASE_URL: postgresql://atrium:atrium@postgres:5432/atrium
+      REDIS_URL: redis://redis:6379
+      BACKUP_DIR: /backups
+    volumes:
+      - ./.backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   redis-data:
