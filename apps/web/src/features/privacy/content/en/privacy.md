@@ -55,6 +55,10 @@ Only what you chose or typed in this browser stays here. There is no token and n
 - The same job stops a time-tracking timer left running for more than 12 hours: the time entry it leaves is exactly 12 hours.
 - Request logs go to the output of the server process; the application sets no period for them, they are kept as long as the server's operator keeps its output.
 
+## Deleting your account
+
+You can delete the account yourself: “Security” → “Delete account”, with your current password. The server erases the email, the name, the password, the avatar, the sessions, the tokens, the notifications and the saved items, and the workspaces where you are alone, with everything in them. Tasks, comments, history, time entries, files and log records in shared workspaces stay: “Deleted user” takes the place of your name as the author, and the texts themselves are not edited. The account cannot be restored and its data cannot be exported.
+
 ## How to get in touch
 
 With questions about your data, ask the owner of your workspace or the server administrator.

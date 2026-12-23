@@ -4,6 +4,10 @@ A short guide to the first steps in Atrium: from signing up to the first project
 
 Signing up takes a name, an email and a password of at least 8 characters. After that you sign in with the email and the password. If someone sent you an invitation link, open it: after signing in or signing up you go straight to the workspace.
 
+## Delete your account
+
+You delete the account on the “Security” page of your account, in the “Delete account” block: enter your password and confirm. The workspaces where you are alone go with the account, with everything in them. Tasks and comments in shared workspaces stay, signed “Deleted user”. If you own a workspace that has other people, first transfer the ownership or delete the workspace: the dialog lists such workspaces. A server admin cannot delete the account while their email is in the list of admins. A deleted account cannot be restored.
+
 ## The first workspace
 
 A workspace is the shared place of a team for projects and tasks. If you have no workspace yet, the app shows the "Create your workspace" form: enter a name and the app builds the address from it. You become the owner of the workspace. The address can be changed later in "Settings", and other workspaces can be created or switched in the workspace menu in the header.
