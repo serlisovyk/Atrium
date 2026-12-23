@@ -4,13 +4,19 @@ import {
   OAUTH_ERROR_CODE,
   type OAuthErrorCode,
   type OAuthProvider,
+  type OAuthProvidersResponse,
 } from '@atrium/shared'
 import { SessionsService } from '@modules/identity/sessions'
 import { UsersService } from '@modules/identity/users'
 import { getEnv, type AppEnv } from '@common/config'
 import { isForeignKeyError, PrismaService } from '@common/prisma'
 import { OAuthRepository } from './oauth.repository'
-import { isTakenError, toAccountName, toFailureUrl } from './oauth.utils'
+import {
+  isTakenError,
+  toAccountName,
+  toEnabledProviders,
+  toFailureUrl,
+} from './oauth.utils'
 import type {
   OAuthAdmission,
   OAuthCompletion,
@@ -23,6 +29,8 @@ import type {
 export class OAuthService {
   private readonly webUrl: string
 
+  private readonly enabledProviders: Set<OAuthProvider>
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly oauthRepository: OAuthRepository,
@@ -31,6 +39,13 @@ export class OAuthService {
     configService: ConfigService<AppEnv, true>,
   ) {
     this.webUrl = getEnv(configService, 'app.webUrl')
+    this.enabledProviders = toEnabledProviders(configService)
+  }
+
+  listProviders(): OAuthProvidersResponse {
+    const items = [...this.enabledProviders]
+
+    return { items }
   }
 
   async complete(outcome: OAuthOutcome): Promise<OAuthCompletion> {

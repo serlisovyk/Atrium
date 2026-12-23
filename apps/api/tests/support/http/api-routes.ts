@@ -89,6 +89,7 @@ export const API_ROUTES = {
     logout: `${ROOT}/auth/logout`,
     refresh: `${ROOT}/auth/refresh`,
     me: `${ROOT}/auth/me`,
+    oauthProviders: `${ROOT}/auth/oauth`,
     oauth: (provider: string) => `${ROOT}/auth/oauth/${provider}`,
     oauthCallback: (provider: string) => `${ROOT}/auth/oauth/${provider}/callback`,
   },

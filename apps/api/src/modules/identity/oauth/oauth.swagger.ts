@@ -1,4 +1,4 @@
-import { applyDecorators } from '@nestjs/common'
+import { applyDecorators, HttpStatus } from '@nestjs/common'
 import {
   ApiFoundResponse,
   ApiNotFoundResponse,
@@ -6,9 +6,11 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger'
+import { ZodResponse } from 'nestjs-zod'
 import { OAUTH_PROVIDER } from '@atrium/shared'
 import { ErrorResponseDto } from '@common/errors'
 import { RateLimitDocs } from '@common/throttler'
+import { OAuthProvidersResponseDto } from './oauth.dto'
 
 const PROVIDER_PARAM = {
   name: 'provider',
@@ -29,6 +31,22 @@ function OAuthProviderDocs() {
 
 export function OAuthTagDocs() {
   return ApiTags('Auth')
+}
+
+export function OAuthProvidersDocs() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'List the providers a person can sign in through',
+      description:
+        'A public endpoint. It names the providers whose sign-in is set up on this server; without any the list is empty.',
+    }),
+    ZodResponse({
+      status: HttpStatus.OK,
+      description: 'The enabled providers.',
+      type: OAuthProvidersResponseDto,
+    }),
+    RateLimitDocs(),
+  )
 }
 
 export function OAuthStartDocs() {

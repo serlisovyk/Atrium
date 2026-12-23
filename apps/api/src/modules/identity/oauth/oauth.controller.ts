@@ -7,7 +7,13 @@ import { RateLimit } from '@common/throttler'
 import { OAuthService } from './oauth.service'
 import { OAuthCallbackQueryDto } from './oauth.dto'
 import { OAuthGuard } from './oauth.guard'
-import { OAuthCallbackDocs, OAuthStartDocs, OAuthTagDocs } from './oauth.swagger'
+import {
+  OAuthCallbackDocs,
+  OAuthProvidersDocs,
+  OAuthStartDocs,
+  OAuthTagDocs,
+} from './oauth.swagger'
+import { OAUTH_PROVIDERS_RATE_LIMIT } from './oauth.constants'
 import type { OAuthRequest } from './oauth.types'
 
 @OAuthTagDocs()
@@ -20,6 +26,14 @@ export class OAuthController {
     configService: ConfigService<AppEnv, true>,
   ) {
     this.isCookieSecure = getEnv(configService, 'app.isProduction')
+  }
+
+  @OAuthProvidersDocs()
+  @Public()
+  @RateLimit(OAUTH_PROVIDERS_RATE_LIMIT)
+  @Get()
+  listProviders() {
+    return this.oauthService.listProviders()
   }
 
   @OAuthStartDocs()
