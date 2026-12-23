@@ -189,5 +189,7 @@ The records in force, by theme.
   presigned `GET` for one to two hours, stable within an hour; a job and a nightly sweep remove.
 - [A picture of a text is swept by searching the texts](2026-12-23-pictures-in-texts.md):
   `atrium-file:<id>`, no table of usages; a guest sees the pictures of the texts they read.
+- [A picture of another site is not loaded in a text](2026-12-23-external-pictures-not-loaded.md):
+  shown as a link with the alt text, so that site learns nothing of who reads.
 - [A deleted account removes the row of the user](2026-12-23-account-deletion-removes-the-row.md):
   not anonymised; the work stays without a person, deleted ids are refused by the guard from Redis.

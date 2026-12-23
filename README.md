@@ -17,8 +17,8 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 - Workspaces with roles (owner, admin, member, guest), invite links and an audit log
 - Projects with their own statuses and labels, task templates and a trash with undo
 - A kanban board, a filterable list and «My tasks», with drag-and-drop by mouse, touch and keyboard
-- Tasks with subtasks, file attachments, markdown comments, history, links between tasks and
-  watchers
+- Tasks with subtasks, file attachments, markdown with pictures, comments, history, links between
+  tasks and watchers
 - Sprints with a backlog, story points, velocity and burndown, and project analytics
 - Time tracking: entries, a timer and time reports
 - Search and a command palette (`Ctrl+K`) over tasks, projects and comments; keyboard shortcuts

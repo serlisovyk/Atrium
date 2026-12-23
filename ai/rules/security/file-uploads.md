@@ -21,6 +21,8 @@ feature with files adds a purpose there, never a second way of uploading.
 - A guest uploads attachments and pictures of texts only. The links of attachments come with a task
   they see; the batch route gives a guest only pictures of texts: their own uploads and those a text
   of a project of theirs holds (decision `pictures-in-texts`).
+- The web app shows a picture of a text only through the batch route (`shared/markdown`); any other
+  address is a link and is never loaded (decision `external-pictures-not-loaded`).
 - A new kind of markdown text is added to `tracker/text-images`, or the sweep removes its pictures.
 - A removal takes every object of a file (`toObjectKeys`): the upload, the stored one, the preview.
   An attachment dropped with its task or project keeps `attached_at` and no row: that state alone

@@ -17,4 +17,6 @@
 - Drafts of a comment, a title and a description: `useTaskDraft` over `shared/drafts`.
 - Attachments: drop on the whole dialog (`listenFileDrop`), queue over `uploadFile`
   (`useAttachmentUploads`), list fetched again before links expire.
+- A picture pasted or dropped on the description goes into its text (`shared/picture-insert`); the
+  drop zone of attachments takes the other files.
 - An edit conflict of the title or description: `useTaskTextField`, `TaskEditConflict`.

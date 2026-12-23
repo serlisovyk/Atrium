@@ -14,7 +14,8 @@
 | `src/shared/upload/`              | `useUploadFileMutation`, `uploadFile`, `PictureSettings`         |
 | `src/shared/api/`                 | `API`, `BaseService`, the `401` refresh, query client            |
 | `src/shared/components/`          | `PersonAvatar` and others several features use                   |
-| `src/shared/markdown/`            | `Markdown`: the one renderer, mentions included                  |
+| `src/shared/markdown/`            | `Markdown`: the one renderer, mentions and pictures included     |
+| `src/shared/picture-insert/`      | paste and drop of a picture into a markdown field                |
 | `src/shared/mentions/`            | contexts of mentions: names shown, people listed for `@`         |
 | `src/shared/drafts/`              | text drafts in `localStorage`                                    |
 | `src/shared/recent-tasks/`        | the last opened tasks in `localStorage`                          |
