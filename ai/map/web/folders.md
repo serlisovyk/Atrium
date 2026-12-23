@@ -13,7 +13,7 @@
 | `src/shared/filters/`             | `ListFilters`, `useSearchText`, filter utils                     |
 | `src/shared/upload/`              | `useUploadFileMutation`, `uploadFile`, `PictureSettings`         |
 | `src/shared/api/`                 | `API`, `BaseService`, the `401` refresh, query client            |
-| `src/shared/components/`          | components used by several features                              |
+| `src/shared/components/`          | `PersonAvatar` and others several features use                   |
 | `src/shared/markdown/`            | `Markdown`: the one renderer, mentions included                  |
 | `src/shared/mentions/`            | contexts of mentions: names shown, people listed for `@`         |
 | `src/shared/drafts/`              | text drafts in `localStorage`                                    |
@@ -25,7 +25,7 @@
 | `src/shared/realtime/`            | the socket, `RealtimeConnection`, room and event hooks           |
 | `src/shared/config/`              | `ROUTES`, `API_ROUTES`, `API_QUERY_KEYS`                         |
 | `src/shared/hooks/`               | hooks used by several features                                   |
-| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage`, `safeStorage`                  |
+| `src/shared/constants/`, `utils/` | `APP_NAME`, `MODULES`; `storage`, `getPersonName`                |
 | `src/shared/types/`               | shared types                                                     |
 | `src/shared/i18n/`                | i18next in `uk` and `en`, `locales/{uk,en}/<group>.ts`           |
 | `src/shared/testing/`             | generic test helpers: rendering, a `fetch` stub                  |

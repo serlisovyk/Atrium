@@ -12,8 +12,8 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 
 ## ✨ Features
 
-- Accounts with email and password, device sessions, account deletion (API), an admin who bans
-  accounts and makes reset links
+- Accounts with email and password, device sessions, account deletion, an admin who bans accounts
+  and makes reset links
 - Workspaces with roles (owner, admin, member, guest), invite links and an audit log
 - Projects with their own statuses and labels, task templates and a trash with undo
 - A kanban board, a filterable list and «My tasks», with drag-and-drop by mouse, touch and keyboard

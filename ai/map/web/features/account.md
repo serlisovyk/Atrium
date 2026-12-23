@@ -2,7 +2,7 @@
 
 | Feature folder            | Holds                                                              |
 | ------------------------- | ------------------------------------------------------------------ |
-| `features/auth`           | login, registration, `SessionsSection`, `UserLink`, route guards   |
+| `features/auth`           | login, registration, sessions, account deletion, route guards      |
 | `features/password-reset` | the reset-by-link screen                                           |
 | `features/account`        | the account page: the profile with the avatar, the password        |
 | `features/access-tokens`  | personal access tokens: the list, create dialog, revoke, MCP guide |
