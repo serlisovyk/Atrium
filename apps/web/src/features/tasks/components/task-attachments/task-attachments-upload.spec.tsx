@@ -8,6 +8,7 @@ import { stubXhr } from '@shared/testing/stub-xhr'
 import { ARCHIVED_PROJECT, PROJECT } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { DOCUMENT_ATTACHMENT, FOOTER_TASK, TASKS, stubTasksApi } from '../../testing'
+import './task-attachments'
 
 const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 

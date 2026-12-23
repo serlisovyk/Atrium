@@ -12,6 +12,7 @@ import {
   TASKS,
   stubTasksApi,
 } from '../../testing'
+import './task-attachments'
 
 const TASK_URL = '/workspaces/ada-lab/projects/WEB/tasks/1'
 
