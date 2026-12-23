@@ -1,6 +1,6 @@
 # The web budget measures the entry and the route chunks apart
 
-Date: 2026-12-18 · Status: accepted
+Date: 2026-12-18 · Status: partly superseded by `2026-12-23-route-js-budget-400-kb.md`
 
 ## Context
 

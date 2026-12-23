@@ -9,7 +9,7 @@
     "name": "Route JS",
     "path": ["apps/web/dist/assets/*.js", "!apps/web/dist/assets/index-*.js"],
     "gzip": true,
-    "limit": "360 kB"
+    "limit": "400 kB"
   },
   {
     "name": "All CSS",

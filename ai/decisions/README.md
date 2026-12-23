@@ -156,6 +156,8 @@ The records in force, by theme.
   (partly superseded)
 - [TanStack Router with file-based routes](2026-12-04-tanstack-router.md)
 - [The web budget measures the entry and the route chunks apart](2026-12-18-bundle-budget-entry-and-route-chunks.md)
+  (partly superseded)
+- [The route chunk budget is 400 kB](2026-12-23-route-js-budget-400-kb.md)
 - [Route guards live in the router](2026-12-05-route-guards-in-the-router.md)
 - [React Hook Form and i18next](2026-12-04-react-hook-form-and-i18next.md)
 - [A form is a schema and a field array](2026-12-05-config-driven-forms.md)
