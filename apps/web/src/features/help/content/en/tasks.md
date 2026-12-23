@@ -23,6 +23,10 @@ If someone else changed the title or the description while you were editing it, 
 
 The estimate is written in hours and minutes: `1h 30m` or `1г 30хв`; both forms work in both languages. Hours only (`2h`) or minutes only (`45m`) are fine. The minutes are a multiple of 15, the largest estimate is 40 hours. The list of suggestions holds ready values from 15 minutes to 8 hours.
 
+## Attachments
+
+Under the description of a task is the "Attachments" section. Add files with the "Add files" button or by dropping them on the task window, several at once; each file shows its own progress, and an upload can be cancelled. Closing the window cancels the uploads that have not finished. PNG, JPEG and WebP pictures, PDFs, documents, spreadsheets, presentations, text files, archives, audio and video up to 25 MB fit, at most 20 files on a task. A picture opens large on click, arrows move between the pictures of the task, other files are downloaded. Everyone who sees the task can add a file, guests too; it is removed by whoever added it, the owner, admins and members. In an archived project files are only viewed and downloaded.
+
 ## Subtasks
 
 The task window has a "Subtasks" section: type a title and add a subtask. It opens as an ordinary task with a link to its parent. A subtask has no subtasks of its own, there is one level. The progress reads like "2 of 5". Subtasks are added by whoever can edit the task.

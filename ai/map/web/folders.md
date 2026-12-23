@@ -11,7 +11,7 @@
 | `src/features/<name>/`            | a feature: an index, role folders, `testing/` (spec stubs)       |
 | `src/shared/forms/`               | `Form`: a schema and a field array                               |
 | `src/shared/filters/`             | `ListFilters`, `useSearchText`, filter utils                     |
-| `src/shared/upload/`              | `useUploadFileMutation`, `PictureSettings` (change or remove)    |
+| `src/shared/upload/`              | `useUploadFileMutation`, `uploadFile`, `PictureSettings`         |
 | `src/shared/api/`                 | `API`, `BaseService`, the `401` refresh, query client            |
 | `src/shared/components/`          | components used by several features                              |
 | `src/shared/markdown/`            | `Markdown`: the one renderer, mentions included                  |
