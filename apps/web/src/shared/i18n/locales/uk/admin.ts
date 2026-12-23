@@ -20,6 +20,7 @@ export const admin = {
       deadlineReminders: 'Нагадування про терміни',
       removeAbandonedUploads: 'Видалення незавершених завантажень',
       removeOrphanedFiles: 'Видалення файлів, які ніде не використовуються',
+      dbBackup: 'Резервна копія бази даних',
     },
     schedule: {
       daily: 'Щодня о {{time}} UTC',

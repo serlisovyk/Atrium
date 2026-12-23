@@ -42,6 +42,7 @@ export {
   type AuditEventsResponse,
   type AuditEventType,
 } from './audit'
+export { BACKUP_JOB, BACKUP_QUEUE } from './backups'
 export {
   ACCESS_TOKEN_NAME_MAX_LENGTH,
   ACCESS_TOKEN_NAME_MIN_LENGTH,

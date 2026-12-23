@@ -18,6 +18,7 @@ export const JOB_TITLE_KEYS = {
   'deadline-reminders': 'admin.jobs.names.deadlineReminders',
   'remove-abandoned-uploads': 'admin.jobs.names.removeAbandonedUploads',
   'remove-orphaned-files': 'admin.jobs.names.removeOrphanedFiles',
+  'db-backup': 'admin.jobs.names.dbBackup',
 } as const
 
 export const JOB_POLL_INTERVAL_MS = 2000

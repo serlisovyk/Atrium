@@ -2,6 +2,7 @@ import { getQueueToken } from '@nestjs/bullmq'
 import type { INestApplication } from '@nestjs/common'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 import { vi } from 'vitest'
+import { BACKUP_QUEUE } from '@atrium/shared'
 import { NOTIFY_QUEUE } from '@modules/activity/notifications/notifications.constants'
 import { NotificationsProcessor } from '@modules/activity/notifications/queue'
 import { FILE_REMOVAL_QUEUE } from '@modules/platform/files/removal/file-removal.constants'
@@ -51,4 +52,6 @@ export function withoutQueues(builder: TestingModuleBuilder): TestingModuleBuild
     .useValue(createFakeQueue(NOTIFY_QUEUE))
     .overrideProvider(NotificationsProcessor)
     .useValue({})
+    .overrideProvider(getQueueToken(BACKUP_QUEUE))
+    .useValue(createFakeQueue(BACKUP_QUEUE))
 }

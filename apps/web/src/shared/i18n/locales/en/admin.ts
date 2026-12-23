@@ -23,6 +23,7 @@ export const admin = {
       deadlineReminders: 'Deadline reminders',
       removeAbandonedUploads: 'Removal of unfinished uploads',
       removeOrphanedFiles: 'Removal of files that nothing uses',
+      dbBackup: 'Backup of the database',
     },
     schedule: {
       daily: 'Every day at {{time}} UTC',

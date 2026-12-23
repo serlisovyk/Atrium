@@ -4,6 +4,8 @@ import {
   adminJobRunResponseSchema,
   adminJobsResponseSchema,
   AUDIT_EVENT_TYPE,
+  BACKUP_JOB,
+  BACKUP_QUEUE,
 } from '@atrium/shared'
 import { createTestApp } from '@tests/support/app/create-test-app'
 import { getFakeQueue, type FakeQueue } from '@tests/support/app/queues'
@@ -75,6 +77,20 @@ describe('GET /api/v1/admin/jobs', () => {
       },
       lastError: null,
     })
+  })
+
+  test('lists the job of the backup app under its queue', async () => {
+    getFakeQueue(app, BACKUP_QUEUE).getJobSchedulers.mockResolvedValue([
+      { name: BACKUP_JOB.DB_BACKUP, pattern: '0 2 * * *', next: NEXT },
+    ])
+
+    const response = await api.as(ADMIN_ID).get(API_ROUTES.admin.jobs)
+
+    const { jobs } = adminJobsResponseSchema.parse(response.body)
+
+    expect(jobs).toContainEqual(
+      expect.objectContaining({ queue: BACKUP_QUEUE, name: BACKUP_JOB.DB_BACKUP }),
+    )
   })
 
   test('shows the last error of a job', async () => {
@@ -152,6 +168,24 @@ describe('POST /api/v1/admin/jobs/:name/run', () => {
     expect(response.status).toBe(404)
     expect(queue.add).not.toHaveBeenCalled()
     expect(db.auditEvents).toEqual([])
+  })
+
+  test('adds the dump of the database to the queue of the backup app', async () => {
+    const backups = getFakeQueue(app, BACKUP_QUEUE)
+    backups.getJobScheduler.mockResolvedValue({ name: BACKUP_JOB.DB_BACKUP })
+    queue.getJobScheduler.mockResolvedValue(undefined)
+
+    const response = await api
+      .as(ADMIN_ID)
+      .post(API_ROUTES.admin.runJob(BACKUP_JOB.DB_BACKUP), {})
+
+    expect(response.status).toBe(202)
+    expect(adminJobRunResponseSchema.parse(response.body)).toEqual({
+      queue: BACKUP_QUEUE,
+      name: BACKUP_JOB.DB_BACKUP,
+    })
+    expect(backups.add).toHaveBeenCalledOnce()
+    expect(queue.add).not.toHaveBeenCalled()
   })
 
   test('answers 409 CONFLICT while a manual run of the same job is waiting or running', async () => {

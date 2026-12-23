@@ -6,6 +6,7 @@ describe('getJobTitleKey', () => {
     ['cleanup-expired', 'admin.jobs.names.cleanupExpired'],
     ['stop-forgotten-timers', 'admin.jobs.names.stopForgottenTimers'],
     ['trash-purge', 'admin.jobs.names.trashPurge'],
+    ['db-backup', 'admin.jobs.names.dbBackup'],
     ['deadline-reminders', 'admin.jobs.names.deadlineReminders'],
     ['remove-abandoned-uploads', 'admin.jobs.names.removeAbandonedUploads'],
     ['remove-orphaned-files', 'admin.jobs.names.removeOrphanedFiles'],
