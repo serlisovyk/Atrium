@@ -50,6 +50,5 @@ export const analytics = {
     closed: 'Closed in the period',
     logged: 'Logged time',
     unassigned: 'Unassigned',
-    removed: 'Deleted account',
   },
 } as const satisfies LocaleShape<typeof ukAnalytics>

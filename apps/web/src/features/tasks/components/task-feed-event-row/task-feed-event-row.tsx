@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { getPersonName } from '@shared/utils/get-person-name'
 import type { TaskFeedEventRowProps } from '../../types'
 import { getFeedEventText, getFeedLinkedTask } from '../../utils'
 import { TaskFeedLinkedTask } from '../task-feed-linked-task'
@@ -8,7 +9,7 @@ import styles from './task-feed-event-row.module.css'
 export function TaskFeedEventRow({ event }: TaskFeedEventRowProps) {
   const { t, i18n } = useTranslation()
 
-  const actorName = event.actor?.name ?? t('tasks.feed.deletedUser')
+  const actorName = getPersonName(event.actor?.name, t)
 
   const linkedTask = getFeedLinkedTask(event)
 

@@ -47,6 +47,5 @@ export const analytics = {
     closed: 'Закрито за період',
     logged: 'Облікований час',
     unassigned: 'Без виконавця',
-    removed: 'Видалений акаунт',
   },
 } as const

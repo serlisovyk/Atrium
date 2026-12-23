@@ -1,8 +1,10 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Avatar, Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
+import { Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
+import { PersonAvatar } from '@shared/components/person-avatar'
 import { Markdown } from '@shared/markdown'
 import { formatDateTime } from '@shared/utils/format-date-time'
+import { getPersonName } from '@shared/utils/get-person-name'
 import { useTaskComment } from '../../hooks'
 import type { TaskCommentProps } from '../../types'
 import { toCommentAnchor } from '../../utils'
@@ -28,7 +30,7 @@ export function TaskComment(props: TaskCommentProps) {
     remove,
   } = useTaskComment(props)
 
-  const authorName = author?.name ?? t('tasks.feed.deletedUser')
+  const authorName = getPersonName(author?.name, t)
 
   return (
     <li
@@ -36,7 +38,7 @@ export function TaskComment(props: TaskCommentProps) {
       data-row-motion={isHighlighted ? 'new' : undefined}
       className={styles.comment}
     >
-      <Avatar id={author?.id ?? id} name={authorName} src={author?.avatarUrl} />
+      <PersonAvatar person={author} />
       <div className={styles.main}>
         <div className={styles.meta}>
           <span className={styles.author}>{authorName}</span>

@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
+import { getPersonName } from '@shared/utils/get-person-name'
 import { useEstimateUnits, useTimeEntryRow } from '../../hooks'
 import type { TimeEntryRowProps } from '../../types'
 import { formatEstimate } from '../../utils'
@@ -32,9 +33,7 @@ export function TimeEntryRow(props: TimeEntryRowProps) {
 
   return (
     <li className={styles.row}>
-      <span className={styles.author}>
-        {author?.name ?? t('tasks.feed.deletedUser')}
-      </span>
+      <span className={styles.author}>{getPersonName(author?.name, t)}</span>
       <time dateTime={date} className={styles.date}>
         {formatCalendarDate(date, i18n.language)}
       </time>

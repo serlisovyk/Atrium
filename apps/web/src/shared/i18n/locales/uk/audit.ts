@@ -26,7 +26,6 @@ export const audit = {
     bans: 'Блокування',
     jobs: 'Фонові задачі',
   },
-  deletedAccount: 'Видалений акаунт',
   missing: '—',
   icon: {
     workspace: {

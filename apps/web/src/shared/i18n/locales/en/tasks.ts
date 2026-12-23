@@ -168,7 +168,6 @@ export const tasks = {
     loadError: 'Could not load the activity',
     empty: 'No entries yet',
     showOlder: 'Show earlier',
-    deletedUser: 'Deleted user',
     deletedStatus: 'Deleted status',
     deletedSprint: 'Deleted sprint',
     hiddenTask: 'a task you cannot see',

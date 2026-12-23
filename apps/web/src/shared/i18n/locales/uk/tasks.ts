@@ -165,7 +165,6 @@ export const tasks = {
     loadError: 'Не вдалося завантажити активність',
     empty: 'Записів поки немає',
     showOlder: 'Показати раніші',
-    deletedUser: 'Видалений користувач',
     deletedStatus: 'Видалений статус',
     deletedSprint: 'Видалений спринт',
     hiddenTask: 'задача без доступу',

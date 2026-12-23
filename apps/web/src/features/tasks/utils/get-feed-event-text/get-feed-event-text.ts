@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next'
 import { TASK_EVENT_TYPE, type Sprint, type TaskLinkGroup } from '@atrium/shared'
-import type { TaskFeedEvent } from '../../types'
 import { formatCalendarDate } from '@shared/utils/format-calendar-date'
+import { getPersonName } from '@shared/utils/get-person-name'
+import type { TaskFeedEvent } from '../../types'
 import { formatEstimate } from '../format-estimate'
 import { getChangeContext } from '../get-change-context'
 
@@ -48,7 +49,7 @@ export function getFeedEventText(
   }
 
   const personName = (person: { name: string } | null) => {
-    return person?.name ?? t('tasks.feed.deletedUser')
+    return getPersonName(person?.name, t)
   }
 
   switch (event.type) {

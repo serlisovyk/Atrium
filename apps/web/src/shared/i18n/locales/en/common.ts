@@ -8,6 +8,7 @@ import type {
 } from '../uk/common'
 
 export const common = {
+  deletedUser: 'Deleted user',
   cancel: 'Cancel',
   draftRestored: 'Draft restored',
   retry: 'Try again',

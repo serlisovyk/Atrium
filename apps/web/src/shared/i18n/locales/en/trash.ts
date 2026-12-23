@@ -11,7 +11,6 @@ export const trash = {
     description: 'Deleted tasks land here, and can be brought back.',
   },
   deleted: 'Deleted {{date}} by {{name}}',
-  deletedByNobody: 'Deleted {{date}}',
   subtasks: 'Subtasks: {{count}}',
   purgeIn_one: 'Will be deleted in {{count}} day',
   purgeIn_few: 'Will be deleted in {{count}} days',

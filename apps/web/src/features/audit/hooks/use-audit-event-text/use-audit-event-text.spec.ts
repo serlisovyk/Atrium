@@ -283,7 +283,7 @@ describe('useAuditEventText', () => {
     const { result } = renderHook(() => useAuditEventText())
 
     expect(result.current.getEventText(event)).toBe(
-      'Видалено учасника Видалений акаунт',
+      'Видалено учасника Видалений користувач',
     )
   })
 
@@ -317,6 +317,6 @@ describe('useAuditEventText', () => {
     const { result } = renderHook(() => useAuditEventText())
 
     expect(result.current.getAccountName(GRACE)).toBe('Grace')
-    expect(result.current.getAccountName(null)).toBe('Видалений акаунт')
+    expect(result.current.getAccountName(null)).toBe('Видалений користувач')
   })
 })

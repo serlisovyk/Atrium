@@ -8,7 +8,6 @@ export const trash = {
     description: 'Видалені задачі потрапляють сюди, звідки їх можна повернути.',
   },
   deleted: 'Видалено {{date}}, {{name}}',
-  deletedByNobody: 'Видалено {{date}}',
   subtasks: 'Підзадач: {{count}}',
   purgeIn_one: 'Видалиться через {{count}} день',
   purgeIn_few: 'Видалиться через {{count}} дні',

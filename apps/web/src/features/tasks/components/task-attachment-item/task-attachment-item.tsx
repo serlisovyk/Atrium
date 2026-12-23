@@ -1,6 +1,7 @@
 import { Download, ExternalLink, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, ConfirmDialog, ICON_STROKE_WIDTH } from '@atrium/ui'
+import { getPersonName } from '@shared/utils/get-person-name'
 import { useTaskAttachmentItem } from '../../hooks'
 import type { TaskAttachmentItemProps } from '../../types'
 import { formatFileSize } from '../../utils'
@@ -37,9 +38,7 @@ export function TaskAttachmentItem(props: TaskAttachmentItemProps) {
         </span>
         <span className={styles.meta}>
           <span>{formatFileSize(size, i18n.language)}</span>
-          <span className={styles.author}>
-            {createdBy?.name ?? t('tasks.feed.deletedUser')}
-          </span>
+          <span className={styles.author}>{getPersonName(createdBy?.name, t)}</span>
           <TaskFeedTime isoDate={createdAt} />
         </span>
       </div>

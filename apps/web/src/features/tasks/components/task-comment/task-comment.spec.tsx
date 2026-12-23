@@ -104,6 +104,18 @@ describe('The author of a comment', () => {
       'https://s.test/a.webp',
     )
   })
+
+  test('is a grey avatar and no name of their own once they are gone', async () => {
+    const { section } = await renderFeed({
+      feed: [{ ...OWN_COMMENT, author: null }],
+    })
+
+    const avatar = section.getByRole('img', { name: 'Видалений користувач' })
+
+    expect(avatar).toHaveAttribute('data-anonymous')
+    expect(avatar.textContent).toBe('')
+    expect(section.getByText('Видалений користувач')).toBeVisible()
+  })
 })
 
 describe('The comment form', () => {

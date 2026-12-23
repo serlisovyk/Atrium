@@ -29,7 +29,6 @@ export const audit = {
     bans: 'Bans',
     jobs: 'Background jobs',
   },
-  deletedAccount: 'Deleted account',
   missing: '—',
   icon: {
     workspace: {

@@ -16,7 +16,6 @@ export const timeReport = {
     spent: 'Витрачено',
     tasks: 'Задач',
     team: 'Команда',
-    removed: 'Видалений акаунт',
   },
   tasks: {
     title: 'Час по задачах',

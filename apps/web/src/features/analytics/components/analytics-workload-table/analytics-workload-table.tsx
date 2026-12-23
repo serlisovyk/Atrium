@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ScrollTable } from '@atrium/ui'
 import { formatEstimate, useEstimateUnits } from '@features/tasks'
+import { getPersonName } from '@shared/utils/get-person-name'
 import type { AnalyticsWorkloadTableProps } from '../../types'
 
 export function AnalyticsWorkloadTable({ workload }: AnalyticsWorkloadTableProps) {
@@ -27,7 +28,7 @@ export function AnalyticsWorkloadTable({ workload }: AnalyticsWorkloadTableProps
       <tbody>
         {people.map((person) => (
           <tr key={person.userId}>
-            <th scope="row">{person.name ?? t('analytics.workload.removed')}</th>
+            <th scope="row">{getPersonName(person.name, t)}</th>
             <td>{person.openTasks}</td>
             <td>{formatEstimate(person.openEstimateMinutes, units)}</td>
             <td>{person.overdueTasks}</td>

@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import type { AuditEvent } from '@atrium/shared'
+import { getPersonName } from '@shared/utils/get-person-name'
 import { findIconEventKey, findWorkspaceRole } from '../../utils'
 
 export function useAuditEventText() {
   const { t } = useTranslation()
 
   const getAccountName = (account: AuditEvent['actor']) => {
-    if (!account) return t('audit.deletedAccount')
-
-    return account.name
+    return getPersonName(account?.name, t)
   }
 
   const getRoleName = (value: string) => {

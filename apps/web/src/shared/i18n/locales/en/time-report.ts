@@ -19,7 +19,6 @@ export const timeReport = {
     spent: 'Spent',
     tasks: 'Tasks',
     team: 'Team',
-    removed: 'Deleted account',
   },
   tasks: {
     title: 'Time by task',

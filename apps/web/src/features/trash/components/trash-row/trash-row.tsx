@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Badge, Button } from '@atrium/ui'
 import { formatDateTime } from '@shared/utils/format-date-time'
+import { getPersonName } from '@shared/utils/get-person-name'
 import { useTrashRow } from '../../hooks'
 import type { TrashRowProps } from '../../types'
 import { PurgeTaskControl } from '../purge-task-control'
@@ -25,9 +26,8 @@ export function TrashRow(props: TrashRowProps) {
 
   const date = formatDateTime(deletedAt, i18n.language)
 
-  const deleted = deletedBy
-    ? t('trash.deleted', { date, name: deletedBy.name })
-    : t('trash.deletedByNobody', { date })
+  const name = getPersonName(deletedBy?.name, t)
+  const deleted = t('trash.deleted', { date, name })
 
   const purgeCaption =
     daysUntilPurge > 1

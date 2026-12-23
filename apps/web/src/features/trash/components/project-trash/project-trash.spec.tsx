@@ -118,7 +118,7 @@ describe('ProjectTrash', () => {
       expect(keys).toEqual(['WEB-11', 'WEB-12'])
     })
 
-    test('do not name a person who has left', async () => {
+    test('name a person who is gone', async () => {
       await renderTrash({ trash: [TRASHED_SUBTASK] })
 
       await screen.findByText('WEB-13')
@@ -126,7 +126,9 @@ describe('ProjectTrash', () => {
       const row = rowOf('WEB-13')
 
       expect(
-        row.getByText(/^Видалено \d+ груд\. 2026 р\.,? \d{2}:\d{2}$/),
+        row.getByText(
+          /^Видалено \d+ груд\. 2026 р\.,? \d{2}:\d{2}, Видалений користувач$/,
+        ),
       ).toBeVisible()
     })
   })

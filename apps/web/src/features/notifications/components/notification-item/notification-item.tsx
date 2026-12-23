@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { VisuallyHidden } from '@atrium/ui'
 import { formatDateTime } from '@shared/utils/format-date-time'
+import { getPersonName } from '@shared/utils/get-person-name'
+import { AUTOMATIC_NOTIFICATION_TYPES } from '../../constants'
 import { useNotificationText } from '../../hooks'
 import type { NotificationItemProps } from '../../types'
 import { NotificationIcon } from '../notification-icon'
@@ -17,6 +19,8 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
   const isUnread = readAt === null
 
   const context = project?.name ?? workspace?.name
+  const hasActor = !AUTOMATIC_NOTIFICATION_TYPES.includes(type)
+  const actorName = getPersonName(actor?.name, t)
 
   return (
     <li className={styles.item}>
@@ -27,7 +31,7 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
       >
         <NotificationIcon type={type} />
         <span className={styles.details}>
-          {actor && <span className={styles.actor}>{actor.name}</span>}
+          {hasActor && <span className={styles.actor}>{actorName}</span>}
           <span className={styles.text} data-unread={isUnread || undefined}>
             {isUnread && (
               <VisuallyHidden>{t('notifications.unread')}: </VisuallyHidden>

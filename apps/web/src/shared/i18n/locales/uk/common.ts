@@ -1,4 +1,5 @@
 export const common = {
+  deletedUser: 'Видалений користувач',
   cancel: 'Скасувати',
   draftRestored: 'Відновлено чернетку',
   retry: 'Спробувати ще раз',

@@ -229,7 +229,7 @@ describe('ProjectAnalytics', () => {
           'Grace70хв2310г 30хв',
         )
         expect(
-          within(table).getByRole('row', { name: /Видалений акаунт/ }),
+          within(table).getByRole('row', { name: /Видалений користувач/ }),
         ).toBeVisible()
         expect(
           within(table).getByRole('row', { name: /Без виконавця/ }),

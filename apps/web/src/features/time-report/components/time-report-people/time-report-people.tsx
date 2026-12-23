@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatEstimate, useEstimateUnits } from '@features/tasks'
+import { getPersonName } from '@shared/utils/get-person-name'
 import type { TimeReportPeopleProps } from '../../types'
 import { ScrollTable } from '@atrium/ui'
 import styles from './time-report-people.module.css'
@@ -33,7 +34,7 @@ export function TimeReportPeople({
           {people.map(
             ({ userId, name, spentMinutes: personMinutes, taskCount: count }) => (
               <tr key={userId}>
-                <th scope="row">{name ?? t('timeReport.people.removed')}</th>
+                <th scope="row">{getPersonName(name, t)}</th>
                 <td>{formatEstimate(personMinutes, units)}</td>
                 <td>{count}</td>
               </tr>

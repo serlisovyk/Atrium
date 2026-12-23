@@ -146,7 +146,10 @@ describe('WorkspaceLogPage', () => {
       workspaceEvents: [buildAuditEvent(1, { actor: null })],
     })
 
-    expect(await screen.findByText('Видалений акаунт')).toBeVisible()
+    expect(await screen.findByText('Видалений користувач')).toBeVisible()
+    expect(
+      screen.getByRole('img', { name: 'Видалений користувач' }),
+    ).toHaveAttribute('data-anonymous')
   })
 
   test.each(['member', 'guest'] as const)(

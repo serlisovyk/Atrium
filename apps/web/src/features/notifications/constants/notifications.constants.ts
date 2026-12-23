@@ -3,6 +3,7 @@ import {
   NOTIFICATION_TYPE,
   SOCKET_EVENT,
   type NotificationCreatedEvent,
+  type Notification,
   type NotificationCursor,
 } from '@atrium/shared'
 import type { SocketSubscription } from '@shared/realtime'
@@ -75,3 +76,8 @@ export const NOTIFICATION_SETTINGS_GROUPS: readonly NotificationSettingsGroupDef
       isAdminOnly: true,
     },
   ]
+
+export const AUTOMATIC_NOTIFICATION_TYPES: readonly Notification['type'][] = [
+  NOTIFICATION_TYPE.TASK_DUE_SOON,
+  NOTIFICATION_TYPE.TASK_OVERDUE,
+]
