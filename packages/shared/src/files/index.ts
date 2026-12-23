@@ -1,6 +1,8 @@
 export {
   FILE_LINKS_MAX,
   FILE_PURPOSE,
+  FILE_REFERENCE_PATTERN,
+  FILE_REFERENCE_SCHEME,
   FILE_RULES,
   FILE_STATUS,
   IMAGE_MIME_TYPES,
@@ -17,6 +19,7 @@ export {
   setIconRequestSchema,
   workspaceFileParamsSchema,
 } from './schemas'
+export { toFileReference } from './utils'
 export type {
   CreateAccountFileRequest,
   CreateFileUploadResponse,

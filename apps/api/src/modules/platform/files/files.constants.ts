@@ -117,6 +117,11 @@ export const FILE_LINK_SELECT = {
   mime: true,
 } as const
 
+export const READY_WORKSPACE_FILE_SELECT = {
+  ...FILE_LINK_SELECT,
+  uploadedById: true,
+} as const
+
 export const FILE_BY_ID_ORDER = [{ id: 'asc' }] as const
 
 export const ASSIGNABLE_FILE_SELECT = {

@@ -125,15 +125,10 @@ describe('file links on PostgreSQL and a real storage', () => {
     expect(links.map(({ id }) => id)).toEqual([mine.id])
   })
 
-  test('answers 403 to a guest', async () => {
+  test('gives a guest no link to an attachment', async () => {
     const guest = await addMember(team, WORKSPACE_ROLE.GUEST)
+    const report = await upload(PDF_BYTES, 'application/pdf')
 
-    const response = await api
-      .as(guest)
-      .post(API_ROUTES.workspace(team.slug).fileLinks, {
-        ids: [crypto.randomUUID()],
-      })
-
-    expect(response.status).toBe(403)
+    await expect(linksOf(guest, [report.id])).resolves.toEqual([])
   })
 })

@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common'
-import type { FileLink, FileLinksResponse } from '@atrium/shared'
-import type { WorkspaceContext } from '@modules/workspaces/access'
+import type { FileLink } from '@atrium/shared'
 import { StorageService } from '@common/storage'
 import { MS_PER_SECOND } from '@shared/constants'
-import { FilesRepository } from './files.repository'
 import { toContentDisposition, toLinkSignedAt } from './files.utils'
 import {
   FILE_LINK_CACHE_CONTROL,
@@ -13,21 +11,7 @@ import type { LinkableFile, ToFileUrl } from './files.types'
 
 @Injectable()
 export class FileLinksService {
-  constructor(
-    private readonly filesRepository: FilesRepository,
-    private readonly storageService: StorageService,
-  ) {}
-
-  async listInWorkspace(
-    context: WorkspaceContext,
-    ids: string[],
-  ): Promise<FileLinksResponse> {
-    const files = await this.filesRepository.selectReady(context.workspace.id, ids)
-
-    const links = await this.createLinks(files)
-
-    return { links }
-  }
+  constructor(private readonly storageService: StorageService) {}
 
   async createUrlLookup(
     files: readonly (LinkableFile | null)[],

@@ -85,3 +85,10 @@ export const FILE_NAME_PATTERN = /^\P{Cc}+$/u
 export const FILE_MIME_MAX_LENGTH = 100
 
 export const FILE_LINKS_MAX = 100
+
+export const FILE_REFERENCE_SCHEME = 'atrium-file:'
+
+export const FILE_REFERENCE_PATTERN = new RegExp(
+  `${FILE_REFERENCE_SCHEME}([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})`,
+  'g',
+)

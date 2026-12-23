@@ -4,8 +4,8 @@ import { PrismaService } from '@common/prisma'
 import { lockFile } from './files.sql'
 import {
   ASSIGNABLE_FILE_SELECT,
-  FILE_LINK_SELECT,
   FILE_SELECT,
+  READY_WORKSPACE_FILE_SELECT,
 } from './files.constants'
 import type {
   AssignableFile,
@@ -13,9 +13,9 @@ import type {
   FileClaim,
   FileLookup,
   FileRow,
-  LinkableFile,
   NewFile,
   ReadyFile,
+  ReadyWorkspaceFile,
 } from './files.types'
 
 @Injectable()
@@ -54,10 +54,10 @@ export class FilesRepository {
     return count > 0
   }
 
-  selectReady(workspaceId: string, ids: string[]): Promise<LinkableFile[]> {
+  selectReady(workspaceId: string, ids: string[]): Promise<ReadyWorkspaceFile[]> {
     return this.prisma.db.file.findMany({
       where: { id: { in: ids }, workspaceId, status: FILE_STATUS.READY },
-      select: FILE_LINK_SELECT,
+      select: READY_WORKSPACE_FILE_SELECT,
     })
   }
 

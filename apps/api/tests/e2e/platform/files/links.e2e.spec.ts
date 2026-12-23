@@ -9,7 +9,6 @@ import { createTestApp, type TestApp } from '@tests/support/app/create-test-app'
 import { TEAM_SLUG } from '@tests/support/constants'
 import { resetFakePrisma } from '@tests/support/fake-prisma'
 import { API_ROUTES } from '@tests/support/http/api-routes'
-import { errorCodeOf } from '@tests/support/http/error-code'
 import { addFile } from '@tests/support/seed/files'
 import { seedTeam } from '@tests/support/seed/workspaces'
 
@@ -125,13 +124,40 @@ describe('POST /api/v1/workspaces/:slug/files/links', () => {
     })
   })
 
-  test('answers 403 to a guest', async () => {
-    const file = addReadyFile(team.teamId)
+  test('gives a guest a link to the picture of a text they uploaded', async () => {
+    const own = addReadyFile(team.teamId, {
+      purpose: 'text_image',
+      uploadedById: team.users.guest.id,
+    })
 
-    const response = await ask(team.users.guest.id, [file.id])
+    const response = await ask(team.users.guest.id, [own.id])
 
-    expect(response.status).toBe(403)
-    expect(errorCodeOf(response)).toBe('FORBIDDEN')
+    const { links } = fileLinksResponseSchema.parse(response.body)
+
+    expect(links.map(({ id }) => id)).toEqual([own.id])
+  })
+
+  test.each(['attachment', 'project_icon', 'workspace_icon'] as const)(
+    'gives a guest no link to their own %s',
+    async (purpose) => {
+      const file = addReadyFile(team.teamId, {
+        purpose,
+        uploadedById: team.users.guest.id,
+      })
+
+      const response = await ask(team.users.guest.id, [file.id])
+
+      expect(response.status).toBe(200)
+      expect(fileLinksResponseSchema.parse(response.body).links).toEqual([])
+    },
+  )
+
+  test('gives a guest no link to a picture of another that no text holds', async () => {
+    const foreign = addReadyFile(team.teamId, { purpose: 'text_image' })
+
+    const response = await ask(team.users.guest.id, [foreign.id])
+
+    expect(fileLinksResponseSchema.parse(response.body).links).toEqual([])
   })
 
   test('answers 404 to a stranger and 401 without a token', async () => {

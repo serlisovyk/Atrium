@@ -2,13 +2,12 @@ import { Body, Controller, HttpCode, HttpStatus, Param, Post } from '@nestjs/com
 import { CurrentUser, type AuthUser } from '@modules/identity/auth'
 import {
   CurrentWorkspace,
-  NON_GUEST_ROLES,
   WorkspaceMember,
   type WorkspaceContext,
 } from '@modules/workspaces/access'
 import { RateLimit } from '@common/throttler'
-import { FileLinksService } from './file-links.service'
 import { FilesService } from './files.service'
+import { WorkspaceFileLinksService } from './workspace-file-links.service'
 import {
   CreateAccountFileRequestDto,
   CreateWorkspaceFileRequestDto,
@@ -31,7 +30,7 @@ import { FILE_UPLOAD_RATE_LIMIT } from './files.constants'
 export class FilesController {
   constructor(
     private readonly filesService: FilesService,
-    private readonly fileLinksService: FileLinksService,
+    private readonly workspaceFileLinksService: WorkspaceFileLinksService,
   ) {}
 
   @FilesCreateDocs()
@@ -61,14 +60,15 @@ export class FilesController {
   }
 
   @FilesLinksInWorkspaceDocs()
-  @WorkspaceMember(...NON_GUEST_ROLES)
+  @WorkspaceMember()
   @HttpCode(HttpStatus.OK)
   @Post('workspaces/:slug/files/links')
   linksInWorkspace(
+    @CurrentUser() user: AuthUser,
     @CurrentWorkspace() context: WorkspaceContext,
     @Body() { ids }: FileLinksRequestDto,
   ) {
-    return this.fileLinksService.listInWorkspace(context, ids)
+    return this.workspaceFileLinksService.list(context, user.id, ids)
   }
 
   @FilesConfirmInWorkspaceDocs()

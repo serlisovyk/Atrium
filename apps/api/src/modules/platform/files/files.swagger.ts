@@ -33,7 +33,7 @@ const UPLOAD_DESCRIPTION =
 const CONFIRM_DESCRIPTION =
   'Checks the uploaded object (its size and the content of its declared type), moves it to its permanent key and answers the file `ready`. An image comes out as WebP without metadata. A confirmation of a `ready` file answers it again. A file that fails a check is removed; one not confirmed within a day is gone too.'
 
-const LINKS_DESCRIPTION = `Signs a \`GET\` URL for each id that is a \`ready\` file of the workspace, at most ${FILE_LINKS_MAX} ids. Any other id is absent from the answer, whether it exists or not. A URL is the same within an hour, so a browser can cache an image, and works for one to two hours: ask again before \`expiresAt\`. An image opens inline, any other file downloads under its name.`
+const LINKS_DESCRIPTION = `Signs a \`GET\` URL for each id that is a \`ready\` file of the workspace, at most ${FILE_LINKS_MAX} ids. A guest gets links only for pictures of texts (\`text_image\`): those they uploaded, and those a text of a project of theirs holds (its description, its tasks outside the trash with their comments, its task templates). Any other id is absent from the answer, whether it exists or not. A URL is the same within an hour, so a browser can cache an image, and works for one to two hours: ask again before \`expiresAt\`. An image opens inline, any other file downloads under its name.`
 
 const ID_PARAM = { name: 'id', description: 'The id of the file.' }
 
@@ -174,10 +174,6 @@ export function FilesLinksInWorkspaceDocs() {
     }),
     ApiUnauthorizedResponse({
       description: UNAUTHORIZED_DESCRIPTION,
-      type: ErrorResponseDto,
-    }),
-    ApiForbiddenResponse({
-      description: FORBIDDEN_DESCRIPTION,
       type: ErrorResponseDto,
     }),
     ApiNotFoundResponse({

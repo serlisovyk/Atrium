@@ -5,6 +5,7 @@ import type {
   FILE_LINK_SELECT,
   FILE_REJECTION_MESSAGE,
   FILE_SELECT,
+  READY_WORKSPACE_FILE_SELECT,
 } from './files.constants'
 
 export type AssignableFile = Prisma.FileGetPayload<
@@ -15,6 +16,10 @@ export type FileRow = Prisma.FileGetPayload<SelectQuery<typeof FILE_SELECT>>
 
 export type LinkableFile = Prisma.FileGetPayload<
   SelectQuery<typeof FILE_LINK_SELECT>
+>
+
+export type ReadyWorkspaceFile = Prisma.FileGetPayload<
+  SelectQuery<typeof READY_WORKSPACE_FILE_SELECT>
 >
 
 export interface FileOwner {

@@ -1,4 +1,4 @@
-import { createFileUploadResponseSchema } from '@atrium/shared'
+import { createFileUploadResponseSchema, type FilePurpose } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { toWorkspaceKey, type StorageService } from '@common/storage'
 import type { ApiCaller } from '@tests/support/http/api-client'
@@ -11,8 +11,12 @@ export const HTML_BYTES = Buffer.from(
 
 export const PDF_BYTES = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n')
 
-export function toDeclaredFile(body: Uint8Array, mime: string) {
-  return { purpose: 'attachment', name: 'report', size: body.length, mime }
+export function toDeclaredFile(
+  body: Uint8Array,
+  mime: string,
+  purpose: FilePurpose = 'attachment',
+) {
+  return { purpose, name: 'report', size: body.length, mime }
 }
 
 export async function startUpload(caller: ApiCaller, path: string, file: object) {
@@ -31,6 +35,7 @@ interface FileToUpload {
   body: Buffer
   mime: string
   name?: string
+  purpose?: FilePurpose
 }
 
 export async function uploadFile(
@@ -38,11 +43,11 @@ export async function uploadFile(
   team: Pick<Team, 'id' | 'slug'>,
   file: FileToUpload,
 ): Promise<UploadedFile> {
-  const { body, mime, name } = file
+  const { body, mime, name, purpose } = file
 
   const routes = API_ROUTES.workspace(team.slug)
 
-  const declared = toDeclaredFile(body, mime)
+  const declared = toDeclaredFile(body, mime, purpose)
 
   const started = await startUpload(caller, routes.files, {
     ...declared,
