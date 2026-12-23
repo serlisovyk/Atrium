@@ -1,6 +1,6 @@
 import type { z } from 'zod'
-import { emailSchema, OAUTH_PROVIDER } from '@atrium/shared'
-import { requestJson } from '../oauth.utils'
+import { OAUTH_PROVIDER } from '@atrium/shared'
+import { requestJson, toOAuthEmail, toProfileName } from '../oauth.utils'
 import type { OAuthProfile } from '../oauth.types'
 import { githubEmailsSchema, githubUserSchema } from './github.schema'
 import {
@@ -13,20 +13,10 @@ function toGithubHeaders(accessToken: string) {
   return { ...GITHUB_HEADERS, Authorization: `Bearer ${accessToken}` }
 }
 
-function toGithubName(name: string | null | undefined, login: string): string {
-  const trimmedName = name?.trim()
-
-  if (!trimmedName) return login
-
-  return trimmedName
-}
-
 function toGithubEmail(emails: z.infer<typeof githubEmailsSchema>): string | null {
   const primaryEmail = emails.find(({ primary, verified }) => primary && verified)
 
-  const { data } = emailSchema.safeParse(primaryEmail?.email)
-
-  return data ?? null
+  return toOAuthEmail(primaryEmail?.email)
 }
 
 export async function fetchGithubProfile(
@@ -45,6 +35,6 @@ export async function fetchGithubProfile(
     provider: OAUTH_PROVIDER.GITHUB,
     providerUserId: String(id),
     email: toGithubEmail(emails),
-    name: toGithubName(name, login),
+    name: toProfileName(name, login),
   }
 }

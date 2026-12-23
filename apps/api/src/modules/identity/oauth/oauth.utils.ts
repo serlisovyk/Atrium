@@ -3,6 +3,7 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common'
 import type { ConfigService } from '@nestjs/config'
 import type { z } from 'zod'
 import {
+  emailSchema,
   NAME_MAX_LENGTH,
   OAUTH_ERROR_CODE,
   OAUTH_PROVIDER,
@@ -39,6 +40,39 @@ export function toEnabledProviders(
 
 export function toRedirectUri(webUrl: string, provider: OAuthProvider): string {
   return `${webUrl}${OAUTH_PATH}/${provider}${OAUTH_CALLBACK_SUFFIX}`
+}
+
+export function toStrategyOptions(
+  provider: OAuthProvider,
+  credentials: OAuthCredentials,
+  webUrl: string,
+) {
+  const { clientId, clientSecret } = credentials
+
+  return {
+    clientID: clientId,
+    clientSecret,
+    callbackURL: toRedirectUri(webUrl, provider),
+    scopeSeparator: ' ',
+    pkce: true,
+  }
+}
+
+export function toOAuthEmail(email: string | null | undefined): string | null {
+  const { data } = emailSchema.safeParse(email)
+
+  return data ?? null
+}
+
+export function toProfileName(
+  name: string | null | undefined,
+  fallbackName: string,
+): string {
+  const trimmedName = name?.trim()
+
+  if (!trimmedName) return fallbackName
+
+  return trimmedName
 }
 
 export function toFailureUrl(webUrl: string, errorCode: OAuthErrorCode): string {

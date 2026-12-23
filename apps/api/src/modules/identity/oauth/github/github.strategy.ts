@@ -2,7 +2,7 @@ import { PassportStrategy } from '@nestjs/passport'
 import { Strategy, type StrategyOptions } from 'passport-github2'
 import { OAUTH_PROVIDER } from '@atrium/shared'
 import type { OAuthCredentials } from '@common/config'
-import { toRedirectUri, toTokenExchange } from '../oauth.utils'
+import { toStrategyOptions, toTokenExchange } from '../oauth.utils'
 import type { OAuthProfile, OAuthProfileDone } from '../oauth.types'
 import type { OAuthFlowStore } from '../oauth.store'
 import { fetchGithubProfile } from './github.utils'
@@ -17,17 +17,11 @@ export class GithubStrategy extends PassportStrategy(
   OAUTH_PROVIDER.GITHUB,
 ) {
   constructor(credentials: OAuthCredentials, webUrl: string, store: OAuthFlowStore) {
-    const { clientId, clientSecret } = credentials
-
     const options: StrategyOptions = {
-      clientID: clientId,
-      clientSecret,
-      callbackURL: toRedirectUri(webUrl, OAUTH_PROVIDER.GITHUB),
+      ...toStrategyOptions(OAUTH_PROVIDER.GITHUB, credentials, webUrl),
       authorizationURL: GITHUB_AUTHORIZATION_URL,
       tokenURL: GITHUB_TOKEN_URL,
       scope: GITHUB_SCOPE,
-      scopeSeparator: ' ',
-      pkce: true,
     }
 
     super(Object.assign(options, { store }))
