@@ -4,9 +4,14 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import type { LoginRequest, RegisterRequest } from '@atrium/shared'
+import type {
+  DeleteAccountRequest,
+  LoginRequest,
+  RegisterRequest,
+} from '@atrium/shared'
 import { applyAccountPreferences } from '@features/preferences'
 import { API_QUERY_KEYS } from '@shared/config'
+import { pauseConnection, resumeConnection } from '@shared/realtime'
 import { useAccessToken, useAuthStore } from '@shared/session'
 import { authService } from '../auth-service'
 import { closeSession } from '../utils/close-session'
@@ -119,4 +124,24 @@ export function useLogoutAllMutation() {
   })
 
   return { logoutAll, isPending, isError }
+}
+
+export function useDeleteAccountMutation(leavePage: () => Promise<void>) {
+  const queryClient = useQueryClient()
+
+  const { mutateAsync: deleteAccount, error } = useMutation({
+    mutationFn: async (request: DeleteAccountRequest) => {
+      pauseConnection()
+
+      await authService.deleteAccount(request)
+
+      useAuthStore.getState().clear()
+
+      await leavePage()
+    },
+    onError: resumeConnection,
+    onSuccess: () => closeSession(queryClient),
+  })
+
+  return { deleteAccount, error }
 }

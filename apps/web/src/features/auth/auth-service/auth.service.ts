@@ -1,6 +1,7 @@
 import {
   authResponseSchema,
   meResponseSchema,
+  type DeleteAccountRequest,
   type LoginRequest,
   type RegisterRequest,
 } from '@atrium/shared'
@@ -26,6 +27,10 @@ class AuthService extends BaseService {
 
   logout() {
     return this.post(API_ROUTES.LOGOUT, emptyResponseSchema)
+  }
+
+  deleteAccount(request: DeleteAccountRequest) {
+    return this.delete(API_ROUTES.ACCOUNT, emptyResponseSchema, { data: request })
   }
 
   me() {

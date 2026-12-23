@@ -5,13 +5,15 @@ import styles from './login-notice.module.css'
 export function LoginNotice() {
   const { t } = useTranslation()
 
-  const { reset } = useSearch({ strict: false })
+  const { reset, deleted } = useSearch({ strict: false })
 
-  if (!reset) return null
+  if (!reset && !deleted) return null
+
+  const notice = deleted ? t('auth.login.accountDeleted') : t('auth.login.resetDone')
 
   return (
     <p role="status" className={styles.notice}>
-      {t('auth.login.resetDone')}
+      {notice}
     </p>
   )
 }

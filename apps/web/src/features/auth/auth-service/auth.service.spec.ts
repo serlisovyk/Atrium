@@ -49,6 +49,20 @@ describe('authService', () => {
     expect(fetchMock.mock.calls[0]?.[0].method).toBe('POST')
   })
 
+  test('deleteAccount sends the password with DELETE and accepts a 204', async () => {
+    const fetchMock = stubFetchHandler(() => new Response(null, { status: 204 }))
+
+    await authService.deleteAccount({ currentPassword: 'right password' })
+
+    const request = fetchMock.mock.calls[0]?.[0]
+
+    expect(request?.method).toBe('DELETE')
+    expect(countRequests(fetchMock, '/api/v1/account')).toBe(1)
+    await expect(request?.json()).resolves.toEqual({
+      currentPassword: 'right password',
+    })
+  })
+
   test('me returns the user and the admin flag of the answer', async () => {
     const answer = { user: AUTH_RESPONSE.user, isServerAdmin: true }
 

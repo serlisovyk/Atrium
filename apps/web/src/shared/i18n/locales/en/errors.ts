@@ -44,6 +44,10 @@ export const errors = {
       'The file is still being checked. Try again in a moment',
     FILE_PURPOSE_MISMATCH: 'This file was uploaded for something else',
     FILE_NOT_CONFIRMED: 'The upload is not finished. Upload the file again',
+    OWNS_WORKSPACES:
+      'You own workspaces that have other people. Transfer the ownership or delete the workspace.',
+    CANNOT_DELETE_SERVER_ADMIN:
+      'A server admin cannot delete the account. The email has to leave the list of server admins first.',
     GENERAL: 'Something went wrong. Try again',
   },
 } as const satisfies LocaleShape<typeof ukErrors>

@@ -1,6 +1,7 @@
 export {
   serverAdminQueryOptions,
   sessionQueryOptions,
+  useDeleteAccountMutation,
   useLoginMutation,
   useLogoutAllMutation,
   useLogoutMutation,

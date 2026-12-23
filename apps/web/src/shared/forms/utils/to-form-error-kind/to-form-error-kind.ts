@@ -48,6 +48,10 @@ export function toFormErrorKind(code: string | undefined): FormErrorKind {
       return FORM_ERROR_KIND.FILE_PURPOSE_MISMATCH
     case ERROR_CODE.FILE_NOT_CONFIRMED:
       return FORM_ERROR_KIND.FILE_NOT_CONFIRMED
+    case ERROR_CODE.OWNS_WORKSPACES:
+      return FORM_ERROR_KIND.OWNS_WORKSPACES
+    case ERROR_CODE.CANNOT_DELETE_SERVER_ADMIN:
+      return FORM_ERROR_KIND.CANNOT_DELETE_SERVER_ADMIN
     default:
       return FORM_ERROR_KIND.GENERAL
   }

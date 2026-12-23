@@ -9,4 +9,5 @@ export {
   useWorkspaceRoom,
 } from './hooks'
 export { useRealtimeStore } from './realtime-store'
+export { pauseConnection, resumeConnection } from './utils'
 export type { SocketSubscription } from './types'

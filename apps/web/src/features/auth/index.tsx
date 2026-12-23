@@ -1,6 +1,7 @@
 export {
   AuthCard,
   AuthProvider,
+  DeleteAccountSection,
   LoginForm,
   LoginNotice,
   RegisterForm,

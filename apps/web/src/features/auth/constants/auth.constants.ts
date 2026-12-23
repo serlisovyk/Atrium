@@ -1,6 +1,8 @@
 import {
   PASSWORD_MIN_LENGTH,
+  type DeleteAccountRequest,
   type LoginRequest,
+  type OwnedWorkspacesDetails,
   type RegisterRequest,
 } from '@atrium/shared'
 import type { FormFieldConfig } from '@shared/forms'
@@ -50,3 +52,19 @@ export const LOGIN_DEFAULT_VALUES = { email: '', password: '' }
 export const REGISTER_DEFAULT_VALUES = { name: '', email: '', password: '' }
 
 export const REDIRECT_ORIGIN = 'http://redirect.invalid'
+
+export const DELETE_ACCOUNT_FIELDS: readonly FormFieldConfig<DeleteAccountRequest>[] =
+  [
+    {
+      name: 'currentPassword',
+      type: 'password',
+      label: 'auth.deleteAccount.fields.currentPassword',
+      autoComplete: 'current-password',
+    },
+  ]
+
+export const DELETE_ACCOUNT_DEFAULT_VALUES: DeleteAccountRequest = {
+  currentPassword: '',
+}
+
+export const NO_OWNED_WORKSPACES: OwnedWorkspacesDetails['workspaces'] = []

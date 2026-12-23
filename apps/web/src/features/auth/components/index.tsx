@@ -1,5 +1,6 @@
 export { AuthCard } from './auth-card'
 export { AuthProvider } from './auth-provider'
+export { DeleteAccountSection } from './delete-account-section'
 export { LoginForm } from './login-form'
 export { LoginNotice } from './login-notice'
 export { RegisterForm } from './register-form'

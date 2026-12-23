@@ -1,3 +1,5 @@
 export { isUnauthorizedError } from './is-unauthorized-error'
 export { keepRoomJoined } from './keep-room-joined'
 export { openConnection } from './open-connection'
+export { pauseConnection } from './pause-connection'
+export { resumeConnection } from './resume-connection'

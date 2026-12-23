@@ -7,6 +7,7 @@ export const auth = {
     submit: 'Log in',
     noAccount: 'No account yet?',
     toRegister: 'Register',
+    accountDeleted: 'The account is deleted.',
     resetDone: 'The password is changed. Log in with the new one.',
   },
   register: {
@@ -23,6 +24,22 @@ export const auth = {
   },
   rememberedPassword: 'Remembered the password?',
   logout: 'Log out',
+  deleteAccount: {
+    title: 'Delete account',
+    removed:
+      'Your account and the workspaces where you are alone are deleted, with everything in them. They cannot be restored.',
+    kept: 'Tasks and comments in shared workspaces stay, signed “Deleted user”.',
+    serverAdmin:
+      'You are a server admin, so the account cannot be deleted. Your email has to leave the list of server admins first.',
+    open: 'Delete account',
+    dialogTitle: 'Delete the account?',
+    warning: 'This cannot be undone. Enter your password to confirm.',
+    submit: 'Delete for good',
+    ownedWorkspaces: 'Your workspaces with other people',
+    fields: {
+      currentPassword: 'Current password',
+    },
+  },
   sessions: {
     title: 'Sessions',
     hint: 'Log out on this device or end the sessions on all of them.',
