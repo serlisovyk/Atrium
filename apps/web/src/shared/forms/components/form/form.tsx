@@ -23,6 +23,7 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
     onChange,
     onSuccess,
     isResetOnSuccess,
+    isSubmitDisabledUntilDirty = false,
   } = props
 
   const { t } = useTranslation()
@@ -35,6 +36,7 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
     getFieldError,
     formError,
     isSubmitting,
+    isDirty,
     resetKey,
     submit,
   } = useFormController({
@@ -80,6 +82,8 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
   const isReadOnly =
     fields.length > 0 && fields.every(({ isDisabled }) => isDisabled)
 
+  const isSubmitHeld = isSubmitDisabledUntilDirty && !isDirty
+
   const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     if (isSendShortcut(event)) submit(event)
   }
@@ -121,7 +125,11 @@ export function Form<Values extends FieldValues>(props: FormProps<Values>) {
       })}
       {formError && <FormError kind={formError} />}
       {!isReadOnly && (
-        <SubmitButton label={t(submitLabel)} isPending={isSubmitting} />
+        <SubmitButton
+          label={t(submitLabel)}
+          isPending={isSubmitting}
+          isDisabled={isSubmitHeld}
+        />
       )}
     </form>
   )

@@ -1253,4 +1253,27 @@ describe('Form change and initial values', () => {
     await waitFor(() => expect(screen.getByLabelText(EMAIL_LABEL)).toHaveValue(''))
     await waitFor(() => expect(screen.getByLabelText(EMAIL_LABEL)).toHaveFocus())
   })
+
+  test('holds the submit until something is typed, when asked to', () => {
+    render(
+      <Form
+        schema={loginRequestSchema}
+        defaultValues={DEFAULT_VALUES}
+        fields={FIELDS}
+        submitLabel="auth.login.submit"
+        onSubmit={() => Promise.resolve()}
+        isSubmitDisabledUntilDirty
+      />,
+    )
+
+    const button = screen.getByRole('button', { name: SUBMIT_NAME })
+
+    expect(button).toBeDisabled()
+
+    fillField(PASSWORD_LABEL, 'c')
+    expect(button).toBeEnabled()
+
+    fillField(PASSWORD_LABEL, '')
+    expect(button).toBeDisabled()
+  })
 })

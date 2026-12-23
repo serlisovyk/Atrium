@@ -62,7 +62,7 @@ export function useFormController<Values extends FieldValues>(
 
   const [resetKey, setResetKey] = useState(0)
 
-  const { isSubmitting, isSubmitted } = formState
+  const { isSubmitting, isSubmitted, isDirty } = formState
 
   const rememberFocus = useRestoreFocus(isSubmitting)
 
@@ -150,6 +150,7 @@ export function useFormController<Values extends FieldValues>(
     getFieldError,
     formError,
     isSubmitting,
+    isDirty,
     resetKey,
     submit,
   }

@@ -15,4 +15,5 @@ export interface FormProps<Values extends FieldValues> {
   onChange?: (values: Values) => void
   onSuccess?: (values: Values) => unknown
   isResetOnSuccess?: boolean
+  isSubmitDisabledUntilDirty?: boolean
 }
