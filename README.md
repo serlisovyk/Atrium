@@ -12,8 +12,8 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 
 ## ✨ Features
 
-- Accounts with email and password, device sessions, account deletion, an admin who bans accounts
-  and makes reset links
+- Accounts with email and password (GitHub and Google sign-in in the API), device sessions, account
+  deletion, an admin who bans accounts and makes reset links
 - Workspaces with roles (owner, admin, member, guest), invite links and an audit log
 - Projects with their own statuses and labels, task templates and a trash with undo
 - A kanban board, a filterable list and «My tasks», with drag-and-drop by mouse, touch and keyboard
@@ -61,6 +61,8 @@ JWT_ACCESS_SECRET=<at least 32 random characters>
 ADMIN_EMAILS=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 S3_ENDPOINT=http://localhost:8333
 S3_REGION=us-east-1
 S3_BUCKET=atrium

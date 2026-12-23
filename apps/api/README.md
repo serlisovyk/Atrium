@@ -11,8 +11,8 @@ queues and the Socket.IO gateway, and an S3-compatible storage for files.
 ## ⚙️ Environment
 
 The API reads `apps/api/.env` when it exists. `apps/api/.env.sample` lists every key with its
-meaning; every key is required, none has a default (the two `GITHUB_*` may be empty). Create the
-file with real values:
+meaning; every key is required, none has a default (the `GITHUB_*` and `GOOGLE_*` keys may be
+empty). Create the file with real values:
 
 ```bash
 NODE_ENV=development
@@ -26,6 +26,8 @@ JWT_ACCESS_SECRET=<at least 32 random characters>
 ADMIN_EMAILS=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 S3_ENDPOINT=http://localhost:8333
 S3_REGION=us-east-1
 S3_BUCKET=atrium
@@ -53,6 +55,24 @@ Optional: with `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` empty it is off and
 5. With the API and the web app running open `http://localhost:5173/api/v1/auth/oauth/github`.
 
 Production needs its own OAuth App: an app has one callback URL.
+
+## 🔑 Sign-in through Google
+
+Optional in the same way: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, both or neither. To turn it
+on:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/) create or pick a project and
+   open **Google Auth Platform**; on the first visit fill in the app name and a support email and
+   choose the **External** audience.
+2. Under **Clients** choose **Create client**, type **Web application**, and add the **Authorized
+   redirect URI** `http://localhost:5173/api/v1/auth/oauth/google/callback`, that is
+   `<WEB_URL>/api/v1/auth/oauth/google/callback`.
+3. **Create**, and copy the client ID and the secret at once: the secret is shown only now.
+4. Put them into `apps/api/.env` and restart the API.
+5. With the API and the web app running open `http://localhost:5173/api/v1/auth/oauth/google`.
+
+The API asks only for `openid email profile`, which needs no scope verification by Google.
+`GET /api/v1/auth/oauth` lists the providers that are on.
 
 ## 🐳 Docker, the database and the storage
 

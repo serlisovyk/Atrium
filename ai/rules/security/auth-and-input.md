@@ -22,9 +22,10 @@
   never widen it.
 - The sign-in through a provider (decision `oauth-providers`) keeps `state` and the PKCE verifier in
   the cookie `atrium_oauth` (`httpOnly`, `SameSite=Lax`, 10 minutes, cleared by the callback),
-  compares `state` in constant time, takes only a primary and verified email and links nothing by
-  email. Its failures are redirects with a code of `OAUTH_ERROR_CODE`: no text of the provider
-  reaches a URL or a log, the provider's token is used once and not stored.
+  compares `state` in constant time, takes only an email the provider says is verified (GitHub: the
+  primary one) and links nothing by email. Its failures are redirects with a code of
+  `OAUTH_ERROR_CODE`: no text of the provider reaches a URL or a log, the provider's token is used
+  once and not stored.
 - An account without a password answers login and every password check as a wrong password, in the
   same time (`PasswordsService`).
 - `DELETE /account` checks the current password and deletes the row of the user (decision
@@ -33,10 +34,10 @@
   saved items, watches, timers, provider accounts and the workspaces of one. Comments, history, time
   entries, links, attachments, tasks and the audit log stay with an id that names nobody. Access
   tokens issued before are refused through Redis (`deleted-users`), open sockets are closed.
-- Registration, login, the two routes of a provider sign-in, refresh, the password change, the
-  account deletion and the invite preview and join are rate limited per client address, so a
-  password or an invite token cannot be guessed and accounts cannot be mass-created without limit
-  (decision `rate-limits-in-redis-fail-open`, `ai/rules/api.md`).
+- Registration, login, the two routes of a provider sign-in and the list of providers, refresh, the
+  password change, the account deletion and the invite preview and join are rate limited per client
+  address, so a password or an invite token cannot be guessed and accounts cannot be mass-created
+  without limit (decision `rate-limits-in-redis-fail-open`, `ai/rules/api.md`).
 
 ## Secrets
 

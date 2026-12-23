@@ -5,7 +5,7 @@
 | Folder / file                                     | Holds                                                                   |
 | ------------------------------------------------- | ----------------------------------------------------------------------- |
 | `src/modules/identity/auth/`                      | auth routes, `JwtStrategy`, `JwtAuthGuard`, `deleted-users/`            |
-| `src/modules/identity/oauth/`                     | sign-in through a provider: guard, state cookie, `github/` strategy     |
+| `src/modules/identity/oauth/`                     | provider sign-in and list: guard, state cookie, `github/`, `google/`    |
 | `src/modules/identity/account/`                   | the account: update, avatar, password, logout everywhere, deletion, MCP |
 | `src/modules/identity/mcp/`                       | `McpModule`: the MCP endpoint, its token check, `getMcpUserId`          |
 | `src/modules/identity/password-reset/`            | reset links: the public check and reset                                 |
