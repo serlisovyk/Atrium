@@ -14,6 +14,7 @@ import {
 import { NEW_PASSWORD, PASSWORD } from '@tests/support/constants'
 import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
+import { fakeRedis } from '@tests/support/fakes/fake-redis'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import { CLEARED_COOKIE_PATTERN } from '@tests/support/http/auth'
@@ -77,6 +78,31 @@ describe('DELETE /api/v1/account', () => {
       ])
     })
     expect(bus.sent(SESSION_BUS_EVENT.ENDED)).toEqual([{ userId: user.id }])
+  })
+
+  test('refuses an access token issued before the deletion', async () => {
+    const user = addPerson()
+    const caller = api.as(user.id)
+
+    await deleteAs(user.id)
+
+    const response = await caller.get(API_ROUTES.workspaces)
+
+    expect(response.status).toBe(401)
+  })
+
+  test('lets the token through while Redis is down', async () => {
+    const user = addPerson()
+    const caller = api.as(user.id)
+
+    await deleteAs(user.id)
+    fakeRedis.failWith(new Error('Redis is down'))
+
+    const response = await caller.get(API_ROUTES.workspaces)
+
+    fakeRedis.failWith(null)
+
+    expect(response.status).toBe(200)
   })
 
   test('refuses an owner of a workspace with other members', async () => {

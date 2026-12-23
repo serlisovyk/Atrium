@@ -4,6 +4,7 @@ import {
   ERROR_CODE,
   type DeleteAccountRequest,
 } from '@atrium/shared'
+import { DeletedUsersService } from '@modules/identity/auth/deleted-users'
 import { SessionsService, UNAUTHORIZED_MESSAGE } from '@modules/identity/sessions'
 import { ServerAdminsService, UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
@@ -25,6 +26,7 @@ export class AccountDeletionService {
     private readonly auditService: AuditService,
     private readonly fileAssignmentService: FileAssignmentService,
     private readonly departureService: WorkspacesDepartureService,
+    private readonly deletedUsersService: DeletedUsersService,
   ) {}
 
   async erase(userId: string, request: DeleteAccountRequest): Promise<void> {
@@ -78,6 +80,8 @@ export class AccountDeletionService {
 
   private async announce(userId: string, erased: ErasedAccount): Promise<void> {
     const { departure, avatarFileId } = erased
+
+    await this.deletedUsersService.remember(userId)
 
     await this.sessionsService.announceEnded(userId)
 

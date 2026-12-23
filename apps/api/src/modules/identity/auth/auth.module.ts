@@ -8,6 +8,7 @@ import { ThrottlerModule } from '@common/throttler'
 import { AuthController } from './auth.controller'
 import { AuthService } from './auth.service'
 import { AuthGuard } from './auth.guard'
+import { DeletedUsersModule } from './deleted-users'
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AuthGuard } from './auth.guard'
     ThrottlerModule,
     SessionsModule,
     UsersModule,
+    DeletedUsersModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, { provide: APP_GUARD, useClass: AuthGuard }],

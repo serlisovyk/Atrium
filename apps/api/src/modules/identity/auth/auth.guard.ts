@@ -14,12 +14,14 @@ import {
   IS_PUBLIC_KEY,
 } from './auth.constants'
 import type { AuthRequest, AuthUser } from './auth.types'
+import { DeletedUsersService } from './deleted-users'
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly jwtService: JwtService,
+    private readonly deletedUsersService: DeletedUsersService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -68,7 +70,13 @@ export class AuthGuard implements CanActivate {
     return token
   }
 
-  private readUser(token: string): Promise<AuthUser> {
-    return verifyAccessToken(this.jwtService, token)
+  private async readUser(token: string): Promise<AuthUser> {
+    const user = await verifyAccessToken(this.jwtService, token)
+
+    const isDeleted = await this.deletedUsersService.isKnown(user.id)
+
+    if (isDeleted) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+
+    return user
   }
 }
