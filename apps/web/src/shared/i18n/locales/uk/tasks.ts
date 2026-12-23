@@ -31,6 +31,13 @@ export const tasks = {
     saveError: 'Не вдалося зберегти мітки. Спробуйте ще раз',
   },
   attachments: {
+    open: 'Переглянути {{name}}',
+    original: 'Відкрити оригінал',
+    pictureLoading: 'Завантаження картинки',
+    pictureError: 'Не вдалося показати картинку',
+    previous: 'Попередня картинка',
+    next: 'Наступна картинка',
+    position: '{{position}} з {{total}}',
     drop: 'Відпустіть, щоб додати файли',
     add: 'Додати файли',
     uploads: 'Завантаження',

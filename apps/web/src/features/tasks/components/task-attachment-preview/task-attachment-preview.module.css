@@ -3,7 +3,9 @@
   place-items: center;
   width: calc(var(--space-6) * 2);
   height: calc(var(--space-6) * 2);
+  padding: 0;
   overflow: hidden;
+  border: 0;
   border-radius: var(--radius-sm);
   background-color: var(--color-surface-sunken);
 }
@@ -18,4 +20,13 @@
   width: var(--icon-size);
   height: var(--icon-size);
   color: var(--color-text-muted);
+}
+
+button.frame {
+  cursor: zoom-in;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-width);
+  }
 }

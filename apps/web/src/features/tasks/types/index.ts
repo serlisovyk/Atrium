@@ -1,3 +1,8 @@
+export type {
+  PictureFailure,
+  TaskAttachmentPictureProps,
+  TaskAttachmentViewerProps,
+} from './attachment-viewer.types'
 export type { FileDropHandlers, UseFileDropProps } from './file-drop.types'
 export type {
   AttachmentUpload,

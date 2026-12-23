@@ -12,6 +12,7 @@ export interface TaskAttachmentItemProps {
   projectKey: string
   canRemove: boolean
   onRemoved: () => void
+  onOpen: (id: string) => void
   onBrokenLink: () => void
 }
 
@@ -21,5 +22,6 @@ export interface TaskAttachmentAddProps {
 
 export interface AttachmentPreviewProps {
   attachment: TaskAttachment
+  onOpen: (id: string) => void
   onBrokenLink: () => void
 }

@@ -19,11 +19,16 @@ class StubToggleEvent extends Event {
 
 const dialogOpeners = new WeakMap<HTMLDialogElement, Element | null>()
 
+function isOwnEvent(dialog: HTMLDialogElement, target: EventTarget | null) {
+  return target instanceof Element && target.closest('dialog') === dialog
+}
+
 function closeOnEscape(event: KeyboardEvent) {
   const dialog = event.currentTarget
 
   if (event.key !== ESCAPE_KEY) return
   if (!(dialog instanceof HTMLDialogElement)) return
+  if (!isOwnEvent(dialog, event.target)) return
 
   const cancelEvent = new Event('cancel', { cancelable: true })
 

@@ -7,6 +7,7 @@ import { TaskAttachmentAdd } from '../task-attachment-add'
 import { TaskAttachmentDropOverlay } from '../task-attachment-drop-overlay'
 import { TaskAttachmentItem } from '../task-attachment-item'
 import { TaskAttachmentUpload } from '../task-attachment-upload'
+import { TaskAttachmentViewer } from '../task-attachment-viewer'
 import { TaskAttachmentsSkeleton } from '../task-attachments-skeleton'
 import styles from './task-attachments.module.css'
 
@@ -28,10 +29,14 @@ export function TaskAttachments(props: TaskAttachmentsProps) {
     isFailed,
     isEmpty,
     reload,
+    refetch,
     focusHeading,
     addFiles,
     removeUpload,
+    viewer,
   } = useTaskAttachments(props)
+
+  const { openedPicture } = viewer
 
   const uploadingText =
     uploadingCount > 0
@@ -62,6 +67,7 @@ export function TaskAttachments(props: TaskAttachmentsProps) {
               projectKey={projectKey}
               canRemove={canRemove}
               onRemoved={focusHeading}
+              onOpen={viewer.openPicture}
               onBrokenLink={reload}
             />
           ))}
@@ -83,6 +89,16 @@ export function TaskAttachments(props: TaskAttachmentsProps) {
       </VisuallyHidden>
       {canAdd && <TaskAttachmentAdd onFiles={addFiles} />}
       {isDragging && <TaskAttachmentDropOverlay />}
+      {openedPicture && (
+        <TaskAttachmentViewer
+          picture={openedPicture}
+          position={viewer.position}
+          count={viewer.count}
+          onStep={viewer.showByStep}
+          onClose={viewer.closePicture}
+          onRefetch={refetch}
+        />
+      )}
     </section>
   )
 }

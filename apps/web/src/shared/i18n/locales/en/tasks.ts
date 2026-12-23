@@ -34,6 +34,13 @@ export const tasks = {
     saveError: 'Could not save the labels. Try again',
   },
   attachments: {
+    open: 'View {{name}}',
+    original: 'Open the original',
+    pictureLoading: 'Loading the picture',
+    pictureError: 'Could not show the picture',
+    previous: 'Previous picture',
+    next: 'Next picture',
+    position: '{{position}} of {{total}}',
     drop: 'Drop to add the files',
     add: 'Add files',
     uploads: 'Uploads',

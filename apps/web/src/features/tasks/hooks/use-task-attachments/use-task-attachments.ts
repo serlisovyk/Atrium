@@ -5,6 +5,7 @@ import { useTaskAttachmentsQuery } from '../../queries'
 import type { TaskAttachmentsProps } from '../../types'
 import { canRemoveAttachment } from '../../utils'
 import { useAttachmentUploads } from '../use-attachment-uploads'
+import { useAttachmentViewer } from '../use-attachment-viewer'
 import { useFileDrop } from '../use-file-drop'
 
 export function useTaskAttachments(props: TaskAttachmentsProps) {
@@ -27,6 +28,8 @@ export function useTaskAttachments(props: TaskAttachmentsProps) {
     task.number,
     attachments?.length ?? task.attachmentCount,
   )
+
+  const viewer = useAttachmentViewer(attachments ?? [])
 
   const canAdd = !isArchived
 
@@ -69,6 +72,8 @@ export function useTaskAttachments(props: TaskAttachmentsProps) {
     isFailed,
     isEmpty,
     reload,
+    refetch,
     focusHeading,
+    viewer,
   }
 }

@@ -120,6 +120,25 @@ describe('installBrowserStubs', () => {
     expect(dialog).toHaveAttribute('open')
   })
 
+  test('Escape closes only the dialog it comes from, not the one around it', () => {
+    const outer = document.createElement('dialog')
+    const inner = document.createElement('dialog')
+
+    outer.append(inner)
+    document.body.append(outer)
+    outer.showModal()
+    inner.showModal()
+
+    inner.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+
+    expect(inner).not.toHaveAttribute('open')
+    expect(outer).toHaveAttribute('open')
+
+    outer.remove()
+  })
+
   test('does not replace a method that already exists', () => {
     const existing = vi.fn()
     vi.spyOn(HTMLElement.prototype, 'showPopover').mockImplementation(existing)

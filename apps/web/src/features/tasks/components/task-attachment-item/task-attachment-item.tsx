@@ -9,7 +9,7 @@ import { TaskFeedTime } from '../task-feed-time'
 import styles from './task-attachment-item.module.css'
 
 export function TaskAttachmentItem(props: TaskAttachmentItemProps) {
-  const { attachment, canRemove, onBrokenLink } = props
+  const { attachment, canRemove, onOpen, onBrokenLink } = props
   const { name, size, createdBy, createdAt, url, previewUrl } = attachment
 
   const { t, i18n } = useTranslation()
@@ -26,7 +26,11 @@ export function TaskAttachmentItem(props: TaskAttachmentItemProps) {
 
   return (
     <li className={styles.item}>
-      <TaskAttachmentPreview attachment={attachment} onBrokenLink={onBrokenLink} />
+      <TaskAttachmentPreview
+        attachment={attachment}
+        onOpen={onOpen}
+        onBrokenLink={onBrokenLink}
+      />
       <div className={styles.main}>
         <span className={styles.name} title={name}>
           {name}
