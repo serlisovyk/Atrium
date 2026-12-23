@@ -20,9 +20,16 @@
   hash and shown once; REST never accepts it. A password change, a reset and `logout-all` do not
   revoke it: only the user's own revoke or its expiry does. Scopes narrow the role of its user,
   never widen it.
-- Registration, login, refresh, the password change and the invite preview and join are rate limited
-  per client address, so a password or an invite token cannot be guessed and accounts cannot be
-  mass-created without limit (decision `rate-limits-in-redis-fail-open`, `ai/rules/api.md`).
+- `DELETE /account` checks the current password and deletes the row of the user (decision
+  `account-deletion-removes-the-row`). With it go the email, name, password hash, avatar, sessions,
+  reset links, personal access tokens, memberships, invites, notifications and their preferences,
+  saved items, watches, timers and the workspaces of one. Comments, history, time entries, links,
+  attachments, tasks and the audit log stay with an id that names nobody. Access tokens issued
+  before are refused through Redis (`deleted-users`), open sockets are closed.
+- Registration, login, refresh, the password change, the account deletion and the invite preview and
+  join are rate limited per client address, so a password or an invite token cannot be guessed and
+  accounts cannot be mass-created without limit (decision `rate-limits-in-redis-fail-open`,
+  `ai/rules/api.md`).
 
 ## Secrets
 
