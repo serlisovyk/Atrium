@@ -522,6 +522,22 @@ export function useTaskAttachmentsQuery(slug: string, key: string, number: numbe
   return { attachments: data?.attachments, isPending, isError, refetch }
 }
 
+export function useAddAttachmentMutation(slug: string, key: string, number: number) {
+  const { mutateAsync: addAttachment } = useMutation({
+    mutationFn: (fileId: string) => {
+      return tasksService.createAttachment(slug, key, number, { fileId })
+    },
+    meta: {
+      invalidates: [
+        API_QUERY_KEYS.projectTasks(slug, key),
+        API_QUERY_KEYS.myTasks(slug),
+      ],
+    },
+  })
+
+  return { addAttachment }
+}
+
 export function useRemoveAttachmentMutation(
   slug: string,
   key: string,

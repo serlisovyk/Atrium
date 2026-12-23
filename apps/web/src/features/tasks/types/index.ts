@@ -1,6 +1,12 @@
+export type {
+  AttachmentUpload,
+  TaskAttachmentUploadProps,
+  UploadQueue,
+} from './attachment-upload.types'
 export type { AttachmentKind, AttachmentKindPattern } from './attachment-kind.types'
 export type {
   AttachmentPreviewProps,
+  TaskAttachmentAddProps,
   TaskAttachmentItemProps,
   TaskAttachmentsProps,
 } from './task-attachments.types'

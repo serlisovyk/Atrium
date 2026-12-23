@@ -15,6 +15,10 @@ export interface TaskAttachmentItemProps {
   onBrokenLink: () => void
 }
 
+export interface TaskAttachmentAddProps {
+  onFiles: (files: File[]) => void
+}
+
 export interface AttachmentPreviewProps {
   attachment: TaskAttachment
   onBrokenLink: () => void

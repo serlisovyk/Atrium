@@ -1,4 +1,5 @@
 export {
+  useAddAttachmentMutation,
   useAddTaskLinkMutation,
   useCreateCommentMutation,
   useCreateTaskFromTemplateMutation,

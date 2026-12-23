@@ -2,6 +2,7 @@ import {
   startTimerResponseSchema,
   statusesResponseSchema,
   stopTimerResponseSchema,
+  taskAttachmentResponseSchema,
   taskAttachmentsResponseSchema,
   taskDetailResponseSchema,
   taskLinksResponseSchema,
@@ -13,6 +14,7 @@ import {
   timeEntriesResponseSchema,
   timeEntryResponseSchema,
   timerResponseSchema,
+  type CreateTaskAttachmentRequest,
   type CreateTaskFromTemplateRequest,
   type CreateTaskLinkRequest,
   type CreateTaskRequest,
@@ -67,6 +69,19 @@ class TasksService extends BaseService {
     return this.get(
       API_ROUTES.projectTaskAttachments(slug, key, number),
       taskAttachmentsResponseSchema,
+    )
+  }
+
+  createAttachment(
+    slug: string,
+    key: string,
+    number: number,
+    request: CreateTaskAttachmentRequest,
+  ) {
+    return this.post(
+      API_ROUTES.projectTaskAttachments(slug, key, number),
+      taskAttachmentResponseSchema,
+      request,
     )
   }
 

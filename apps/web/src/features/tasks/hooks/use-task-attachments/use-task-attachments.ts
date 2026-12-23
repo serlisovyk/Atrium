@@ -4,6 +4,7 @@ import { useWorkspace } from '@features/workspaces'
 import { useTaskAttachmentsQuery } from '../../queries'
 import type { TaskAttachmentsProps } from '../../types'
 import { canRemoveAttachment } from '../../utils'
+import { useAttachmentUploads } from '../use-attachment-uploads'
 
 export function useTaskAttachments(props: TaskAttachmentsProps) {
   const { task, projectKey, isArchived } = props
@@ -18,6 +19,12 @@ export function useTaskAttachments(props: TaskAttachmentsProps) {
     slug,
     projectKey,
     task.number,
+  )
+
+  const { uploads, uploadingCount, addFiles, cancelUpload } = useAttachmentUploads(
+    projectKey,
+    task.number,
+    attachments?.length ?? task.attachmentCount,
   )
 
   const rows = (attachments ?? []).map((attachment) => ({
@@ -35,9 +42,19 @@ export function useTaskAttachments(props: TaskAttachmentsProps) {
 
   const focusHeading = () => headingRef.current?.focus()
 
+  const removeUpload = (id: string) => {
+    cancelUpload(id)
+    focusHeading()
+  }
+
   return {
     headingRef,
     rows,
+    uploads,
+    uploadingCount,
+    canAdd: !isArchived,
+    addFiles,
+    removeUpload,
     isPending,
     isFailed,
     isEmpty,

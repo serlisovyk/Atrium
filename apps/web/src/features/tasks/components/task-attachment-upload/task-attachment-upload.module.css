@@ -1,0 +1,43 @@
+.upload {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) dashed var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  --button-padding-inline: var(--space-2);
+  --button-min-height: var(--control-compact-height);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--color-primary);
+}
+
+.waiting {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.error {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}

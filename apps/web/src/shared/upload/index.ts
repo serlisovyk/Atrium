@@ -1,3 +1,7 @@
 export { PicturePlaceholder, PictureSettings } from './components'
+export { UPLOAD_PROGRESS_MAX } from './constants'
 export { useUploadFileMutation } from './queries'
 export type { UploadTarget } from './types'
+export { getUploadErrorText } from './utils/get-upload-error-text'
+export { toUploadBody } from './utils/to-upload-body'
+export { uploadFile } from './utils/upload-file'

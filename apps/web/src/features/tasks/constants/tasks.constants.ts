@@ -253,3 +253,14 @@ export const ATTACHMENT_KIND_PATTERNS: readonly AttachmentKindPattern[] = [
   { kind: 'archive', pattern: /zip|compressed/ },
   { kind: 'document', pattern: /^text\/|pdf|json|document|opendocument\.text/ },
 ]
+
+export const ATTACHMENT_UPLOADS_AT_ONCE = 3
+
+export const EXTENSION_MIME_TYPES: ReadonlyMap<string, string> = new Map([
+  ['zip', 'application/zip'],
+  ['7z', 'application/x-7z-compressed'],
+  ['rar', 'application/x-rar-compressed'],
+  ['gz', 'application/gzip'],
+  ['csv', 'text/csv'],
+  ['md', 'text/markdown'],
+])

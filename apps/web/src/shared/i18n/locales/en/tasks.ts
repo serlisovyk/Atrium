@@ -34,6 +34,13 @@ export const tasks = {
     saveError: 'Could not save the labels. Try again',
   },
   attachments: {
+    add: 'Add files',
+    uploads: 'Uploads',
+    uploading: 'Uploading {{name}}',
+    uploadingCount: 'Files uploading: {{number}}',
+    waiting: 'Waiting',
+    cancel: 'Cancel the upload of {{name}}',
+    dismiss: 'Dismiss the message about {{name}}',
     title: 'Attachments',
     list: 'Files of the task',
     loading: 'Loading attachments',

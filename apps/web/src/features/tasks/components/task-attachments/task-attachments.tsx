@@ -1,9 +1,11 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoadError } from '@atrium/ui'
+import { LoadError, VisuallyHidden } from '@atrium/ui'
 import { useTaskAttachments } from '../../hooks'
 import type { TaskAttachmentsProps } from '../../types'
+import { TaskAttachmentAdd } from '../task-attachment-add'
 import { TaskAttachmentItem } from '../task-attachment-item'
+import { TaskAttachmentUpload } from '../task-attachment-upload'
 import { TaskAttachmentsSkeleton } from '../task-attachments-skeleton'
 import styles from './task-attachments.module.css'
 
@@ -14,8 +16,25 @@ export function TaskAttachments(props: TaskAttachmentsProps) {
 
   const headingId = useId()
 
-  const { headingRef, rows, isPending, isFailed, isEmpty, reload, focusHeading } =
-    useTaskAttachments(props)
+  const {
+    headingRef,
+    rows,
+    uploads,
+    uploadingCount,
+    canAdd,
+    isPending,
+    isFailed,
+    isEmpty,
+    reload,
+    focusHeading,
+    addFiles,
+    removeUpload,
+  } = useTaskAttachments(props)
+
+  const uploadingText =
+    uploadingCount > 0
+      ? t('tasks.attachments.uploadingCount', { number: uploadingCount })
+      : ''
 
   return (
     <section aria-labelledby={headingId} className={styles.attachments}>
@@ -46,6 +65,21 @@ export function TaskAttachments(props: TaskAttachmentsProps) {
           ))}
         </ul>
       )}
+      {uploads.length > 0 && (
+        <ul aria-label={t('tasks.attachments.uploads')} className={styles.list}>
+          {uploads.map((upload) => (
+            <TaskAttachmentUpload
+              key={upload.id}
+              upload={upload}
+              onCancel={removeUpload}
+            />
+          ))}
+        </ul>
+      )}
+      <VisuallyHidden>
+        <span role="status">{uploadingText}</span>
+      </VisuallyHidden>
+      {canAdd && <TaskAttachmentAdd onFiles={addFiles} />}
     </section>
   )
 }

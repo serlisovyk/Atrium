@@ -31,6 +31,13 @@ export const tasks = {
     saveError: 'Не вдалося зберегти мітки. Спробуйте ще раз',
   },
   attachments: {
+    add: 'Додати файли',
+    uploads: 'Завантаження',
+    uploading: 'Завантаження {{name}}',
+    uploadingCount: 'Завантажується файлів: {{number}}',
+    waiting: 'У черзі',
+    cancel: 'Скасувати завантаження {{name}}',
+    dismiss: 'Прибрати повідомлення про {{name}}',
     title: 'Вкладення',
     list: 'Файли задачі',
     loading: 'Завантаження вкладень',
