@@ -97,6 +97,15 @@ export {
 } from './errors'
 export { healthResponseSchema, type HealthResponse } from './health'
 export {
+  OAUTH_ERROR_CODE,
+  OAUTH_PROVIDER,
+  oauthCallbackQuerySchema,
+  oauthParamsSchema,
+  type OAuthCallbackQuery,
+  type OAuthErrorCode,
+  type OAuthProvider,
+} from './oauth'
+export {
   ANALYTICS_WEEKS_DEFAULT,
   projectAnalyticsQuerySchema,
   projectAnalyticsResponseSchema,
