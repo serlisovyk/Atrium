@@ -2,6 +2,8 @@ import { AVATAR_FILE_SELECT } from '@modules/platform/files/avatars'
 
 export const EMAIL_TAKEN_MESSAGE = 'Email is already taken'
 
+export const DUMMY_PASSWORD = 'dummy password of an account that does not exist'
+
 export const ADMIN_USER_SELECT = {
   id: true,
   email: true,

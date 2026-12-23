@@ -1,0 +1,22 @@
+model OauthAccount {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  provider       OAUTH_PROVIDER
+  providerUserId String         @map("provider_user_id")
+  email          String
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@unique([userId, provider])
+  @@map("oauth_accounts")
+}
+
+enum OAUTH_PROVIDER {
+  github
+  google
+
+  @@map("oauth_provider")
+}

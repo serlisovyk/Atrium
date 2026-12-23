@@ -11,6 +11,7 @@ const models = {
   refreshToken: createModel('refreshToken'),
   passwordResetLink: createModel('passwordResetLink'),
   accessToken: createModel('accessToken'),
+  oauthAccount: createModel('oauthAccount'),
   workspace: createModel('workspace'),
   membership: createModel('membership'),
   invite: createModel('invite'),

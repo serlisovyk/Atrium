@@ -67,7 +67,7 @@ describe('POST /api/v1/password-reset/:token', () => {
       password: NEW_PASSWORD,
     })
 
-    const { passwordHash } = userOf(ADA_ID) ?? { passwordHash: '' }
+    const passwordHash = userOf(ADA_ID)?.passwordHash ?? ''
 
     expect(response.status).toBe(204)
     expect(response.text).toBe('')

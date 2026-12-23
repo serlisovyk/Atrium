@@ -70,7 +70,17 @@ describe('UsersService', () => {
     test('answers the hash of the user', async () => {
       const user = addUser('Owen', { passwordHash: 'owen-hash' })
 
-      expect(await service.findPasswordHash(user.id)).toBe('owen-hash')
+      expect(await service.findPasswordHash(user.id)).toEqual({
+        passwordHash: 'owen-hash',
+      })
+    })
+
+    test('tells an account without a password from no account', async () => {
+      const user = addUser('Owen', { passwordHash: null })
+
+      expect(await service.findPasswordHash(user.id)).toEqual({
+        passwordHash: null,
+      })
     })
 
     test('answers null for an unknown user', async () => {

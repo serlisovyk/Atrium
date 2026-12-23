@@ -17,6 +17,7 @@ import type {
   AdminUserRow,
   LockedAvatar,
   NewUser,
+  PasswordHolder,
   PublicUserRow,
   UserBanChanges,
   UserChanges,
@@ -48,13 +49,11 @@ export class UsersRepository {
     return user?.id ?? null
   }
 
-  async selectPasswordHash(id: string): Promise<string | null> {
-    const user = await this.prisma.db.user.findUnique({
+  selectPasswordHash(id: string): Promise<PasswordHolder | null> {
+    return this.prisma.db.user.findUnique({
       where: { id },
       select: USER_PASSWORD_HASH_SELECT,
     })
-
-    return user?.passwordHash ?? null
   }
 
   selectSummaryById(id: string): Promise<UserSummaryRow | null> {

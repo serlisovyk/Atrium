@@ -2,7 +2,7 @@ model User {
   id           String   @id @default(uuid(7)) @db.Uuid
   email        String   @unique
   name         String
-  passwordHash String   @map("password_hash")
+  passwordHash String?  @map("password_hash")
   language     LANGUAGE @default(uk)
   theme        THEME    @default(system)
   banReason    String?  @map("ban_reason")
@@ -26,6 +26,7 @@ model User {
   invites                 Invite[]
   passwordResetLinks      PasswordResetLink[]
   accessTokens            AccessToken[]
+  oauthAccounts           OauthAccount[]
   assignedTasks           Task[]                   @relation("TaskAssignee")
   createdTasks            Task[]                   @relation("TaskCreator")
   deletedTasks            Task[]                   @relation("TaskDeletedBy")

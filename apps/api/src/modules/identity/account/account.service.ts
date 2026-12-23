@@ -3,7 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common'
-import { hash, verify } from 'argon2'
+import { hash } from 'argon2'
 import {
   AUDIT_EVENT_TYPE,
   FIELD_ERROR_CODE,
@@ -13,7 +13,7 @@ import {
   type UpdateAccountRequest,
 } from '@atrium/shared'
 import { SessionsService, UNAUTHORIZED_MESSAGE } from '@modules/identity/sessions'
-import { UsersService } from '@modules/identity/users'
+import { PasswordsService, UsersService } from '@modules/identity/users'
 import { AuditService } from '@modules/platform/audit'
 import { FileAssignmentService } from '@modules/platform/files/assignment'
 import { PrismaService } from '@common/prisma'
@@ -24,6 +24,7 @@ export class AccountService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
+    private readonly passwordsService: PasswordsService,
     private readonly sessionsService: SessionsService,
     private readonly auditService: AuditService,
     private readonly fileAssignmentService: FileAssignmentService,
@@ -99,11 +100,16 @@ export class AccountService {
   }
 
   async assertPassword(userId: string, password: string): Promise<void> {
-    const currentHash = await this.usersService.findPasswordHash(userId)
+    const holder = await this.usersService.findPasswordHash(userId)
 
-    if (!currentHash) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+    if (!holder) throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
 
-    const isPasswordValid = await verify(currentHash, password)
+    const { passwordHash } = holder
+
+    const isPasswordValid = await this.passwordsService.matches(
+      passwordHash,
+      password,
+    )
 
     if (isPasswordValid) return
 

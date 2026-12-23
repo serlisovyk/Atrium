@@ -62,7 +62,7 @@ describe('POST /api/v1/account/password', () => {
       .withToken(accessToken)
       .post(API_ROUTES.account.password, validChange())
 
-    const { passwordHash } = userOf(user.id) ?? { passwordHash: '' }
+    const passwordHash = userOf(user.id)?.passwordHash ?? ''
 
     expect(response.status).toBe(204)
     expect(response.text).toBe('')

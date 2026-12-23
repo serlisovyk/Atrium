@@ -4,8 +4,6 @@ import { API_PREFIX, MS_PER_HOUR, MS_PER_MINUTE } from '@shared/constants'
 
 export const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password'
 
-export const DUMMY_PASSWORD = 'dummy password of an account that does not exist'
-
 export const BEARER_TOKEN_PATTERN = /^Bearer (\S+)$/i
 
 export const JWT_STRATEGY = 'jwt'

@@ -16,6 +16,7 @@ import type {
   AdminAccountPage,
   LockedAvatar,
   NewUser,
+  PasswordHolder,
   UserBanChanges,
   UserChanges,
   UserCredentials,
@@ -58,7 +59,7 @@ export class UsersService {
     return this.usersRepository.selectIdByEmail(email)
   }
 
-  findPasswordHash(id: string): Promise<string | null> {
+  findPasswordHash(id: string): Promise<PasswordHolder | null> {
     return this.usersRepository.selectPasswordHash(id)
   }
 

@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import { hash, verify } from 'argon2'
+import { hash } from 'argon2'
 import {
   ERROR_CODE,
   type LoginRequest,
@@ -13,12 +13,15 @@ import {
   UNAUTHORIZED_MESSAGE,
   type SessionToken,
 } from '@modules/identity/sessions'
-import { ServerAdminsService, UsersService } from '@modules/identity/users'
+import {
+  PasswordsService,
+  ServerAdminsService,
+  UsersService,
+} from '@modules/identity/users'
 import { FailureLimiter } from '@common/failure-limiter'
 import { isForeignKeyError } from '@common/prisma'
 import { toLoginEmailKey } from './auth.utils'
 import {
-  DUMMY_PASSWORD,
   INVALID_CREDENTIALS_MESSAGE,
   LOGIN_EMAIL_FAILURE_LIMIT,
 } from './auth.constants'
@@ -26,14 +29,13 @@ import type { AuthResult, AuthUser } from './auth.types'
 
 @Injectable()
 export class AuthService {
-  private readonly dummyPasswordHash = hash(DUMMY_PASSWORD)
-
   constructor(
     private readonly usersService: UsersService,
     private readonly serverAdminsService: ServerAdminsService,
     private readonly jwtService: JwtService,
     private readonly sessionsService: SessionsService,
     private readonly failureLimiter: FailureLimiter,
+    private readonly passwordsService: PasswordsService,
   ) {}
 
   async register(request: RegisterRequest): Promise<AuthResult> {
@@ -57,9 +59,12 @@ export class AuthService {
 
     const credentials = await this.usersService.findByEmail(email)
 
-    const passwordHash = credentials?.passwordHash ?? (await this.dummyPasswordHash)
+    const passwordHash = credentials?.passwordHash ?? null
 
-    const isPasswordValid = await verify(passwordHash, password)
+    const isPasswordValid = await this.passwordsService.matches(
+      passwordHash,
+      password,
+    )
 
     if (!credentials || credentials.isBanned || !isPasswordValid) {
       await this.failureLimiter.recordFailure(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)

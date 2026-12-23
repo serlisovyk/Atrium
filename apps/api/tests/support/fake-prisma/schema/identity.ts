@@ -31,6 +31,14 @@ export const identityModels = defineModels({
     generate: ['id', 'createdAt'],
     defaults: () => ({ expiresAt: null, lastUsedAt: null, revokedAt: null }),
   },
+  oauthAccount: {
+    table: 'oauthAccounts',
+    unique: [
+      ['provider', 'providerUserId'],
+      ['userId', 'provider'],
+    ],
+    generate: ['id', 'createdAt'],
+  },
   passwordResetLink: {
     table: 'passwordResetLinks',
     unique: [['tokenHash']],

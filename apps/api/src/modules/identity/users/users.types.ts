@@ -9,7 +9,11 @@ import type {
 } from './users.constants'
 
 export interface NewUser extends Pick<User, 'email' | 'name'> {
-  passwordHash: string
+  passwordHash: string | null
+}
+
+export interface PasswordHolder {
+  passwordHash: string | null
 }
 
 export type UserChanges = Partial<Omit<User, 'id' | 'email' | 'avatarUrl'>>
@@ -37,7 +41,7 @@ export type UserCredentialsRecord = WithAvatarUrl<UserCredentialsRow>
 
 export interface UserCredentials {
   user: User
-  passwordHash: string
+  passwordHash: string | null
   isBanned: boolean
 }
 
