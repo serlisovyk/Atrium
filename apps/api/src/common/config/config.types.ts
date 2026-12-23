@@ -28,6 +28,7 @@ export interface OAuthCredentials {
 
 export interface OAuthConfig {
   github: OAuthCredentials | null
+  google: OAuthCredentials | null
 }
 
 export interface StorageConfig {

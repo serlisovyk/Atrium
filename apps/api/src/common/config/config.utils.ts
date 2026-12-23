@@ -62,7 +62,9 @@ function toOAuthCredentials(
 export function toOAuthConfig(env: RawEnv): OAuthConfig {
   const github = toOAuthCredentials(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET)
 
-  return { github }
+  const google = toOAuthCredentials(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET)
+
+  return { github, google }
 }
 
 export function toStorageConfig(env: RawEnv): StorageConfig {

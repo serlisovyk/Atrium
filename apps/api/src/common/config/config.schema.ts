@@ -13,6 +13,8 @@ import {
   REDIS_PROTOCOL_PATTERN,
   SET_WITH_GITHUB_ID_MESSAGE,
   SET_WITH_GITHUB_SECRET_MESSAGE,
+  SET_WITH_GOOGLE_ID_MESSAGE,
+  SET_WITH_GOOGLE_SECRET_MESSAGE,
   STORAGE_PROTOCOL_PATTERN,
   TRAILING_SLASHES_PATTERN,
 } from './config.constants'
@@ -42,6 +44,8 @@ const envFieldsSchema = z.object({
     .pipe(z.array(z.email())),
   GITHUB_CLIENT_ID: z.string(NOT_SET_MESSAGE).trim(),
   GITHUB_CLIENT_SECRET: z.string(NOT_SET_MESSAGE).trim(),
+  GOOGLE_CLIENT_ID: z.string(NOT_SET_MESSAGE).trim(),
+  GOOGLE_CLIENT_SECRET: z.string(NOT_SET_MESSAGE).trim(),
   S3_ENDPOINT: z.union(
     [z.literal(''), z.url({ protocol: STORAGE_PROTOCOL_PATTERN })],
     NOT_SET_OR_HTTP_URL_MESSAGE,
@@ -63,4 +67,12 @@ export const envSchema = envFieldsSchema
   .refine((env) => env.GITHUB_CLIENT_SECRET || !env.GITHUB_CLIENT_ID, {
     path: ['GITHUB_CLIENT_SECRET'],
     error: SET_WITH_GITHUB_ID_MESSAGE,
+  })
+  .refine((env) => env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET, {
+    path: ['GOOGLE_CLIENT_ID'],
+    error: SET_WITH_GOOGLE_SECRET_MESSAGE,
+  })
+  .refine((env) => env.GOOGLE_CLIENT_SECRET || !env.GOOGLE_CLIENT_ID, {
+    path: ['GOOGLE_CLIENT_SECRET'],
+    error: SET_WITH_GOOGLE_ID_MESSAGE,
   })

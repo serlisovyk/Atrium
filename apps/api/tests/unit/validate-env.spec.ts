@@ -10,6 +10,8 @@ const VARIABLES_EMPTY_WHEN_OFF = [
   'ADMIN_EMAILS',
   'GITHUB_CLIENT_ID',
   'GITHUB_CLIENT_SECRET',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
   'S3_ENDPOINT',
 ]
 
@@ -38,7 +40,7 @@ describe('validateEnv', () => {
       redis: { url: REDIS_URL },
       queue: { prefix: 'atrium-test' },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmails: [] },
-      oauth: { github: null },
+      oauth: { github: null, google: null },
       storage: {
         endpoint: TEST_ENV.S3_ENDPOINT,
         region: TEST_ENV.S3_REGION,
@@ -67,7 +69,7 @@ describe('validateEnv', () => {
 
   test('names every missing variable at once', () => {
     expect(() => validateEnv({})).toThrow(
-      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAILS[\s\S]*GITHUB_CLIENT_ID[\s\S]*GITHUB_CLIENT_SECRET[\s\S]*S3_ENDPOINT[\s\S]*S3_REGION[\s\S]*S3_BUCKET[\s\S]*S3_ACCESS_KEY_ID[\s\S]*S3_SECRET_ACCESS_KEY[\s\S]*S3_FORCE_PATH_STYLE/,
+      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAILS[\s\S]*GITHUB_CLIENT_ID[\s\S]*GITHUB_CLIENT_SECRET[\s\S]*GOOGLE_CLIENT_ID[\s\S]*GOOGLE_CLIENT_SECRET[\s\S]*S3_ENDPOINT[\s\S]*S3_REGION[\s\S]*S3_BUCKET[\s\S]*S3_ACCESS_KEY_ID[\s\S]*S3_SECRET_ACCESS_KEY[\s\S]*S3_FORCE_PATH_STYLE/,
     )
   })
 
@@ -107,9 +109,25 @@ describe('validateEnv', () => {
     })
   })
 
+  test('turns the sign-in through Google on with both of its keys', () => {
+    const env = validateEnv(
+      withEnv({
+        GOOGLE_CLIENT_ID: ' client-id ',
+        GOOGLE_CLIENT_SECRET: 'client-secret',
+      }),
+    )
+
+    expect(env.oauth).toEqual({
+      github: null,
+      google: { clientId: 'client-id', clientSecret: 'client-secret' },
+    })
+  })
+
   test.each([
     ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
     ['GITHUB_CLIENT_SECRET', 'GITHUB_CLIENT_ID'],
+    ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
+    ['GOOGLE_CLIENT_SECRET', 'GOOGLE_CLIENT_ID'],
   ])('stops on %s alone and names %s', (set, empty) => {
     const source = withEnv({ [set]: 'very-secret-value' })
     const message = new RegExp(`  - ${empty}: must be set together with ${set}`)

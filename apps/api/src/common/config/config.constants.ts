@@ -9,6 +9,12 @@ export const SET_WITH_GITHUB_SECRET_MESSAGE =
 export const SET_WITH_GITHUB_ID_MESSAGE =
   'must be set together with GITHUB_CLIENT_ID'
 
+export const SET_WITH_GOOGLE_SECRET_MESSAGE =
+  'must be set together with GOOGLE_CLIENT_SECRET'
+
+export const SET_WITH_GOOGLE_ID_MESSAGE =
+  'must be set together with GOOGLE_CLIENT_ID'
+
 export const QUEUE_PREFIX = 'atrium'
 
 export const TEST_QUEUE_PREFIX = 'atrium-test'
