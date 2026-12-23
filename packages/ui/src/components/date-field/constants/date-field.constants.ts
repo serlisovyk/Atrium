@@ -1,4 +1,5 @@
-import { shift, flip, offset, type ComputePositionConfig } from '@floating-ui/dom'
+import { flip, offset, type ComputePositionConfig } from '@floating-ui/dom'
+import { fitToWindow } from '@ui/utils/fit-to-window'
 import { POPOVER_OFFSET } from '@ui/utils/place-popover/constants'
 
 export const DAYS_IN_WEEK = 7
@@ -15,7 +16,7 @@ export const CALENDAR_OPTIONS: Partial<ComputePositionConfig> = {
   middleware: [
     offset(POPOVER_OFFSET),
     flip(),
-    shift({ padding: CALENDAR_EDGE_PADDING }),
+    ...fitToWindow(CALENDAR_EDGE_PADDING),
   ],
 }
 

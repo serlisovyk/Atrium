@@ -13,6 +13,8 @@ vi.mock('@floating-ui/dom', () => ({
   offset: () => ({}),
   flip: () => ({}),
   shift: () => ({}),
+  size: () => ({}),
+  limitShift: () => ({}),
 }))
 
 describe('placePopover', () => {

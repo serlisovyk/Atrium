@@ -68,6 +68,8 @@
   inset: auto;
   inline-size: calc(var(--calendar-cell-size) * 7 + var(--space-3) * 2);
   max-inline-size: calc(100vw - var(--space-4));
+  max-block-size: var(--popover-available-height);
+  overflow-y: auto;
   margin: 0;
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border-subtle);

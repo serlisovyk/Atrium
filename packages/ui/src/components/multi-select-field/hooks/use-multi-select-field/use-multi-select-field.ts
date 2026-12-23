@@ -68,6 +68,10 @@ export function useMultiSelectField(props: MultiSelectFieldProps) {
   const optionId = (index: number) => `${fieldId}-row-${index}`
 
   useEffect(() => {
+    if (isOpen) delete listRef.current?.dataset.placement
+  }, [isOpen])
+
+  useEffect(() => {
     const list = listRef.current
     const control = controlRef.current
 

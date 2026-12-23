@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { ComboboxFieldProps } from '../../types'
 import { ComboboxField } from './combobox-field'
 
@@ -46,11 +46,24 @@ function optionNames() {
     .map(({ textContent }) => textContent)
 }
 
+function placeField(input: HTMLElement) {
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1024)
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(768)
+
+  const control = input.parentElement ?? input
+
+  vi.spyOn(control, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(100, 400, 200, 40),
+  )
+}
+
 function type(input: HTMLElement, text: string) {
   fireEvent.change(input, { target: { value: text } })
 }
 
 describe('ComboboxField', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   test('is a combobox with a visible label that controls a listbox', () => {
     const input = renderField()
 
@@ -68,6 +81,36 @@ describe('ComboboxField', () => {
       'aria-hidden',
       'true',
     )
+  })
+
+  test('keeps the side of the list while no option matches for a while', async () => {
+    const input = renderField()
+    const listbox = screen.getByRole('listbox', { hidden: true })
+    placeField(input)
+
+    fireEvent.focus(input)
+    await waitFor(() => expect(listbox.dataset.placement).toBe('bottom-start'))
+    listbox.dataset.placement = 'top-start'
+    type(input, 'zzz')
+    type(input, '')
+    await act(() => Promise.resolve())
+
+    await waitFor(() => expect(listbox.style.top).toBe('396px'))
+    expect(listbox.dataset.placement).toBe('top-start')
+  })
+
+  test('chooses the side of the list anew when it is opened again', async () => {
+    const input = renderField()
+    const listbox = screen.getByRole('listbox', { hidden: true })
+    placeField(input)
+
+    fireEvent.focus(input)
+    await waitFor(() => expect(listbox.dataset.placement).toBe('bottom-start'))
+    listbox.dataset.placement = 'top-start'
+    fireEvent.keyDown(input, { key: 'Escape' })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+
+    await waitFor(() => expect(listbox.dataset.placement).toBe('bottom-start'))
   })
 
   test('opens with all the options on focus', () => {

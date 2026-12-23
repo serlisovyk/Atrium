@@ -63,6 +63,20 @@ describe('MultiSelectField', () => {
     expect(listbox).toHaveAttribute('aria-multiselectable', 'true')
   })
 
+  test('chooses the side of the list anew when it is opened again', async () => {
+    const input = openField()
+    const list = screen.getByRole('listbox', { hidden: true }).closest('[popover]')
+
+    if (!(list instanceof HTMLElement)) throw new Error('the list is not rendered')
+
+    await waitFor(() => expect(list.dataset.placement).toBe('bottom-start'))
+    list.dataset.placement = 'top-start'
+    fireEvent.keyDown(input, { key: 'Escape' })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+
+    await waitFor(() => expect(list.dataset.placement).toBe('bottom-start'))
+  })
+
   test('shows the chosen items as chips, in the order of the value', () => {
     renderField({ value: ['docs', 'bug'] })
 

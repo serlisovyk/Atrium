@@ -48,6 +48,10 @@ export function useComboboxField(props: ComboboxFieldProps) {
   const optionId = (index: number) => `${fieldId}-option-${index}`
 
   useEffect(() => {
+    if (isOpen) delete listRef.current?.dataset.placement
+  }, [isOpen])
+
+  useEffect(() => {
     const list = listRef.current
     const control = controlRef.current
 

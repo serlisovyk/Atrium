@@ -83,7 +83,10 @@
   margin: 0;
   padding: var(--space-2);
   overflow-y: auto;
-  max-height: var(--listbox-max-height);
+  max-height: min(
+    var(--listbox-max-height),
+    var(--popover-available-height, 100dvh)
+  );
   border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-md);
   list-style: none;
