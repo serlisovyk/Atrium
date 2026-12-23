@@ -5,6 +5,7 @@ import { useTaskAttachmentsQuery } from '../../queries'
 import type { TaskAttachmentsProps } from '../../types'
 import { canRemoveAttachment } from '../../utils'
 import { useAttachmentUploads } from '../use-attachment-uploads'
+import { useFileDrop } from '../use-file-drop'
 
 export function useTaskAttachments(props: TaskAttachmentsProps) {
   const { task, projectKey, isArchived } = props
@@ -26,6 +27,14 @@ export function useTaskAttachments(props: TaskAttachmentsProps) {
     task.number,
     attachments?.length ?? task.attachmentCount,
   )
+
+  const canAdd = !isArchived
+
+  const isDragging = useFileDrop({
+    anchorRef: headingRef,
+    isEnabled: canAdd,
+    onFiles: addFiles,
+  })
 
   const rows = (attachments ?? []).map((attachment) => ({
     attachment,
@@ -52,7 +61,8 @@ export function useTaskAttachments(props: TaskAttachmentsProps) {
     rows,
     uploads,
     uploadingCount,
-    canAdd: !isArchived,
+    canAdd,
+    isDragging,
     addFiles,
     removeUpload,
     isPending,

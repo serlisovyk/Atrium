@@ -4,6 +4,7 @@ import { LoadError, VisuallyHidden } from '@atrium/ui'
 import { useTaskAttachments } from '../../hooks'
 import type { TaskAttachmentsProps } from '../../types'
 import { TaskAttachmentAdd } from '../task-attachment-add'
+import { TaskAttachmentDropOverlay } from '../task-attachment-drop-overlay'
 import { TaskAttachmentItem } from '../task-attachment-item'
 import { TaskAttachmentUpload } from '../task-attachment-upload'
 import { TaskAttachmentsSkeleton } from '../task-attachments-skeleton'
@@ -22,6 +23,7 @@ export function TaskAttachments(props: TaskAttachmentsProps) {
     uploads,
     uploadingCount,
     canAdd,
+    isDragging,
     isPending,
     isFailed,
     isEmpty,
@@ -80,6 +82,7 @@ export function TaskAttachments(props: TaskAttachmentsProps) {
         <span role="status">{uploadingText}</span>
       </VisuallyHidden>
       {canAdd && <TaskAttachmentAdd onFiles={addFiles} />}
+      {isDragging && <TaskAttachmentDropOverlay />}
     </section>
   )
 }

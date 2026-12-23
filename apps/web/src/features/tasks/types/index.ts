@@ -1,3 +1,4 @@
+export type { FileDropHandlers, UseFileDropProps } from './file-drop.types'
 export type {
   AttachmentUpload,
   TaskAttachmentUploadProps,

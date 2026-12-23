@@ -34,6 +34,7 @@ export const tasks = {
     saveError: 'Could not save the labels. Try again',
   },
   attachments: {
+    drop: 'Drop to add the files',
     add: 'Add files',
     uploads: 'Uploads',
     uploading: 'Uploading {{name}}',
