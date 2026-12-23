@@ -28,8 +28,9 @@ import {
   storeInvite,
   TOKEN,
 } from '@tests/support/domain/invite-link'
-import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus, type BusSpy } from '@tests/support/fakes/bus-events'
+import { toForeignKeyError } from '@tests/support/fakes/prisma-errors'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import { errorCodeOf } from '@tests/support/http/error-code'
@@ -85,6 +86,18 @@ describe('POST /api/v1/invites/:token/accept', () => {
       { userId, workspaceId: teamId, role: GUEST },
     ])
     expect(invite.usedCount).toBe(1)
+  })
+
+  test('answers like a dead link when the workspace is deleted meanwhile', async () => {
+    storeInvite(teamId)
+    fakePrisma.membership.createMany.mockRejectedValueOnce(toForeignKeyError())
+
+    const response = await api
+      .as(randomUUID())
+      .post(API_ROUTES.invites.accept(TOKEN))
+
+    expect(response.status).toBe(404)
+    expect(bus.sent(INVITE_BUS_EVENT.ACCEPTED)).toEqual([])
   })
 
   test('announces the join once, with the invite, the person and the role', async () => {

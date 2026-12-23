@@ -12,9 +12,10 @@ import {
   resetFakeRateLimits,
 } from '@tests/support/app/create-test-app'
 import { NEW_PASSWORD, PASSWORD } from '@tests/support/constants'
-import { db, resetFakePrisma } from '@tests/support/fake-prisma'
+import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
 import { spyOnBus } from '@tests/support/fakes/bus-events'
 import { fakeRedis } from '@tests/support/fakes/fake-redis'
+import { toForeignKeyError } from '@tests/support/fakes/prisma-errors'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { API_ROUTES } from '@tests/support/http/api-routes'
 import { CLEARED_COOKIE_PATTERN } from '@tests/support/http/auth'
@@ -156,6 +157,20 @@ describe('DELETE /api/v1/account', () => {
     const response = await deleteAs(user.id)
 
     expect(response.status).toBe(401)
+  })
+
+  test('answers a login of an account deleted meanwhile like wrong credentials', async () => {
+    const user = addPerson()
+
+    fakePrisma.refreshToken.create.mockRejectedValueOnce(toForeignKeyError())
+
+    const response = await api.anonymous.post(API_ROUTES.auth.login, {
+      email: user.email,
+      password: PASSWORD,
+    })
+
+    expect(response.status).toBe(401)
+    expect(errorCodeOf(response)).toBe(ERROR_CODE.INVALID_CREDENTIALS)
   })
 
   test('limits the attempts', async () => {

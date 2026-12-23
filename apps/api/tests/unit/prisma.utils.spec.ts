@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { Prisma } from '@common/prisma/generated/client'
 import {
+  isForeignKeyError,
   isNotFoundError,
   isUniqueConstraintError,
 } from '@common/prisma/prisma.utils'
@@ -39,5 +40,16 @@ describe('isNotFoundError', () => {
   test('rejects a plain error and a value that is not an error', () => {
     expect(isNotFoundError(new Error('P2025'))).toBe(false)
     expect(isNotFoundError('P2025')).toBe(false)
+  })
+})
+
+describe('isForeignKeyError', () => {
+  test('recognizes a row that points to nothing', () => {
+    expect(isForeignKeyError(requestError('P2003'))).toBe(true)
+  })
+
+  test('rejects another Prisma error and a plain error', () => {
+    expect(isForeignKeyError(requestError('P2002'))).toBe(false)
+    expect(isForeignKeyError(new Error('P2003'))).toBe(false)
   })
 })

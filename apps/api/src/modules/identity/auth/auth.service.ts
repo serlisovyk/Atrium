@@ -15,6 +15,7 @@ import {
 } from '@modules/identity/sessions'
 import { ServerAdminsService, UsersService } from '@modules/identity/users'
 import { FailureLimiter } from '@common/failure-limiter'
+import { isForeignKeyError } from '@common/prisma'
 import { toLoginEmailKey } from './auth.utils'
 import {
   DUMMY_PASSWORD,
@@ -63,17 +64,14 @@ export class AuthService {
     if (!credentials || credentials.isBanned || !isPasswordValid) {
       await this.failureLimiter.recordFailure(failureKey, LOGIN_EMAIL_FAILURE_LIMIT)
 
-      throw new UnauthorizedException({
-        message: INVALID_CREDENTIALS_MESSAGE,
-        code: ERROR_CODE.INVALID_CREDENTIALS,
-      })
+      throw this.createCredentialsException()
     }
 
     await this.failureLimiter.clear(failureKey)
 
     const { user } = credentials
 
-    const session = await this.sessionsService.open(user.id)
+    const session = await this.openOfLogin(user.id)
 
     return this.buildResult(user, session)
   }
@@ -108,6 +106,23 @@ export class AuthService {
     const isServerAdmin = this.serverAdminsService.isServerAdmin(user.email)
 
     return { user, isServerAdmin }
+  }
+
+  private async openOfLogin(userId: string): Promise<SessionToken> {
+    try {
+      return await this.sessionsService.open(userId)
+    } catch (error) {
+      if (!isForeignKeyError(error)) throw error
+
+      throw this.createCredentialsException()
+    }
+  }
+
+  private createCredentialsException() {
+    return new UnauthorizedException({
+      message: INVALID_CREDENTIALS_MESSAGE,
+      code: ERROR_CODE.INVALID_CREDENTIALS,
+    })
   }
 
   private async buildResult(user: User, session: SessionToken): Promise<AuthResult> {

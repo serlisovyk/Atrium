@@ -9,13 +9,13 @@ import { AuditService } from '@modules/platform/audit'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { MembersService } from '@modules/workspaces/members'
 import { emitBusEvent } from '@common/events'
-import { PrismaService } from '@common/prisma'
+import { isForeignKeyError, PrismaService } from '@common/prisma'
 import { INVITE_BUS_EVENT } from '@shared/constants'
 import { hashToken } from '@shared/utils'
 import { InvitesRepository } from '../invites.repository'
 import { toInvitePreview, toMemberInvitePreview } from '../invites.utils'
 import { INVITE_LINK_INVALID_MESSAGE } from '../invites.constants'
-import type { InviteAcceptedPayload } from '../invites.types'
+import type { InviteAcceptedPayload, InviteLinkRow } from '../invites.types'
 
 @Injectable()
 export class InviteLinkService {
@@ -52,7 +52,36 @@ export class InviteLinkService {
 
     const { id, role, workspaceId, workspace } = invite
 
-    const isJoined = await this.prisma.runTransaction(async () => {
+    const isJoined = await this.join(userId, invite)
+
+    if (isJoined) {
+      const event: InviteAcceptedPayload = {
+        inviteId: id,
+        workspaceId,
+        userId,
+        role,
+      }
+
+      await emitBusEvent(this.eventEmitter, INVITE_BUS_EVENT.ACCEPTED, event)
+    }
+
+    return { workspaceSlug: workspace.slug }
+  }
+
+  private async join(userId: string, invite: InviteLinkRow): Promise<boolean> {
+    try {
+      return await this.spendOn(userId, invite)
+    } catch (error) {
+      if (!isForeignKeyError(error)) throw error
+
+      throw this.createInvalidException()
+    }
+  }
+
+  private spendOn(userId: string, invite: InviteLinkRow): Promise<boolean> {
+    const { id, role, workspaceId } = invite
+
+    return this.prisma.runTransaction(async () => {
       const isNew = await this.membersService.join(workspaceId, userId, role)
 
       if (!isNew) return false
@@ -70,19 +99,6 @@ export class InviteLinkService {
 
       return true
     })
-
-    if (isJoined) {
-      const event: InviteAcceptedPayload = {
-        inviteId: id,
-        workspaceId,
-        userId,
-        role,
-      }
-
-      await emitBusEvent(this.eventEmitter, INVITE_BUS_EVENT.ACCEPTED, event)
-    }
-
-    return { workspaceSlug: workspace.slug }
   }
 
   private async findMemberPreview(
