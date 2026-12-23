@@ -90,7 +90,7 @@ describe('createAccountFileRequestSchema', () => {
 })
 
 describe('createWorkspaceFileRequestSchema', () => {
-  test.each(['workspace_icon', 'project_icon'])(
+  test.each(['workspace_icon', 'project_icon', 'text_image'])(
     'accepts an image as %s',
     (purpose) => {
       expect(
@@ -130,6 +130,11 @@ describe('createWorkspaceFileRequestSchema', () => {
     ['an executable', { mime: 'application/x-msdownload' }],
     ['an unknown type', { mime: 'application/octet-stream' }],
     ['an icon that is not an image', { purpose: 'project_icon' }],
+    ['a picture of a text that is not an image', { purpose: 'text_image' }],
+    [
+      'a picture of a text over 5 MiB',
+      { purpose: 'text_image', mime: 'image/png', size: 5 * MEGABYTE + 1 },
+    ],
   ])('rejects %s', (_, change) => {
     expect(
       createWorkspaceFileRequestSchema.safeParse({ ...ATTACHMENT, ...change })

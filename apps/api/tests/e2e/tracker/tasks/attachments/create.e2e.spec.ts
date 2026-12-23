@@ -111,6 +111,7 @@ describe('POST /api/v1/workspaces/:slug/projects/:key/tasks/:number/attachments'
     ['of another workspace', { workspaceId: UNKNOWN_ID }, 404, 'NOT_FOUND'],
     ['that was released', { releasedAt: new Date() }, 404, 'NOT_FOUND'],
     ['of an icon', { purpose: 'project_icon' }, 422, 'FILE_PURPOSE_MISMATCH'],
+    ['of a text', { purpose: 'text_image' }, 422, 'FILE_PURPOSE_MISMATCH'],
     ['not confirmed', { status: 'pending' }, 422, 'FILE_NOT_CONFIRMED'],
   ] as const)('refuses a file %s', async (_, changes, status, code) => {
     const { userId, file } = seedUpload()

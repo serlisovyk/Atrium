@@ -80,6 +80,12 @@ export const IMAGE_RESIZE = {
     fit: 'inside',
     withoutEnlargement: true,
   },
+  [FILE_PURPOSE.TEXT_IMAGE]: {
+    width: ATTACHMENT_SIDE_MAX,
+    height: ATTACHMENT_SIDE_MAX,
+    fit: 'inside',
+    withoutEnlargement: true,
+  },
 } as const
 
 export const PREVIEW_RESIZE = {

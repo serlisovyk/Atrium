@@ -303,6 +303,27 @@ describe('POST /api/v1/workspaces/:slug/files/:id/confirm', () => {
     expect((await confirm(id)).status).toBe(200)
   })
 
+  test('confirms the picture of a text of a guest, with no preview', async () => {
+    userId = team.users.guest.id
+    const body = await createImage()
+    const { file, upload: form } = await startUpload(
+      harness.api.as(userId),
+      workspaceFiles().files,
+      { ...toDeclaredFile(body, 'image/png'), purpose: 'text_image' },
+    )
+    await fakeStorage.putObject(form.fields.key ?? '', body, 'image/png')
+
+    const response = await confirm(file.id)
+
+    expect(response.status).toBe(200)
+    expect(fileResponseSchema.parse(response.body).file).toMatchObject({
+      purpose: 'text_image',
+      status: 'ready',
+      mime: 'image/webp',
+    })
+    expect(db.files[0]?.previewKey).toBeNull()
+  })
+
   test('answers 403 for the icon of an uploader who became a guest', async () => {
     const { id } = await upload(PDF_BYTES, 'application/pdf')
     changeFiles({ purpose: 'workspace_icon' })

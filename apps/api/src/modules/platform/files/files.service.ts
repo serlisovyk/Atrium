@@ -92,7 +92,10 @@ export class FilesService {
   }
 
   private assertMayUpload(context: WorkspaceContext, purpose: FilePurpose): void {
-    if (purpose === FILE_PURPOSE.ATTACHMENT) return
+    const isForEveryRole =
+      purpose === FILE_PURPOSE.ATTACHMENT || purpose === FILE_PURPOSE.TEXT_IMAGE
+
+    if (isForEveryRole) return
 
     if (!isWorkspaceEditor(context.role)) {
       throw new ForbiddenException(WORKSPACE_FORBIDDEN_MESSAGE)

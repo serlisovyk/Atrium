@@ -3,6 +3,7 @@ export const FILE_PURPOSE = {
   WORKSPACE_ICON: 'workspace_icon',
   PROJECT_ICON: 'project_icon',
   ATTACHMENT: 'attachment',
+  TEXT_IMAGE: 'text_image',
 } as const
 
 export const ACCOUNT_FILE_PURPOSES = [FILE_PURPOSE.AVATAR] as const
@@ -11,6 +12,7 @@ export const WORKSPACE_FILE_PURPOSES = [
   FILE_PURPOSE.WORKSPACE_ICON,
   FILE_PURPOSE.PROJECT_ICON,
   FILE_PURPOSE.ATTACHMENT,
+  FILE_PURPOSE.TEXT_IMAGE,
 ] as const
 
 export const FILE_STATUS = {
@@ -69,6 +71,10 @@ export const FILE_RULES = {
   [FILE_PURPOSE.ATTACHMENT]: {
     sizeMax: ATTACHMENT_FILE_SIZE_MAX,
     mimeTypes: ATTACHMENT_MIME_TYPES,
+  },
+  [FILE_PURPOSE.TEXT_IMAGE]: {
+    sizeMax: IMAGE_FILE_SIZE_MAX,
+    mimeTypes: IMAGE_MIME_TYPES,
   },
 } as const
 

@@ -19,6 +19,8 @@ const ICON = { ...AVATAR, purpose: 'workspace_icon' }
 
 const ATTACHMENT = toDeclaredFile(PDF_BYTES, 'application/pdf')
 
+const TEXT_IMAGE = { ...AVATAR, purpose: 'text_image' }
+
 const TEMPORARY_KEY_PATTERN = /^tmp\/[\da-f-]{36}$/
 
 let harness: TestApp
@@ -144,6 +146,21 @@ describe('POST /api/v1/workspaces/:slug/files', () => {
     expect(errorCodeOf(response)).toBe('FORBIDDEN')
     expect(db.files).toEqual([])
   })
+
+  test.each(['owner', 'admin', 'member', 'guest'] as const)(
+    'lets the %s upload a picture of a text',
+    async (role) => {
+      const response = await start(team.users[role].id, teamFiles, TEXT_IMAGE)
+
+      expect(response.status).toBe(201)
+      expect(db.files).toEqual([
+        expect.objectContaining({
+          workspaceId: team.teamId,
+          purpose: 'text_image',
+        }),
+      ])
+    },
+  )
 
   test('starts the upload of an attachment for a guest', async () => {
     const response = await start(team.users.guest.id, teamFiles, ATTACHMENT)

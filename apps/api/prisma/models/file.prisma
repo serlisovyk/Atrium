@@ -34,6 +34,7 @@ enum FILE_PURPOSE {
   workspace_icon
   project_icon
   attachment
+  text_image
 
   @@map("file_purpose")
 }

@@ -121,7 +121,7 @@ export function FilesCreateInWorkspaceDocs() {
     ApiParam(SLUG_PARAM),
     ApiOperation({
       summary: 'Start the upload of a file of a workspace',
-      description: `An attachment is for every member, a guest included; an icon of the workspace or of a project for the owner and admins. ${UPLOAD_DESCRIPTION}`,
+      description: `An attachment and a picture of a text are for every member, a guest included; an icon of the workspace or of a project for the owner and admins. ${UPLOAD_DESCRIPTION}`,
     }),
     uploadResponses(),
     ApiForbiddenResponse({

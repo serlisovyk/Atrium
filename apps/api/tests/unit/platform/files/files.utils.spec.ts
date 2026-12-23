@@ -193,6 +193,22 @@ describe('reencodeImage', () => {
     })
   })
 
+  test.each([
+    [5000, 1000, 4096, 819],
+    [120, 80, 120, 80],
+  ])(
+    'keeps a picture of a text of %d by %d within 4096',
+    async (width, height, keptWidth, keptHeight) => {
+      const source = await createImage({ width, height })
+
+      const image = await reencodeImage(source, 'text_image')
+
+      await expect(
+        sharp(image ?? Buffer.alloc(0)).metadata(),
+      ).resolves.toMatchObject({ width: keptWidth, height: keptHeight })
+    },
+  )
+
   test('does not enlarge a small image', async () => {
     const image = await reencodeImage(await createImage(), 'attachment')
 
