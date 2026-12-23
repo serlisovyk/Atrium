@@ -101,9 +101,11 @@ export {
   OAUTH_PROVIDER,
   oauthCallbackQuerySchema,
   oauthParamsSchema,
+  oauthProvidersResponseSchema,
   type OAuthCallbackQuery,
   type OAuthErrorCode,
   type OAuthProvider,
+  type OAuthProvidersResponse,
 } from './oauth'
 export {
   ANALYTICS_WEEKS_DEFAULT,

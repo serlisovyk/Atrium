@@ -1,1 +1,5 @@
-export { oauthCallbackQuerySchema, oauthParamsSchema } from './oauth.schemas'
+export {
+  oauthCallbackQuerySchema,
+  oauthParamsSchema,
+  oauthProvidersResponseSchema,
+} from './oauth.schemas'

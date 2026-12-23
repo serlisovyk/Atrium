@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { oauthCallbackQuerySchema, oauthParamsSchema } from './oauth.schemas'
+import {
+  oauthCallbackQuerySchema,
+  oauthParamsSchema,
+  oauthProvidersResponseSchema,
+} from './oauth.schemas'
 
 describe('oauthParamsSchema', () => {
   test.each(['github', 'google'])('accepts the provider "%s"', (provider) => {
@@ -40,5 +44,20 @@ describe('oauthCallbackQuerySchema', () => {
     })
 
     expect(parsed).toEqual(query)
+  })
+})
+
+describe('oauthProvidersResponseSchema', () => {
+  test.each([[[]], [['github']], [['github', 'google']]])(
+    'accepts the list %j',
+    (items) => {
+      expect(oauthProvidersResponseSchema.parse({ items })).toEqual({ items })
+    },
+  )
+
+  test('rejects an unknown provider', () => {
+    const list = { items: ['gitlab'] }
+
+    expect(oauthProvidersResponseSchema.safeParse(list).success).toBe(false)
   })
 })

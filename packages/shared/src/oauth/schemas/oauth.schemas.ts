@@ -12,6 +12,10 @@ export const oauthParamsSchema = z.object({
   provider: z.enum(OAUTH_PROVIDER),
 })
 
+export const oauthProvidersResponseSchema = z.object({
+  items: z.array(z.enum(OAUTH_PROVIDER)),
+})
+
 export const oauthCallbackQuerySchema = z.object({
   code: callbackValueSchema,
   state: callbackValueSchema,
