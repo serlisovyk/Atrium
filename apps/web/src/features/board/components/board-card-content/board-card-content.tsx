@@ -2,7 +2,12 @@ import { CalendarDays, Flag, Gauge, ListChecks } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TASK_PRIORITY } from '@atrium/shared'
 import { Avatar, Badge, ICON_STROKE_WIDTH, VisuallyHidden } from '@atrium/ui'
-import { TaskBlockedMark, TaskLink, TaskTimerIcon } from '@features/tasks'
+import {
+  TaskAttachmentMark,
+  TaskBlockedMark,
+  TaskLink,
+  TaskTimerIcon,
+} from '@features/tasks'
 import type { BoardCardContentProps } from '../../types'
 import { BoardCardLabels } from '../board-card-labels'
 import styles from './board-card-content.module.css'
@@ -29,6 +34,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
     parentId,
     subtaskProgress,
     isBlocked,
+    attachmentCount,
   } = task
 
   const { t, i18n } = useTranslation()
@@ -116,6 +122,7 @@ export function BoardCardContent(props: BoardCardContentProps) {
             {points}
           </span>
         )}
+        {attachmentCount > 0 && <TaskAttachmentMark count={attachmentCount} />}
         {total > 0 && (
           <span className={styles.metaItem} title={t('tasks.subtasks.title')}>
             <ListChecks

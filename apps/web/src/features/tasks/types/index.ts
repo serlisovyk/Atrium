@@ -1,3 +1,4 @@
+export type { TaskAttachmentMarkProps } from './task-attachment-mark.types'
 export type { AddSubtaskFormProps } from './add-subtask-form.types'
 export type { ChangeContext } from './change-context.types'
 export type { CommentAccess } from './comment-access.types'

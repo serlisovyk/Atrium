@@ -33,6 +33,12 @@ export const tasks = {
     invalid: 'The label was already deleted. Choose the labels again',
     saveError: 'Could not save the labels. Try again',
   },
+  attachments: {
+    count_one: '{{count}} attachment',
+    count_few: '{{count}} attachments',
+    count_many: '{{count}} attachments',
+    count_other: '{{count}} attachments',
+  },
   links: {
     title: 'Links',
     loading: 'Loading the links',

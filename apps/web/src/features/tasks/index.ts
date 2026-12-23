@@ -1,5 +1,6 @@
 export {
   CreateTaskButton,
+  TaskAttachmentMark,
   TaskBlockedMark,
   TaskDialog,
   TaskLink,

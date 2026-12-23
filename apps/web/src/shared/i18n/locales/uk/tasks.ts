@@ -30,6 +30,12 @@ export const tasks = {
     invalid: 'Мітку вже видалено. Оберіть мітки ще раз',
     saveError: 'Не вдалося зберегти мітки. Спробуйте ще раз',
   },
+  attachments: {
+    count_one: '{{count}} вкладення',
+    count_few: '{{count}} вкладення',
+    count_many: '{{count}} вкладень',
+    count_other: '{{count}} вкладення',
+  },
   links: {
     title: 'Зв’язки',
     loading: 'Завантаження зв’язків',

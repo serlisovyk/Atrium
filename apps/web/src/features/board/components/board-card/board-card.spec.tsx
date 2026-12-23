@@ -83,6 +83,19 @@ describe('BoardCard', () => {
     )
   })
 
+  test('shows a paper clip with the number of attachments', async () => {
+    const { card } = await renderCard({ ...FOOTER_TASK, attachmentCount: 3 })
+
+    expect(card.getByText('3 вкладення')).toBeInTheDocument()
+    expect(card.getByText('3')).toBeVisible()
+  })
+
+  test('shows no paper clip for a task without attachments', async () => {
+    const { card } = await renderCard(FOOTER_TASK)
+
+    expect(card.queryByText(/вкладен/)).not.toBeInTheDocument()
+  })
+
   test('shows the key, the title, the assignee, the priority and the deadline', async () => {
     const { card } = await renderCard(FOOTER_TASK)
 
