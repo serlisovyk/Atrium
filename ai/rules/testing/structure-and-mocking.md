@@ -38,7 +38,8 @@
   test id is the last resort. Use `findBy*` or `waitFor` for what appears later, never a fixed
   timeout. The cold start of a web spec (the import of the route, the first render) is covered by
   the global config of `apps/web` (`testTimeout` 15 s, `asyncUtilTimeout` 3 s): a spec takes no
-  timeout of its own, neither on a wait nor on a test.
+  timeout of its own, neither on a wait nor on a test. The spec of a part behind `lazy()` imports
+  that part at the top (`import './task-attachments'`), so its load is not counted in the wait.
 
 ## Coverage
 
