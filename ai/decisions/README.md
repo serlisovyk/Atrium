@@ -185,5 +185,7 @@ The records in force, by theme.
   superseded).
 - [A file is read by a link signed by the hour, and removed by a job](2026-12-22-file-links-signed-by-the-hour.md):
   presigned `GET` for one to two hours, stable within an hour; a job and a nightly sweep remove.
+- [A picture of a text is swept by searching the texts](2026-12-23-pictures-in-texts.md):
+  `atrium-file:<id>`, no table of usages; a guest sees the pictures of the texts they read.
 - [A deleted account removes the row of the user](2026-12-23-account-deletion-removes-the-row.md):
   not anonymised; the work stays without a person, deleted ids are refused by the guard from Redis.

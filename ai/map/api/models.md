@@ -33,3 +33,6 @@ Each model has one owner, each module one repository; other modules go through i
 | `file`                              | `platform/files` (and `cleanup`)  | nested selects of avatars, of icons and of attachments               |
 | `timeEntry`                         | `tracker/time-entries`            | `TasksReadService`, `analytics`, `time-report`: the sums.            |
 | `taskTimer`                         | `tracker/task-timers`             |                                                                      |
+
+`tracker/text-images` reads the texts of `task`, `taskComment`, `project` and `taskTemplate` (own
+repository, reads only).

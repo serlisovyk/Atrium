@@ -37,6 +37,7 @@ index is `README.md`.
 | `src/modules/tracker/time-entries/`         | `TimeEntriesService`: entries and sums                           |
 | `src/modules/tracker/task-timers/`          | `TaskTimersService`, `TaskTimersCloseService`: timer, its entry  |
 | `src/modules/tracker/search/`               | search over tasks, projects and comments                         |
+| `src/modules/tracker/text-images/`          | `TextImagesService`: which pictures the texts hold (leaf)        |
 
 `time-entries` and `task-timers` stay in `tracker/`: `tasks.module` imports them, so inside `tasks`
 they would make a runtime cycle.

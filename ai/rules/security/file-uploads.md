@@ -15,8 +15,13 @@ feature with files adds a purpose there, never a second way of uploading.
   never overwritten. An answer holds a file id, never a key or a ready URL.
 - A feature takes a file through `files/assignment`, inside a transaction: own, confirmed, of its
   purpose, under a lock of the row. A replaced file is released and never taken again.
-- A guest uploads attachments only, and gets their links only with the attachments of a task they
-  see; the batch route of links stays closed to guests.
+- A markdown text holds a file only as `atrium-file:<id>` (`toFileReference` of `@atrium/shared`),
+  never as a URL, and only a file of the purpose `text_image`. An id in a text is untrusted: it
+  opens nothing outside the workspace of the request.
+- A guest uploads attachments and pictures of texts only. The links of attachments come with a task
+  they see; the batch route gives a guest only pictures of texts: their own uploads and those a text
+  of a project of theirs holds (decision `pictures-in-texts`).
+- A new kind of markdown text is added to `tracker/text-images`, or the sweep removes its pictures.
 - A removal takes every object of a file (`toObjectKeys`): the upload, the stored one, the preview.
   An attachment dropped with its task or project keeps `attached_at` and no row: that state alone
   marks its file for removal.
