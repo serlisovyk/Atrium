@@ -4,7 +4,7 @@
 
 | Folder / file                                     | Holds                                                                   |
 | ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `src/modules/identity/auth/`                      | register, login, refresh, logout, `me`; `AuthGuard`; `deleted-users/`   |
+| `src/modules/identity/auth/`                      | auth routes, `JwtStrategy`, `JwtAuthGuard`, `deleted-users/`            |
 | `src/modules/identity/account/`                   | the account: update, avatar, password, logout everywhere, deletion, MCP |
 | `src/modules/identity/mcp/`                       | `McpModule`: the MCP endpoint, its token check, `getMcpUserId`          |
 | `src/modules/identity/password-reset/`            | reset links: the public check and reset                                 |

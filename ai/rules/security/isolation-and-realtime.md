@@ -12,10 +12,11 @@
   opening a document in the collaboration server, each through `WorkspaceAccessService` and
   `ProjectAccessService`: the membership of a user and the visibility of a project are read nowhere
   else, and a new module asks them instead of copying the condition.
-- The auth guard is global: every route needs a valid access token unless it is marked `@Public()`.
-  A public route is public on purpose, and says so in its OpenAPI summary. A public route that may
-  know the caller is also `@OptionalAuth()`: a valid token fills `@OptionalUser()`, a missing or
-  invalid one is a guest, never `401`, and data of a workspace goes only to its members.
+- The auth guard (`JwtAuthGuard`) is global: every route needs a valid access token unless it is
+  marked `@Public()`. A public route is public on purpose, and says so in its OpenAPI summary. A
+  public route that may know the caller is also `@OptionalAuth()`: a valid token fills
+  `@OptionalUser()`, a missing or invalid one is a guest, never `401`, and data of a workspace goes
+  only to its members.
 - The personal planner belongs to its user: no other member of a workspace reads it _(proposed)_.
 - Every module with user or workspace data has a test where a second user gets `404` on the first
   user's records (`ai/rules/testing/`).

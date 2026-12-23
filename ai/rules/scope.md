@@ -10,8 +10,9 @@ the phases, the non-goals and the anti-goals.
 - A backend-as-a-service for data, auth, real-time or collaboration (decision
   `monorepo-with-backend-inside`)
 - GraphQL, tRPC or another API style next to REST (decision `rest-and-openapi`)
-- An auth library or an auth service (decision `own-jwt-auth`); OAuth providers other than GitHub
-  and Google in their backlog stage; SSO or corporate identity providers
+- An auth service (decision `own-jwt-auth`) or an auth library other than Passport (decision
+  `passport-strategies`); OAuth providers other than GitHub and Google in their backlog stage; SSO
+  or corporate identity providers
 - A utility CSS framework, a UI kit, a CSS preprocessor or CSS-in-JS (decision
   `own-components-and-css-modules`)
 - A second validation library next to zod (`class-validator`, Yup); a second ORM or a query builder
