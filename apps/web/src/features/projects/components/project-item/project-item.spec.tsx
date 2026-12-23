@@ -21,6 +21,21 @@ describe('ProjectItem', () => {
     expect(link.querySelector('[role="img"] img')).toHaveAttribute('src', ICON_URL)
   })
 
+  test('shows the alt text of a picture of the description', async () => {
+    const reference = 'atrium-file:2a1d0c47-6b0e-4a1f-9d0b-0c8f6a1e0b02'
+
+    await renderWithRouter(
+      <ul>
+        <ProjectItem
+          slug="ada-lab"
+          project={{ ...PROJECT, description: `![Sketch](${reference})` }}
+        />
+      </ul>,
+    )
+
+    expect(screen.getByText('Sketch')).toBeVisible()
+  })
+
   test('has no picture without an icon', async () => {
     await renderWithRouter(
       <ul>

@@ -171,6 +171,15 @@ describe('ProjectsPage', () => {
       ).toBeVisible()
     })
 
+    test('writes the description in markdown, pictures included', async () => {
+      const { dialog } = await openDialog()
+
+      const description = dialog.getByLabelText('Опис')
+
+      expect(description.tagName).toBe('TEXTAREA')
+      expect(dialog.getByRole('radio', { name: 'Перегляд' })).toBeInTheDocument()
+    })
+
     test('lets the user type the key, upper-cased', async () => {
       const { dialog } = await openDialog()
 

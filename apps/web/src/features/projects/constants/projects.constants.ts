@@ -57,9 +57,8 @@ export const CREATE_PROJECT_FIELDS: readonly FormFieldConfig<CreateProjectFormVa
     },
     {
       name: 'description',
-      type: 'text',
+      type: 'markdown',
       label: 'projects.fields.description',
-      autoComplete: 'off',
     },
   ]
 
@@ -82,9 +81,8 @@ export const UPDATE_PROJECT_FIELDS: readonly FormFieldConfig<UpdateProjectFormVa
     },
     {
       name: 'description',
-      type: 'text',
+      type: 'markdown',
       label: 'projects.fields.description',
-      autoComplete: 'off',
     },
   ]
 

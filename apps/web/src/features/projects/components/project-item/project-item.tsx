@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Badge } from '@atrium/ui'
 import { PictureIcon } from '@shared/components/picture-icon'
 import { ROUTES } from '@shared/config'
+import { toPlainPictureText } from '@shared/utils/to-plain-picture-text'
 import type { ProjectItemProps } from '../../types'
 import styles from './project-item.module.css'
 
@@ -15,7 +16,11 @@ export function ProjectItem({ slug, project }: ProjectItemProps) {
         <Badge>{key}</Badge>{' '}
         <span className={styles.body}>
           <span className={styles.name}>{name}</span>
-          {description && <span className={styles.description}>{description}</span>}
+          {description && (
+            <span className={styles.description}>
+              {toPlainPictureText(description)}
+            </span>
+          )}
         </span>
       </Link>
     </li>
