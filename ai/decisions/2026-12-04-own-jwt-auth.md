@@ -1,6 +1,7 @@
 # Our own JWT auth
 
-Date: 2026-12-04 · Status: partly superseded by 2026-12-23-passport-strategies.md
+Date: 2026-12-04 · Status: partly superseded by 2026-12-23-passport-strategies.md and
+2026-12-23-oauth-providers.md
 
 ## Context
 
@@ -25,7 +26,7 @@ API.
   builds it.
 - Workspace roles (owner, admin, member, guest), rate limiting on auth endpoints and an audit log
   are the design spec's working shape, confirmed by the plan that builds them.
-- No OAuth or SSO providers until their phase (`ai/rules/scope.md`; for GitHub and Google replaced
-  by `passport-strategies`).
+- No OAuth or SSO providers until their phase (`ai/rules/scope.md`). OAuth: replaced by
+  `oauth-providers`; SSO stays out.
 - Rejected: a backend as a service or an auth service (fast, but it removes exactly what the project
   should show).

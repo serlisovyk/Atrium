@@ -10,6 +10,7 @@ Each model has one owner, each module one repository; other modules go through i
 | ----------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
 | `user`                              | `identity/users`                  |                                                                      |
 | `refreshToken`                      | `identity/sessions`               |                                                                      |
+| `oauthAccount`                      | `identity/oauth`                  |                                                                      |
 | `passwordResetLink`                 | `identity/password-reset`         |                                                                      |
 | `accessToken`                       | `identity/access-tokens`          |                                                                      |
 | `auditEvent`                        | `audit`                           |                                                                      |

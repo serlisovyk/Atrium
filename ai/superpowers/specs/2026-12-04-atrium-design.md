@@ -142,8 +142,8 @@ observability on 2026-12-16; each gets its decision record in the first task of 
 
 - Own JWT: access token in memory, refresh token in an httpOnly cookie, only its hash stored,
   rotation and reuse detection; argon2 password hashes (decision `own-jwt-auth`).
-- Sign-in through GitHub and Google (backlog): authorization code with PKCE in our own code, a
-  provider account is linked only by an email the provider has verified **[author]**.
+- Sign-in through GitHub and Google: Passport strategies, authorization code with PKCE; a provider
+  account is never linked by its email (decision `oauth-providers`) **[author]**.
 - Workspace roles: owner, admin, member, guest; a guest sees only the projects they were added to.
 - Another user's or another workspace's record answers `404`, never `403` **[author]**.
 - Access is checked on every API request, on joining a WebSocket room and on opening a document in

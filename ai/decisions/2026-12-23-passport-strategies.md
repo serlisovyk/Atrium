@@ -10,7 +10,8 @@ built on Passport strategies, and every way in should look the same: one strateg
 ## Decision
 
 - Passport, through `@nestjs/passport`, is how a person gets in over HTTP: the access token
-  (`passport-jwt`, `JwtStrategy` behind the global `JwtAuthGuard`) now, GitHub and Google next.
+  (`passport-jwt`, `JwtStrategy` behind the global `JwtAuthGuard`), GitHub and Google next (decision
+  `oauth-providers`).
 - `session: false` everywhere: no `express-session`, no `serializeUser`. The tokens stay as in
   `auth-tokens`.
 - Login by password stays in `AuthService`, without `passport-local`: it is a validated route with

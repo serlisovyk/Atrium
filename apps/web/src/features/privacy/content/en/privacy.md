@@ -2,7 +2,7 @@ Atrium keeps only what it needs to work. There is no analytics, no advertising a
 
 ## What the server stores
 
-- **Account:** name, email, the password as an argon2 hash (the server never stores the password itself), the language, theme and accessibility settings (text size, contrast, underlined links, less motion) you chose and the workspace you opened last.
+- **Account:** name, email, the password as an argon2 hash (the server never stores the password itself), the language, theme and accessibility settings (text size, contrast, underlined links, less motion) you chose and the workspace you opened last. If you sign in with GitHub: the GitHub user id and the verified primary email of that account.
 - **Work:** workspaces and your role in them, projects, tasks and their history, comments, time tracking and timers, sprints, labels and templates.
 - **Sessions:** for every sign-in the server keeps a hash of the refresh token, the session number and the times it was created and expires. The device and the browser are not recorded.
 - **Audit log:** events such as invitations, role changes, removed members, projects created or deleted, a password change or a ban: the type, who did it, whom it concerns, the time, the names, roles and ids involved. There is no password or token in the log.
@@ -11,13 +11,21 @@ Atrium keeps only what it needs to work. There is no analytics, no advertising a
 
 ## The atrium_refresh cookie
 
-It is the only cookie Atrium sets: sign-in does not work without it, so there is no consent banner.
+Atrium sets two cookies, both needed to sign in, so there is no consent banner.
 
 - It holds the refresh token, with which the app gets a short access token without asking for the password again.
 - The cookie is `httpOnly` (page scripts cannot read it), `SameSite=Strict`, carries the `Secure` flag on a production server and is sent only to the path `/api/v1/auth`.
 - It lasts 30 days; every refresh of the session issues a new token and a new term, and signing out removes the cookie.
 - The server keeps only a hash of the token.
 - The access token lives 15 minutes in the memory of the tab and never reaches the browser storage.
+
+## The atrium_oauth cookie
+
+It exists only during a sign-in with GitHub.
+
+- It holds two random values that tie the return from GitHub to your browser. There is nothing about you in it.
+- The cookie is `httpOnly`, `SameSite=Lax`, carries the `Secure` flag on a production server, is sent only to the path `/api/v1/auth/oauth` and lasts at most 10 minutes: the return from GitHub removes it.
+- GitHub learns that you are signing in to Atrium; Atrium reads your profile and email once and does not keep the GitHub token.
 
 ## Browser storage
 

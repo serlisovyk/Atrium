@@ -123,6 +123,7 @@ The records in force, by theme.
 - [Errors are translated by code, in the web app](2026-12-05-errors-translated-by-code.md)
 - [Our own JWT auth](2026-12-04-own-jwt-auth.md) (partly superseded)
 - [A person gets in over HTTP through a Passport strategy](2026-12-23-passport-strategies.md)
+- [Sign-in through a provider: Passport strategies, no linking by email](2026-12-23-oauth-providers.md)
 - [The design of the auth tokens](2026-12-05-auth-tokens.md)
 - [The access token carries the session id](2026-12-05-access-token-session-id.md)
 - [Personal access tokens for AI clients](2026-12-21-personal-access-tokens.md)
