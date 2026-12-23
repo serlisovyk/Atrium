@@ -10,7 +10,7 @@
 
   @media (width >= 48rem) {
     grid-template-columns: minmax(0, 1fr) var(--task-panel-width);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
     align-items: start;
 
     & > * {
@@ -22,7 +22,7 @@
 .properties {
   @media (width >= 48rem) {
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 5;
     align-self: stretch;
   }
 }

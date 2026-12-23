@@ -35,6 +35,7 @@ import type {
 } from '../types'
 import { getConflictTask } from '../utils/get-conflict-task'
 import { getExpectedUpdatedAt } from '../utils/get-expected-updated-at'
+import { getLinksRefetchInterval } from '../utils/get-links-refetch-interval'
 import { patchTask } from '../utils/patch-task'
 import { addTaskLink, removeTaskLink } from '../utils/patch-task-links'
 import { parseTaskKey } from '../utils/parse-task-key'
@@ -507,4 +508,36 @@ export function useStopTimerMutation(slug: string, key: string) {
   })
 
   return { stopTimer, isPending }
+}
+
+export function useTaskAttachmentsQuery(slug: string, key: string, number: number) {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: API_QUERY_KEYS.taskAttachments(slug, key, number),
+    queryFn: () => tasksService.attachments(slug, key, number),
+    refetchInterval: (query) => {
+      return getLinksRefetchInterval(query.state.data?.attachments, Date.now())
+    },
+  })
+
+  return { attachments: data?.attachments, isPending, isError, refetch }
+}
+
+export function useRemoveAttachmentMutation(
+  slug: string,
+  key: string,
+  number: number,
+) {
+  const { mutateAsync: removeAttachment, isError } = useMutation({
+    mutationFn: (attachmentId: string) => {
+      return tasksService.removeAttachment(slug, key, number, attachmentId)
+    },
+    meta: {
+      invalidates: [
+        API_QUERY_KEYS.projectTasks(slug, key),
+        API_QUERY_KEYS.myTasks(slug),
+      ],
+    },
+  })
+
+  return { removeAttachment, isError }
 }

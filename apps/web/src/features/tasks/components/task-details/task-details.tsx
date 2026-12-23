@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { LoadError } from '@atrium/ui'
 import { useTaskDetails } from '../../hooks'
 import type { TaskDetailsProps } from '../../types'
+import { TaskAttachmentsSection } from '../task-attachments-section'
 import { TaskDescription } from '../task-description'
 import { TaskDialogSkeleton } from '../task-dialog-skeleton'
 import { TaskFeed } from '../task-feed'
@@ -47,6 +48,11 @@ export function TaskDetails(props: TaskDetailsProps) {
         task={task}
         projectKey={projectKey}
         canEdit={access.canEdit}
+      />
+      <TaskAttachmentsSection
+        task={task}
+        projectKey={projectKey}
+        isArchived={isArchived}
       />
       {task.parentId === null && (
         <TaskSubtasks

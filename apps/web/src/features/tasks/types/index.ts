@@ -1,3 +1,9 @@
+export type { AttachmentKind, AttachmentKindPattern } from './attachment-kind.types'
+export type {
+  AttachmentPreviewProps,
+  TaskAttachmentItemProps,
+  TaskAttachmentsProps,
+} from './task-attachments.types'
 export type { TaskAttachmentMarkProps } from './task-attachment-mark.types'
 export type { AddSubtaskFormProps } from './add-subtask-form.types'
 export type { ChangeContext } from './change-context.types'

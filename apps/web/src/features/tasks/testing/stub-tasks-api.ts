@@ -10,6 +10,7 @@ import {
   type Project,
   type Status,
   type Task,
+  type TaskAttachment,
   type TaskFeedItem,
   type TimeEntry,
   type TaskTemplate,
@@ -23,6 +24,7 @@ import { OWNER_MEMBER } from '@features/members/testing'
 import { PROJECT, SECOND_PROJECT, stubProjectsApi } from '@features/projects/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { filterBoardTasks, filterTasks, type TaskWatch } from './filter-tasks'
+import { stubTaskAttachments } from './stub-task-attachments'
 import { stubTaskFeed } from './stub-task-feed'
 import { stubTaskTemplates, type NewTaskFields } from './stub-task-templates'
 import { stubTimeEntries } from './stub-time-entries'
@@ -55,6 +57,7 @@ interface StubTasksApiOptions {
   getActiveSprintId?: () => string | null
   templates?: readonly TaskTemplate[]
   links?: readonly StubTaskLink[]
+  attachments?: Readonly<Record<string, readonly TaskAttachment[]>>
   trash?: readonly TrashedTask[]
   isTaskSaved?: (task: Task) => boolean
   isProjectSaved?: (project: Project) => boolean
@@ -77,6 +80,7 @@ export function stubTasksApi(
     getActiveSprintId = () => null,
     templates: initialTemplates = [],
     links: initialLinks = [],
+    attachments: initialAttachments = {},
     trash: initialTrash = [],
     isTaskSaved = () => false,
     isProjectSaved,
@@ -119,6 +123,12 @@ export function stubTasksApi(
     (task) => statuses.find(({ id }) => id === task.statusId)?.category ?? 'backlog',
   )
 
+  const taskAttachments = stubTaskAttachments(
+    workspace,
+    projects,
+    initialAttachments,
+  )
+
   const taskTrash = stubTaskTrash(workspace, projects, initialTrash, (restored) => {
     tasks = [...tasks, ...restored]
   })
@@ -147,6 +157,7 @@ export function stubTasksApi(
       parentKey: tasks.find(({ id }) => id === task.parentId)?.key ?? null,
       subtaskProgress: { done: done.length, total: children.length },
       isBlocked: task.isBlocked || taskLinks.isBlocked(task),
+      attachmentCount: taskAttachments.countOf(task.key) ?? task.attachmentCount,
       spentMinutes: timeEntries.sumOf([task.id]),
       spentWithSubtasksMinutes: timeEntries.sumOf([task.id, ...childIds]),
     }
@@ -306,6 +317,10 @@ export function stubTasksApi(
     const trashResponse = taskTrash.handle(request)
 
     if (trashResponse) return trashResponse
+
+    const attachmentsResponse = await taskAttachments.handle(request)
+
+    if (attachmentsResponse) return attachmentsResponse
 
     const linksResponse = await taskLinks.handle(request)
 
@@ -597,6 +612,9 @@ export function stubTasksApi(
     setTimer: timer.setTimer,
     failTimer: timer.failTimer,
     setLabels,
+    setAttachments: taskAttachments.setAttachments,
+    failAttachments: taskAttachments.failAttachments,
+    failAttachmentWrites: taskAttachments.failAttachmentWrites,
     setLinks: taskLinks.setLinks,
     failLinks: taskLinks.failLinks,
     failLinkWrites: taskLinks.failWrites,

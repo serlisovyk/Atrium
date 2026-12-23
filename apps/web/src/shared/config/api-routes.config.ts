@@ -174,6 +174,21 @@ class ApiRoutes {
     return `${this.projectTask(slug, key, number)}/feed`
   }
 
+  projectTaskAttachments(slug: string, key: string, number: number) {
+    return `${this.projectTask(slug, key, number)}/attachments`
+  }
+
+  projectTaskAttachment(
+    slug: string,
+    key: string,
+    number: number,
+    attachmentId: string,
+  ) {
+    const attachments = this.projectTaskAttachments(slug, key, number)
+
+    return `${attachments}/${encodeURIComponent(attachmentId)}`
+  }
+
   projectTaskLinks(slug: string, key: string, number: number) {
     return `${this.projectTask(slug, key, number)}/links`
   }

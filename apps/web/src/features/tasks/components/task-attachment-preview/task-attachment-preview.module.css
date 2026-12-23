@@ -1,0 +1,21 @@
+.frame {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-6) * 2);
+  height: calc(var(--space-6) * 2);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-sunken);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--color-text-muted);
+}

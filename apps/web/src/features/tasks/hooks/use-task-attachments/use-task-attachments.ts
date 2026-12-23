@@ -1,0 +1,47 @@
+import { useRef } from 'react'
+import { useSessionQuery } from '@features/auth'
+import { useWorkspace } from '@features/workspaces'
+import { useTaskAttachmentsQuery } from '../../queries'
+import type { TaskAttachmentsProps } from '../../types'
+import { canRemoveAttachment } from '../../utils'
+
+export function useTaskAttachments(props: TaskAttachmentsProps) {
+  const { task, projectKey, isArchived } = props
+
+  const { slug, role } = useWorkspace()
+
+  const { user } = useSessionQuery()
+
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  const { attachments, isError, refetch } = useTaskAttachmentsQuery(
+    slug,
+    projectKey,
+    task.number,
+  )
+
+  const rows = (attachments ?? []).map((attachment) => ({
+    attachment,
+    canRemove: canRemoveAttachment(role, user?.id, attachment, isArchived),
+  }))
+
+  const isFailed = isError && attachments === undefined
+  const isPending = !isFailed && attachments === undefined
+  const isEmpty = attachments?.length === 0
+
+  const reload = () => {
+    void refetch()
+  }
+
+  const focusHeading = () => headingRef.current?.focus()
+
+  return {
+    headingRef,
+    rows,
+    isPending,
+    isFailed,
+    isEmpty,
+    reload,
+    focusHeading,
+  }
+}

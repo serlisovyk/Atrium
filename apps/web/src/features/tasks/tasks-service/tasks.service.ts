@@ -2,6 +2,7 @@ import {
   startTimerResponseSchema,
   statusesResponseSchema,
   stopTimerResponseSchema,
+  taskAttachmentsResponseSchema,
   taskDetailResponseSchema,
   taskLinksResponseSchema,
   taskTemplatesResponseSchema,
@@ -59,6 +60,20 @@ class TasksService extends BaseService {
       API_ROUTES.projectTask(slug, key, number),
       taskResponseSchema,
       request,
+    )
+  }
+
+  attachments(slug: string, key: string, number: number) {
+    return this.get(
+      API_ROUTES.projectTaskAttachments(slug, key, number),
+      taskAttachmentsResponseSchema,
+    )
+  }
+
+  removeAttachment(slug: string, key: string, number: number, attachmentId: string) {
+    return this.delete(
+      API_ROUTES.projectTaskAttachment(slug, key, number, attachmentId),
+      emptyResponseSchema,
     )
   }
 

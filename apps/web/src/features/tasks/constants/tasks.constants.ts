@@ -1,4 +1,15 @@
 import {
+  File,
+  FileArchive,
+  FileAudio,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  FileVideo,
+  Presentation,
+  type LucideIcon,
+} from 'lucide-react'
+import {
   SOCKET_EVENT,
   SPRINT_STATE,
   taskCommentDeletedEventSchema,
@@ -24,6 +35,8 @@ import type {
 } from '@shared/forms'
 import type { SocketSubscription } from '@shared/realtime'
 import type {
+  AttachmentKind,
+  AttachmentKindPattern,
   CommentFormValues,
   CreateTaskFormValues,
   RelativeTimeUnit,
@@ -208,3 +221,35 @@ export const PENDING_LINK_ID_PREFIX = 'pending-'
 export const UNDO_DELETE_DURATION = 8000
 
 export const COMMENT_ANCHOR_PREFIX = 'comment-'
+
+export const ATTACHMENT_LINKS_REFRESH_MARGIN_MS = 6 * 60 * 1000
+
+export const ATTACHMENT_LINKS_REFRESH_MIN_MS = 60 * 1000
+
+export const TASK_ATTACHMENTS_SKELETON_ROWS = 2
+
+export const ATTACHMENT_SIZE_UNITS = [
+  { unit: 'megabyte', bytes: 1024 * 1024 },
+  { unit: 'kilobyte', bytes: 1024 },
+] as const
+
+export const ATTACHMENT_ICONS: Record<AttachmentKind, LucideIcon> = {
+  picture: FileImage,
+  document: FileText,
+  spreadsheet: FileSpreadsheet,
+  slides: Presentation,
+  archive: FileArchive,
+  video: FileVideo,
+  audio: FileAudio,
+  other: File,
+}
+
+export const ATTACHMENT_KIND_PATTERNS: readonly AttachmentKindPattern[] = [
+  { kind: 'picture', pattern: /^image\// },
+  { kind: 'video', pattern: /^video\// },
+  { kind: 'audio', pattern: /^audio\// },
+  { kind: 'spreadsheet', pattern: /spreadsheet|csv/ },
+  { kind: 'slides', pattern: /presentation/ },
+  { kind: 'archive', pattern: /zip|compressed/ },
+  { kind: 'document', pattern: /^text\/|pdf|json|document|opendocument\.text/ },
+]

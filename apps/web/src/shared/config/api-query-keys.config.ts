@@ -88,6 +88,10 @@ class ApiQueryKeys {
     return [...this.projectTasks(slug, key), number, 'feed']
   }
 
+  taskAttachments(slug: string, key: string, number: number) {
+    return [...this.projectTasks(slug, key), number, 'attachments']
+  }
+
   taskLinks(slug: string, key: string, number: number) {
     return [...this.projectTasks(slug, key), number, 'links']
   }
