@@ -26,6 +26,7 @@ import {
   UserRoundCog,
   UserRoundMinus,
   UserRoundPlus,
+  UserRoundX,
 } from 'lucide-react'
 import { AUDIT_EVENT_TYPE, type AuditEventType } from '@atrium/shared'
 import type { AuditEventIcon } from '../types'
@@ -72,6 +73,10 @@ export const AUDIT_EVENT_ICONS: Record<AuditEventType, AuditEventIcon> = {
   [AUDIT_EVENT_TYPE.ACCESS_TOKEN_REVOKED]: {
     icon: ShieldOff,
     category: AUDIT_EVENT_CATEGORY.SETTINGS,
+  },
+  [AUDIT_EVENT_TYPE.ACCOUNT_DELETED]: {
+    icon: UserRoundX,
+    category: AUDIT_EVENT_CATEGORY.DANGER,
   },
   [AUDIT_EVENT_TYPE.WORKSPACE_CREATED]: {
     icon: Building2,

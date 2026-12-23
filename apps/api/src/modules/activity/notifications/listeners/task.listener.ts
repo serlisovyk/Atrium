@@ -18,7 +18,7 @@ export class TaskNotificationsListener {
   onCreated(event: TaskCreatedPayload): void {
     const { task } = event
 
-    this.enqueueAssignment(task, task.creatorId)
+    if (task.creatorId) this.enqueueAssignment(task, task.creatorId)
   }
 
   @OnBusEvent(TASK_BUS_EVENT.UPDATED)

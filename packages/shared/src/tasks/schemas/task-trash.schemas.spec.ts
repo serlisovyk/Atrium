@@ -29,6 +29,12 @@ describe('trashedTaskSchema', () => {
     )
   })
 
+  test('accepts a creator whose account is deleted as null', () => {
+    expect(
+      trashedTaskSchema.parse({ ...ITEM, creatorId: null }).creatorId,
+    ).toBeNull()
+  })
+
   test('accepts the key of the parent of a subtask', () => {
     expect(trashedTaskSchema.parse({ ...ITEM, parentKey: 'WEB-2' }).parentKey).toBe(
       'WEB-2',

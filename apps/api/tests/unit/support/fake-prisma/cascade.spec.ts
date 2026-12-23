@@ -207,18 +207,15 @@ describe('fakePrisma, deletes', () => {
     })
   })
 
-  test('a user who created a task cannot be deleted', async () => {
+  test('a user who created a task leaves it without a creator', async () => {
     const { ownerId } = await seedWorld()
 
     const before = countRows()
 
-    await expect(
-      fakePrisma.user.delete({ where: { id: ownerId } }),
-    ).rejects.toMatchObject({
-      code: 'P2003',
-    })
+    await fakePrisma.user.delete({ where: { id: ownerId } })
 
-    expect(countRows()).toEqual(before)
+    expect(db.tasks).toHaveLength(before.tasks ?? 0)
+    expect(db.tasks.every(({ creatorId }) => creatorId !== ownerId)).toBe(true)
   })
 
   test('a status that a task uses cannot be deleted', async () => {

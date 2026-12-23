@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { passwordSchema } from '@/auth/schemas'
 import {
   languageSchema,
   nameSchema,
@@ -26,3 +27,11 @@ export const updateAccountRequestSchema = z
   )
 
 export const setAvatarRequestSchema = z.object({ fileId: z.uuid() })
+
+export const deleteAccountRequestSchema = z.object({
+  currentPassword: passwordSchema,
+})
+
+export const ownedWorkspacesDetailsSchema = z.object({
+  workspaces: z.array(z.object({ slug: z.string(), name: z.string() })),
+})

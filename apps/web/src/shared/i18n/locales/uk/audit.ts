@@ -67,5 +67,6 @@ export const audit = {
     job_run_requested: 'Запущено фонову задачу {{name}}',
     access_token_created: 'Створено токен доступу {{name}}',
     access_token_revoked: 'Відкликано токен доступу {{name}}',
+    account_deleted: 'Видалено акаунт',
   },
 } as const

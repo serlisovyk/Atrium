@@ -26,6 +26,7 @@ export const AUDIT_EVENT_TYPE = {
   JOB_RUN_REQUESTED: 'job_run_requested',
   ACCESS_TOKEN_CREATED: 'access_token_created',
   ACCESS_TOKEN_REVOKED: 'access_token_revoked',
+  ACCOUNT_DELETED: 'account_deleted',
 } as const
 
 export const AUDIT_EVENTS_PAGE_SIZE_DEFAULT = 20

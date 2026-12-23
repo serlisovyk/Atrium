@@ -48,7 +48,7 @@ export const taskSchema = z.object({
   description: z.string(),
   statusId: z.uuid(),
   assigneeId: z.uuid().nullable(),
-  creatorId: z.uuid(),
+  creatorId: z.uuid().nullable(),
   dueDate: z.iso.date().nullable(),
   estimateMinutes: z.number().int().nullable(),
   spentMinutes: z.number().int().min(0),

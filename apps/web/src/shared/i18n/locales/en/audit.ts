@@ -69,5 +69,6 @@ export const audit = {
     job_run_requested: 'Started the background job {{name}}',
     access_token_created: 'Created the access token {{name}}',
     access_token_revoked: 'Revoked the access token {{name}}',
+    account_deleted: 'Deleted the account',
   },
 } as const satisfies LocaleShape<typeof ukAudit>

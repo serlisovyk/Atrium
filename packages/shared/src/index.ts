@@ -61,9 +61,13 @@ export {
 } from './access-tokens'
 export {
   accountResponseSchema,
+  deleteAccountRequestSchema,
+  ownedWorkspacesDetailsSchema,
   setAvatarRequestSchema,
   updateAccountRequestSchema,
   type AccountResponse,
+  type DeleteAccountRequest,
+  type OwnedWorkspacesDetails,
   type SetAvatarRequest,
   type UpdateAccountRequest,
 } from './account'

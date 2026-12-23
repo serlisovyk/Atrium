@@ -90,6 +90,10 @@ describe('taskSchema', () => {
     expect(taskSchema.parse(TASK)).toEqual(TASK)
   })
 
+  test('accepts a creator whose account is deleted as null', () => {
+    expect(taskSchema.parse({ ...TASK, creatorId: null }).creatorId).toBeNull()
+  })
+
   test('accepts a task with an assignee, a parent and a closing time', () => {
     const task = {
       ...TASK,

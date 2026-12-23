@@ -12,7 +12,7 @@ export const trashedTaskSchema = z.object({
   deletedBy: taskFeedUserSchema.nullable(),
   subtaskCount: z.number().int().min(0),
   parentKey: z.string().nullable(),
-  creatorId: z.uuid(),
+  creatorId: z.uuid().nullable(),
 })
 
 export const trashResponseSchema = pageMetaSchema.extend({

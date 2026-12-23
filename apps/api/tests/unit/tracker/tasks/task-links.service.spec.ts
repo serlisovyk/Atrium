@@ -34,8 +34,8 @@ describe('TaskLinksService', () => {
 
       const third = addTask(project, backlog, users.owner.id)
 
-      addTaskLink(first.id, second.id, 'blocks', first.creatorId)
-      addTaskLink(first.id, third.id, 'relates', first.creatorId)
+      addTaskLink(first.id, second.id, 'blocks', users.owner.id)
+      addTaskLink(first.id, third.id, 'relates', users.owner.id)
 
       const blocked = await service.findBlockedIds([first.id, second.id, third.id])
 
@@ -43,11 +43,11 @@ describe('TaskLinksService', () => {
     })
 
     test('does not count a blocker that is closed', async () => {
-      const { first, second } = seedLinkedTasks()
+      const { users, first, second } = seedLinkedTasks()
 
       first.closedAt = new Date()
 
-      addTaskLink(first.id, second.id, 'blocks', first.creatorId)
+      addTaskLink(first.id, second.id, 'blocks', users.owner.id)
 
       expect(await service.findBlockedIds([second.id])).toEqual(new Set())
     })
@@ -55,13 +55,13 @@ describe('TaskLinksService', () => {
 
   describe('create', () => {
     test('puts the smaller id of a relation first', async () => {
-      const { first, second } = seedLinkedTasks()
+      const { users, first, second } = seedLinkedTasks()
 
       const link = await service.create({
         type: 'relates',
         sourceTaskId: second.id,
         targetTaskId: first.id,
-        createdById: first.creatorId,
+        createdById: users.owner.id,
       })
 
       const [low, high] = [first.id, second.id].toSorted()

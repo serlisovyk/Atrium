@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import {
   accountResponseSchema,
+  deleteAccountRequestSchema,
+  ownedWorkspacesDetailsSchema,
   setAvatarRequestSchema,
   updateAccountRequestSchema,
 } from './account.schemas'
@@ -137,5 +139,35 @@ describe('setAvatarRequestSchema', () => {
 
   test.each([{}, { fileId: 'me' }, { fileId: null }])('rejects %j', (body) => {
     expect(setAvatarRequestSchema.safeParse(body).success).toBe(false)
+  })
+})
+
+describe('deleteAccountRequestSchema', () => {
+  test('takes the current password', () => {
+    const body = { currentPassword: 'long password 123' }
+
+    expect(deleteAccountRequestSchema.parse(body)).toEqual(body)
+  })
+
+  test.each([
+    ['no password', {}],
+    ['an empty password', { currentPassword: '' }],
+  ])('rejects %s', (_label, body) => {
+    expect(deleteAccountRequestSchema.safeParse(body).success).toBe(false)
+  })
+})
+
+describe('ownedWorkspacesDetailsSchema', () => {
+  test('lists the workspaces by slug and name', () => {
+    const details = { workspaces: [{ slug: 'web', name: 'Web' }] }
+
+    expect(ownedWorkspacesDetailsSchema.parse(details)).toEqual(details)
+  })
+
+  test.each([
+    ['no list', {}],
+    ['a workspace without a name', { workspaces: [{ slug: 'web' }] }],
+  ])('rejects %s', (_label, details) => {
+    expect(ownedWorkspacesDetailsSchema.safeParse(details).success).toBe(false)
   })
 })
