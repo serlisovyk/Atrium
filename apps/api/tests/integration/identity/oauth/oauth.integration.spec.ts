@@ -3,8 +3,14 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import { OAUTH_PROVIDER } from '@atrium/shared'
 import type { PrismaService } from '@common/prisma'
 import { createIntegrationApp } from '@tests/support/app/create-integration-app'
-import { GITHUB_CONFIG, signInWithGithub } from '@tests/support/domain/oauth'
+import {
+  GITHUB_CONFIG,
+  GOOGLE_CONFIG,
+  signInWithGithub,
+  signInWithGoogle,
+} from '@tests/support/domain/oauth'
 import { createFakeGithub, toGithubPerson } from '@tests/support/fakes/fake-github'
+import { createFakeGoogle, toGooglePerson } from '@tests/support/fakes/fake-google'
 import type { ApiClient } from '@tests/support/http/api-client'
 import { createIntegrationHelpers } from '@tests/support/integration/helpers'
 import { resetRedisRateLimits } from '@tests/support/integration/rate-limits'
@@ -16,6 +22,8 @@ const WEB_URL = 'https://app.atrium.test'
 const SIGNED_IN_URL = `${WEB_URL}/`
 
 const github = createFakeGithub()
+
+const google = createFakeGoogle()
 
 let app: INestApplication
 let prisma: PrismaService
@@ -48,6 +56,7 @@ function findUsers(email: string) {
 beforeAll(async () => {
   ;({ app, prisma, api } = await createIntegrationApp({
     ...GITHUB_CONFIG,
+    ...GOOGLE_CONFIG,
     'app.webUrl': WEB_URL,
   }))
 })
@@ -61,6 +70,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await resetRedisRateLimits()
   github.reset()
+  google.reset()
   vi.stubGlobal('fetch', github.fetch)
 })
 
@@ -118,5 +128,29 @@ describe('the sign-in through GitHub on PostgreSQL', () => {
     await expect(prisma.db.oauthAccount.count({ where: { userId } })).resolves.toBe(
       0,
     )
+  })
+})
+
+describe('the sign-in through Google on PostgreSQL', () => {
+  test('creates one account, finds it again and links nothing by email', async () => {
+    const email = createPerson()
+    await signInWithGithub(api)
+    const googleEmail = uniqueEmail()
+    google.person = toGooglePerson({ sub: crypto.randomUUID(), email: googleEmail })
+    vi.stubGlobal('fetch', google.fetch)
+
+    const first = await signInWithGoogle(api)
+    const second = await signInWithGoogle(api)
+    google.person = toGooglePerson({ sub: crypto.randomUUID(), email })
+    const taken = await signInWithGoogle(api)
+    const [user] = await findUsers(googleEmail)
+    const [githubUser] = await findUsers(email)
+
+    expect(first.get('Location')).toBe(SIGNED_IN_URL)
+    expect(second.get('Location')).toBe(SIGNED_IN_URL)
+    expect(taken.get('Location')).toBe(`${WEB_URL}/login?error=EMAIL_TAKEN`)
+    expect(user?.oauthAccounts.map(({ provider }) => provider)).toEqual(['google'])
+    expect(user?.refreshTokens).toHaveLength(2)
+    expect(githubUser?.oauthAccounts).toHaveLength(1)
   })
 })

@@ -8,7 +8,9 @@ import {
 import {
   GITHUB_CODE,
   GITHUB_CONFIG,
+  GOOGLE_CODE,
   returnFromGithub,
+  returnFromProvider,
   startGithubSignIn,
 } from '@tests/support/domain/oauth'
 import { GITHUB_CREDENTIALS, GITHUB_URL } from '@tests/support/fakes/fake-github'
@@ -110,6 +112,24 @@ describe('GET /api/v1/auth/oauth/github', () => {
 
     expect(response.status).toBe(404)
     expect(errorCodeOf(response)).toBe('NOT_FOUND')
+  })
+
+  test('answers 404 on both routes without the keys of Google', async () => {
+    const off = await createTestApp()
+
+    const start = await off.api.anonymous.get(
+      API_ROUTES.auth.oauth(OAUTH_PROVIDER.GOOGLE),
+    )
+    const callback = await returnFromProvider(off.api, OAUTH_PROVIDER.GOOGLE, {
+      code: GOOGLE_CODE,
+      state: 'state',
+    })
+
+    await off.app.close()
+
+    expect(start.status).toBe(404)
+    expect(callback.status).toBe(404)
+    expect(start.get('Set-Cookie')).toBeUndefined()
   })
 
   test('answers 404 on both routes without the keys of GitHub', async () => {

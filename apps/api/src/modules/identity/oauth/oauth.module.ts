@@ -8,6 +8,7 @@ import { OAuthService } from './oauth.service'
 import { OAuthRepository } from './oauth.repository'
 import { OAuthGuard } from './oauth.guard'
 import { GithubStrategy, toGithubStrategy } from './github'
+import { GoogleStrategy, toGoogleStrategy } from './google'
 import { OAuthFlowStore } from './oauth.store'
 
 @Module({
@@ -21,6 +22,11 @@ import { OAuthFlowStore } from './oauth.store'
     {
       provide: GithubStrategy,
       useFactory: toGithubStrategy,
+      inject: [ConfigService, OAuthFlowStore],
+    },
+    {
+      provide: GoogleStrategy,
+      useFactory: toGoogleStrategy,
       inject: [ConfigService, OAuthFlowStore],
     },
   ],

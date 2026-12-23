@@ -35,6 +35,10 @@ export function toEnabledProviders(
     providers.add(OAUTH_PROVIDER.GITHUB)
   }
 
+  if (getEnv(configService, 'oauth.google')) {
+    providers.add(OAUTH_PROVIDER.GOOGLE)
+  }
+
   return providers
 }
 
