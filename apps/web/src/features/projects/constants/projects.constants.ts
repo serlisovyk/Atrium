@@ -10,6 +10,8 @@ import {
   statusDeletedEventSchema,
   statusEventSchema,
   statusMovedEventSchema,
+  taskAttachmentEventSchema,
+  taskAttachmentRemovedEventSchema,
   taskChangedEventSchema,
   taskDeletedEventSchema,
   taskMovedEventSchema,
@@ -134,6 +136,11 @@ export const PROJECT_ROOM_SUBSCRIPTIONS: readonly SocketSubscription<ProjectRoom
     { name: SOCKET_EVENT.TASK_MOVED, schema: taskMovedEventSchema },
     { name: SOCKET_EVENT.TASK_DELETED, schema: taskDeletedEventSchema },
     { name: SOCKET_EVENT.TASK_RESTORED, schema: taskChangedEventSchema },
+    { name: SOCKET_EVENT.ATTACHMENT_ADDED, schema: taskAttachmentEventSchema },
+    {
+      name: SOCKET_EVENT.ATTACHMENT_REMOVED,
+      schema: taskAttachmentRemovedEventSchema,
+    },
     { name: SOCKET_EVENT.PROJECT_RESYNC, schema: projectResyncEventSchema },
   ]
 

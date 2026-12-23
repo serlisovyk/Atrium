@@ -23,6 +23,12 @@ export {
   OWN_COMMENT,
   STATUS_EVENT,
 } from './task-feed.fixture'
+export {
+  DOCUMENT_ATTACHMENT,
+  LINKS_EXPIRE_AT,
+  PICTURE_ATTACHMENT,
+  SECOND_PICTURE_ATTACHMENT,
+} from './task-attachment.fixture'
 export { BUG_TEMPLATE, IDEA_TEMPLATE, TASK_TEMPLATES } from './task-template.fixture'
 export { clickCloseButton } from './click-close-button'
 export { patchesOf } from './patches-of'

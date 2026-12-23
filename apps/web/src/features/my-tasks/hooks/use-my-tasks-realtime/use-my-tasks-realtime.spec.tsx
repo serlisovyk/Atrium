@@ -12,7 +12,7 @@ import {
   PROJECT,
   SECOND_PROJECT,
 } from '@features/projects/testing'
-import { FOOTER_TASK, TASKS } from '@features/tasks/testing'
+import { FOOTER_TASK, PICTURE_ATTACHMENT, TASKS } from '@features/tasks/testing'
 import { WORKSPACE } from '@features/workspaces/testing'
 import { MY_TASKS, UNSTARTED_MY_TASK, stubMyTasksApi } from '../../testing'
 
@@ -103,6 +103,14 @@ describe('useMyTasksRealtime', () => {
     [SOCKET_EVENT.TASK_CREATED, { task: FOOTER_TASK }],
     [SOCKET_EVENT.TASK_UPDATED, { task: FOOTER_TASK }],
     [SOCKET_EVENT.TASK_DELETED, { taskId: FOOTER_TASK.id, subtaskIds: [] }],
+    [
+      SOCKET_EVENT.ATTACHMENT_ADDED,
+      { taskId: FOOTER_TASK.id, attachment: PICTURE_ATTACHMENT },
+    ],
+    [
+      SOCKET_EVENT.ATTACHMENT_REMOVED,
+      { taskId: FOOTER_TASK.id, attachmentId: PICTURE_ATTACHMENT.id },
+    ],
   ])('refetches the tasks on %s', async (event, data) => {
     const { fetchMock } = await openPage()
 

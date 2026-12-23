@@ -15,6 +15,7 @@ import {
   BACKLOG_STATUS,
   FOOTER_TASK,
   IN_PROGRESS_STATUS,
+  PICTURE_ATTACHMENT,
   stubTasksApi,
   TRASHED_CONTACT,
 } from '@features/tasks/testing'
@@ -104,6 +105,24 @@ describe('useProjectRealtime', () => {
     ).not.toBeInTheDocument()
   })
 
+  test('changes the count of a card when another tab adds a file', async () => {
+    const { replaceTask } = await openBoard()
+
+    replaceTask({ ...FOOTER_TASK, attachmentCount: 1 })
+    act(() => {
+      fakeSocket.serverEmits(SOCKET_EVENT.ATTACHMENT_ADDED, {
+        originId: OTHER_TAB_ID,
+        projectId: PROJECT.id,
+        taskId: FOOTER_TASK.id,
+        attachment: PICTURE_ATTACHMENT,
+      })
+    })
+
+    expect(
+      await (await findColumn('To do')).findByText('1 вкладення'),
+    ).toBeInTheDocument()
+  })
+
   test('does not ask again for the echo of its own change', async () => {
     const { fetchMock } = await openBoard()
 
@@ -149,6 +168,14 @@ describe('useProjectRealtime', () => {
     [SOCKET_EVENT.STATUS_MOVED, { status: BACKLOG_STATUS, afterId: null }],
     [SOCKET_EVENT.STATUS_DELETED, { statusId: BACKLOG_STATUS.id, moveTo: null }],
     [SOCKET_EVENT.PROJECT_RESYNC, {}],
+    [
+      SOCKET_EVENT.ATTACHMENT_ADDED,
+      { taskId: FOOTER_TASK.id, attachment: PICTURE_ATTACHMENT },
+    ],
+    [
+      SOCKET_EVENT.ATTACHMENT_REMOVED,
+      { taskId: FOOTER_TASK.id, attachmentId: PICTURE_ATTACHMENT.id },
+    ],
   ])('refetches the board and the statuses on %s', async (event, data) => {
     const { fetchMock } = await openBoard()
 
