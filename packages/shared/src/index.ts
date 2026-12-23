@@ -593,6 +593,7 @@ export {
   DEFAULT_THEME,
   emailSchema,
   LANGUAGES,
+  NAME_MAX_LENGTH,
   nameSchema,
   textSizeSchema,
   TEXT_SIZES,

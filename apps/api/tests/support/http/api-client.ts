@@ -57,6 +57,7 @@ export function createApiClient(server: App, jwtService?: JwtService) {
       createCaller(server, { Authorization: `Bearer ${token}` }),
     withAuthorization: (header: string) =>
       createCaller(server, { Authorization: header }),
+    withCookie: (cookie: string) => createCaller(server, { Cookie: cookie }),
     withRefreshCookie: (token: string) =>
       createCaller(server, { Cookie: `${REFRESH_COOKIE_NAME}=${token}` }),
   }

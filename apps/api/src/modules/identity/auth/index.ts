@@ -1,4 +1,5 @@
-export { clearRefreshCookie } from './auth.cookie'
+export { LOGIN_RATE_LIMIT } from './auth.constants'
+export { clearRefreshCookie, setRefreshCookie } from './auth.cookie'
 export { AuthModule } from './auth.module'
 export type { AuthRequest, AuthUser } from './auth.types'
 export { getCurrentUser, readAccessToken, toLoginEmailKey } from './auth.utils'

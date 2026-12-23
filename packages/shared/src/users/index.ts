@@ -3,6 +3,7 @@ export {
   DEFAULT_TEXT_SIZE,
   DEFAULT_THEME,
   LANGUAGES,
+  NAME_MAX_LENGTH,
   TEXT_SIZES,
   THEMES,
 } from './constants'

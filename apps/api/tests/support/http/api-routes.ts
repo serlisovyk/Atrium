@@ -89,6 +89,8 @@ export const API_ROUTES = {
     logout: `${ROOT}/auth/logout`,
     refresh: `${ROOT}/auth/refresh`,
     me: `${ROOT}/auth/me`,
+    oauth: (provider: string) => `${ROOT}/auth/oauth/${provider}`,
+    oauthCallback: (provider: string) => `${ROOT}/auth/oauth/${provider}/callback`,
   },
   mcp: `${ROOT}/mcp`,
   mcpResourceMetadata: `/.well-known/oauth-protected-resource${ROOT}/mcp`,
