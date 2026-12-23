@@ -6,7 +6,12 @@ const { DATABASE_URL, REDIS_URL, WEB_URL, JWT_ACCESS_SECRET } = TEST_ENV
 
 const VARIABLES = Object.keys(TEST_ENV)
 
-const VARIABLES_EMPTY_WHEN_OFF = ['ADMIN_EMAILS', 'S3_ENDPOINT']
+const VARIABLES_EMPTY_WHEN_OFF = [
+  'ADMIN_EMAILS',
+  'GITHUB_CLIENT_ID',
+  'GITHUB_CLIENT_SECRET',
+  'S3_ENDPOINT',
+]
 
 function withEnv(overrides: Record<string, string>): Record<string, string> {
   return { ...TEST_ENV, ...overrides }
@@ -33,6 +38,7 @@ describe('validateEnv', () => {
       redis: { url: REDIS_URL },
       queue: { prefix: 'atrium-test' },
       auth: { jwtAccessSecret: JWT_ACCESS_SECRET, adminEmails: [] },
+      oauth: { github: null },
       storage: {
         endpoint: TEST_ENV.S3_ENDPOINT,
         region: TEST_ENV.S3_REGION,
@@ -61,7 +67,7 @@ describe('validateEnv', () => {
 
   test('names every missing variable at once', () => {
     expect(() => validateEnv({})).toThrow(
-      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAILS[\s\S]*S3_ENDPOINT[\s\S]*S3_REGION[\s\S]*S3_BUCKET[\s\S]*S3_ACCESS_KEY_ID[\s\S]*S3_SECRET_ACCESS_KEY[\s\S]*S3_FORCE_PATH_STYLE/,
+      /NODE_ENV[\s\S]*LOG_LEVEL[\s\S]*PORT[\s\S]*TRUST_PROXY[\s\S]*DATABASE_URL[\s\S]*REDIS_URL[\s\S]*WEB_URL[\s\S]*JWT_ACCESS_SECRET[\s\S]*ADMIN_EMAILS[\s\S]*GITHUB_CLIENT_ID[\s\S]*GITHUB_CLIENT_SECRET[\s\S]*S3_ENDPOINT[\s\S]*S3_REGION[\s\S]*S3_BUCKET[\s\S]*S3_ACCESS_KEY_ID[\s\S]*S3_SECRET_ACCESS_KEY[\s\S]*S3_FORCE_PATH_STYLE/,
     )
   })
 
@@ -85,6 +91,31 @@ describe('validateEnv', () => {
     const env = validateEnv(withEnv({ HOME: '/home/atrium' }))
 
     expect(env).not.toHaveProperty('HOME')
+  })
+
+  test('turns the sign-in through GitHub on with both of its keys', () => {
+    const env = validateEnv(
+      withEnv({
+        GITHUB_CLIENT_ID: ' client-id ',
+        GITHUB_CLIENT_SECRET: 'client-secret',
+      }),
+    )
+
+    expect(env.oauth.github).toEqual({
+      clientId: 'client-id',
+      clientSecret: 'client-secret',
+    })
+  })
+
+  test.each([
+    ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
+    ['GITHUB_CLIENT_SECRET', 'GITHUB_CLIENT_ID'],
+  ])('stops on %s alone and names %s', (set, empty) => {
+    const source = withEnv({ [set]: 'very-secret-value' })
+    const message = new RegExp(`  - ${empty}: must be set together with ${set}`)
+
+    expect(() => validateEnv(source)).toThrow(message)
+    expect(() => validateEnv(source)).not.toThrow(/very-secret/)
   })
 
   test('takes an empty S3_ENDPOINT as the storage of AWS', () => {

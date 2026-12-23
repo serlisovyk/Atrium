@@ -45,6 +45,8 @@ export default defineConfig({
         TRUST_PROXY: '0',
         WEB_URL,
         ADMIN_EMAILS: '',
+        GITHUB_CLIENT_ID: '',
+        GITHUB_CLIENT_SECRET: '',
         S3_ENDPOINT: 'http://localhost:8333',
         S3_REGION: 'us-east-1',
         S3_BUCKET: 'atrium',

@@ -6,6 +6,8 @@ import type {
   AppConfig,
   AppEnv,
   AuthConfig,
+  OAuthConfig,
+  OAuthCredentials,
   QueueConfig,
   RawEnv,
   StorageConfig,
@@ -48,6 +50,21 @@ export function toAuthConfig(env: RawEnv): AuthConfig {
   }
 }
 
+function toOAuthCredentials(
+  clientId: string,
+  clientSecret: string,
+): OAuthCredentials | null {
+  if (!clientId) return null
+
+  return { clientId, clientSecret }
+}
+
+export function toOAuthConfig(env: RawEnv): OAuthConfig {
+  const github = toOAuthCredentials(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET)
+
+  return { github }
+}
+
 export function toStorageConfig(env: RawEnv): StorageConfig {
   return {
     endpoint: env.S3_ENDPOINT,
@@ -66,6 +83,7 @@ export function toAppEnv(env: RawEnv): AppEnv {
     redis: { url: env.REDIS_URL },
     queue: toQueueConfig(env),
     auth: toAuthConfig(env),
+    oauth: toOAuthConfig(env),
     storage: toStorageConfig(env),
   }
 }

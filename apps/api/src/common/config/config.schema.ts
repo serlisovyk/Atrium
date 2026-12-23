@@ -11,11 +11,13 @@ import {
   NOT_SET_OR_HTTP_URL_MESSAGE,
   POSTGRES_PROTOCOL_PATTERN,
   REDIS_PROTOCOL_PATTERN,
+  SET_WITH_GITHUB_ID_MESSAGE,
+  SET_WITH_GITHUB_SECRET_MESSAGE,
   STORAGE_PROTOCOL_PATTERN,
   TRAILING_SLASHES_PATTERN,
 } from './config.constants'
 
-export const envSchema = z.object({
+const envFieldsSchema = z.object({
   NODE_ENV: z.enum(NODE_ENV),
   LOG_LEVEL: z.enum(LOG_LEVEL),
   PORT: z
@@ -38,6 +40,8 @@ export const envSchema = z.object({
     .toLowerCase()
     .transform(toEmailList)
     .pipe(z.array(z.email())),
+  GITHUB_CLIENT_ID: z.string(NOT_SET_MESSAGE).trim(),
+  GITHUB_CLIENT_SECRET: z.string(NOT_SET_MESSAGE).trim(),
   S3_ENDPOINT: z.union(
     [z.literal(''), z.url({ protocol: STORAGE_PROTOCOL_PATTERN })],
     NOT_SET_OR_HTTP_URL_MESSAGE,
@@ -50,3 +54,13 @@ export const envSchema = z.object({
     .enum(BOOLEAN_VALUES)
     .transform((value) => value === BOOLEAN_VALUES.TRUE),
 })
+
+export const envSchema = envFieldsSchema
+  .refine((env) => env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET, {
+    path: ['GITHUB_CLIENT_ID'],
+    error: SET_WITH_GITHUB_SECRET_MESSAGE,
+  })
+  .refine((env) => env.GITHUB_CLIENT_SECRET || !env.GITHUB_CLIENT_ID, {
+    path: ['GITHUB_CLIENT_SECRET'],
+    error: SET_WITH_GITHUB_ID_MESSAGE,
+  })

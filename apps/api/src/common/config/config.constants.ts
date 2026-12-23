@@ -3,6 +3,12 @@ export const NOT_SET_MESSAGE = 'must be set'
 export const NOT_SET_OR_HTTP_URL_MESSAGE =
   'must be set to an http or https URL, or left empty for AWS'
 
+export const SET_WITH_GITHUB_SECRET_MESSAGE =
+  'must be set together with GITHUB_CLIENT_SECRET'
+
+export const SET_WITH_GITHUB_ID_MESSAGE =
+  'must be set together with GITHUB_CLIENT_ID'
+
 export const QUEUE_PREFIX = 'atrium'
 
 export const TEST_QUEUE_PREFIX = 'atrium-test'

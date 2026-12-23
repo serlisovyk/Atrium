@@ -21,6 +21,15 @@ export interface AuthConfig {
   adminEmails: string[]
 }
 
+export interface OAuthCredentials {
+  clientId: string
+  clientSecret: string
+}
+
+export interface OAuthConfig {
+  github: OAuthCredentials | null
+}
+
 export interface StorageConfig {
   endpoint: string
   region: string
@@ -40,5 +49,6 @@ export interface AppEnv {
   redis: UrlConfig
   queue: QueueConfig
   auth: AuthConfig
+  oauth: OAuthConfig
   storage: StorageConfig
 }
