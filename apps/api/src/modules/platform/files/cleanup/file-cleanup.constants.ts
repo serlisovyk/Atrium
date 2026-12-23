@@ -17,6 +17,12 @@ export const UNUSED_FILE_WHERE = {
   attachment: null,
 }
 
+export const TEXT_IMAGE_WHERE = {
+  purpose: FILE_PURPOSE.TEXT_IMAGE,
+  status: FILE_STATUS.READY,
+  releasedAt: null,
+}
+
 export const DETACHED_FILE_WHERE = {
   purpose: FILE_PURPOSE.ATTACHMENT,
   attachedAt: { not: null },

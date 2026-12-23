@@ -13,6 +13,20 @@ function selectReferences(texts: Prisma.Sql, ids: string[]): Prisma.Sql {
   `
 }
 
+export function selectAllReferences(ids: string[]): Prisma.Sql {
+  const texts = Prisma.sql`
+    SELECT description AS body FROM tasks
+    UNION ALL
+    SELECT body FROM task_comments
+    UNION ALL
+    SELECT description FROM projects
+    UNION ALL
+    SELECT description FROM task_templates
+  `
+
+  return selectReferences(texts, ids)
+}
+
 export function selectVisibleReferences(search: VisibleTextsSearch): Prisma.Sql {
   const { visibility, userId, ids } = search
 

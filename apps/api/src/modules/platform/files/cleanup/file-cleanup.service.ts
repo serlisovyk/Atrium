@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import { TextImagesService } from '@modules/tracker/text-images'
 import { WorkspaceAccessService } from '@modules/workspaces/access'
 import { PrismaService } from '@common/prisma'
 import { StorageService } from '@common/storage'
@@ -7,6 +8,7 @@ import {
   FILE_CONFIRMATION_LEASE_MS,
   FILE_PENDING_TTL_MS,
   FILE_UNUSED_TTL_MS,
+  TEXT_IMAGE_UNUSED_TTL_MS,
 } from '../files.constants'
 import type { FileRow } from '../files.types'
 import { FileCleanupRepository } from './file-cleanup.repository'
@@ -24,6 +26,7 @@ export class FileCleanupService {
     private readonly fileCleanupRepository: FileCleanupRepository,
     private readonly storageService: StorageService,
     private readonly workspaceAccessService: WorkspaceAccessService,
+    private readonly textImagesService: TextImagesService,
   ) {}
 
   async removeAbandoned(now: Date): Promise<number> {
@@ -99,6 +102,7 @@ export class FileCleanupService {
     }
 
     await this.releaseUnused(now)
+    await this.releaseUnwrittenImages(now)
     await this.fileCleanupRepository.updateDetachedReleased(now)
 
     const released = await this.removeAllReleased()
@@ -144,6 +148,49 @@ export class FileCleanupService {
       await this.fileCleanupRepository.lock(id)
       await this.fileCleanupRepository.updateReleasedIfUnused(id, releasedAt)
     })
+  }
+
+  private async releaseUnwrittenImages(now: Date): Promise<void> {
+    const createdBefore = new Date(now.getTime() - TEXT_IMAGE_UNUSED_TTL_MS)
+
+    let afterId: string | undefined
+    let hasMore = true
+
+    while (hasMore) {
+      const ids = await this.fileCleanupRepository.selectTextImageIds({
+        createdBefore,
+        afterId,
+        take: FILE_REMOVAL_BATCH_SIZE,
+      })
+
+      const unwrittenIds = await this.findUnwritten(ids)
+
+      if (unwrittenIds.length > 0) {
+        await this.releaseStillUnwritten(unwrittenIds, now)
+      }
+
+      afterId = ids.at(-1)
+      hasMore = ids.length === FILE_REMOVAL_BATCH_SIZE
+    }
+  }
+
+  private releaseStillUnwritten(ids: string[], releasedAt: Date): Promise<void> {
+    return this.prisma.runTransaction(async () => {
+      await this.fileCleanupRepository.lockMany(ids)
+
+      const unwrittenIds = await this.findUnwritten(ids)
+
+      await this.fileCleanupRepository.updateTextImagesReleased(
+        unwrittenIds,
+        releasedAt,
+      )
+    })
+  }
+
+  private async findUnwritten(ids: string[]): Promise<string[]> {
+    const writtenIds = new Set(await this.textImagesService.findReferencedIds(ids))
+
+    return ids.filter((id) => !writtenIds.has(id))
   }
 
   private removeFilesOf(workspaceId: string, now: Date): Promise<FileRemovalCount> {

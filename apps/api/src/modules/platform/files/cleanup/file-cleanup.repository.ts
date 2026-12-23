@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common'
 import { FILE_STATUS } from '@atrium/shared'
 import { PrismaService } from '@common/prisma'
-import { lockFile } from '../files.sql'
+import { lockFile, lockFiles } from '../files.sql'
 import { FILE_BY_ID_ORDER, FILE_SELECT } from '../files.constants'
 import type { FileRow } from '../files.types'
-import { DETACHED_FILE_WHERE, UNUSED_FILE_WHERE } from './file-cleanup.constants'
+import {
+  DETACHED_FILE_WHERE,
+  TEXT_IMAGE_WHERE,
+  UNUSED_FILE_WHERE,
+} from './file-cleanup.constants'
 import type {
   AbandonedFiles,
   FileBatch,
@@ -64,6 +68,34 @@ export class FileCleanupRepository {
     })
 
     return files.map(({ id }) => id)
+  }
+
+  async selectTextImageIds(request: UnusedFiles): Promise<string[]> {
+    const { createdBefore, afterId, take } = request
+
+    const files = await this.prisma.db.file.findMany({
+      where: {
+        ...TEXT_IMAGE_WHERE,
+        createdAt: { lt: createdBefore },
+        id: afterId === undefined ? undefined : { gt: afterId },
+      },
+      select: { id: true },
+      orderBy: [...FILE_BY_ID_ORDER],
+      take,
+    })
+
+    return files.map(({ id }) => id)
+  }
+
+  async lockMany(ids: string[]): Promise<void> {
+    await this.prisma.db.$queryRaw(lockFiles(ids))
+  }
+
+  async updateTextImagesReleased(ids: string[], releasedAt: Date): Promise<void> {
+    await this.prisma.db.file.updateMany({
+      where: { ...TEXT_IMAGE_WHERE, id: { in: ids } },
+      data: { releasedAt },
+    })
   }
 
   async lock(id: string): Promise<void> {

@@ -1,12 +1,7 @@
-import { Test } from '@nestjs/testing'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { FileCleanupService } from '@modules/platform/files/cleanup'
-import { FileCleanupRepository } from '@modules/platform/files/cleanup/file-cleanup.repository'
-import { WorkspaceAccessService } from '@modules/workspaces/access'
-import { WorkspaceAccessRepository } from '@modules/workspaces/access/workspace-access.repository'
-import { PrismaService } from '@common/prisma'
-import { StorageService } from '@common/storage'
-import { db, fakePrisma, resetFakePrisma } from '@tests/support/fake-prisma'
+import type { FileCleanupService } from '@modules/platform/files/cleanup'
+import { createFileCleanupService } from '@tests/support/domain/file-cleanup'
+import { db, resetFakePrisma } from '@tests/support/fake-prisma'
 import { fakeStorage } from '@tests/support/fakes/fake-storage'
 import { addAvatarFile, addFile } from '@tests/support/seed/files'
 import { addProject } from '@tests/support/seed/projects'
@@ -25,19 +20,7 @@ let service: FileCleanupService
 beforeEach(async () => {
   resetFakePrisma()
   fakeStorage.reset()
-
-  const moduleRef = await Test.createTestingModule({
-    providers: [
-      FileCleanupService,
-      FileCleanupRepository,
-      WorkspaceAccessService,
-      WorkspaceAccessRepository,
-      { provide: PrismaService, useValue: fakePrisma },
-      { provide: StorageService, useValue: fakeStorage },
-    ],
-  }).compile()
-
-  service = moduleRef.get(FileCleanupService)
+  service = await createFileCleanupService(() => Promise.resolve([]))
 })
 
 async function putBoth(temporaryKey: string, permanentKey: string) {
