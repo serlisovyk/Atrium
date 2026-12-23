@@ -13,9 +13,9 @@ markdown editor, planner) live on top. It is a bachelor's qualification work and
 portfolio project: clean, practical, proportional code; one developer, a product that can be shown
 after every phase, finished modules over half-done ones.
 
-A pnpm monorepo in strict TypeScript: `apps/web` is a Vite + React SPA, `apps/api` a NestJS REST API
-on PostgreSQL, `packages/shared` holds the zod schemas both use. Most of it is still planned:
-`ai/map.md` says what exists today. Design: `ai/superpowers/specs/2026-12-04-atrium-design.md`.
+A pnpm monorepo in strict TypeScript: `apps/web` (Vite + React SPA), `apps/api` (NestJS REST API on
+PostgreSQL), `apps/backup` (Nest, dumps it), `packages/shared` (zod schemas). `ai/map.md` says what
+exists, much is planned. Design: `ai/superpowers/specs/2026-12-04-atrium-design.md`.
 
 ## Stack
 

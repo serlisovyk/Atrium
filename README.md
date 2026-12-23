@@ -3,9 +3,9 @@
 🏛️ A workspace for work and study: tasks, documents and a personal planner in one place.
 
 Atrium is a pnpm monorepo in strict TypeScript: a NestJS REST API on PostgreSQL, a Vite + React
-single-page app, and a shared package of zod schemas that both sides validate against. The shared
-base (layout, auth, utilities) is written once, and each module (kanban board, markdown editor,
-planner) lives on top of it. It is also a bachelor's qualification work.
+single-page app, a backup process, and a shared package of zod schemas that both sides validate
+against. The shared base (layout, auth, utilities) is written once, and each module (kanban board,
+markdown editor, planner) lives on top of it. It is also a bachelor's qualification work.
 
 Built today: the base (accounts, workspaces, audit logs) and the task tracker. Planned: the personal
 planner, collaborative markdown documents with a note graph, and a public demo.
@@ -24,6 +24,7 @@ planner, collaborative markdown documents with a note graph, and a public demo.
 - Search and a command palette (`Ctrl+K`) over tasks, projects and comments; keyboard shortcuts
 - Real-time updates over WebSocket, notifications and saved items
 - Ukrainian and English, light, dark and system themes, accessibility settings, a built-in help
+- A nightly dump of the database, seen and started from the admin screen of background jobs
 
 ## 🧰 Tech Stack
 
@@ -83,21 +84,30 @@ pnpm dev          # the API on :3000 and the web app on :5173, which proxies /ap
 Open `http://localhost:5173`. Swagger UI is at `http://localhost:3000/docs` and the OpenAPI document
 at `/openapi.json`. Build again after a change to `packages/shared` or `packages/ui`.
 
+Backups are optional in development: the app runs in Docker, as Windows has no `pg_dump`, and writes
+to `.backups/` ([`apps/backup`](apps/backup/README.md)).
+
+```bash
+docker compose -f docker-compose.dev.yml --profile backup up -d --build backup
+```
+
 ## 📁 Structure
 
 ```text
 apps/
   api/        NestJS REST API: src/, prisma/ (schema, migrations), tests/
   web/        Vite + React SPA: src/, e2e/ (Playwright), public/
+  backup/     NestJS process without HTTP: the nightly dump of the database
 packages/
   shared/     zod schemas, their types and constants: the API contract
   ui/         own components, design tokens, light and dark themes
 ai/           agent docs: maps, rules, decisions, workflow, plans
-docker-compose.dev.yml   dev PostgreSQL, Redis and S3 storage
+docker-compose.dev.yml   dev PostgreSQL, Redis, S3 storage and, by profile, the backup app
 ```
 
 Each part has its own README: [`apps/api`](apps/api/README.md) (env, Docker, scripts, production,
 jobs, errors, logs), [`apps/web`](apps/web/README.md) (scripts, proxy, showcase, browser tests),
+[`apps/backup`](apps/backup/README.md) (backups, env, Docker),
 [`packages/shared`](packages/shared/README.md) and [`packages/ui`](packages/ui/README.md). The
 contract of the API is its OpenAPI document (`/docs`, `/openapi.json`). The folders in detail are
 mapped in [`ai/map.md`](ai/map.md); [`AGENTS.md`](AGENTS.md) is the entry point for AI agents and
@@ -112,7 +122,7 @@ are in its README.
 | ---------------------------------- | ----------------------------------------------------------------------------------- |
 | `pnpm install`                     | installs every package, the Git hook and the Prisma client                          |
 | `pnpm build`                       | builds every package; build before the tests                                        |
-| `pnpm dev`                         | the dev script of every package, in parallel                                        |
+| `pnpm dev`                         | the dev script of every package but the backup app, in parallel                     |
 | `pnpm typecheck`                   | `tsc --noEmit` in every package                                                     |
 | `pnpm lint`, `pnpm lint:fix`       | ESLint: type-checked and accessibility rules, cached; `lint:fix` fixes              |
 | `pnpm lint:css`                    | Stylelint on every CSS file                                                         |
@@ -124,7 +134,7 @@ are in its README.
 | `pnpm test:e2e`                    | Playwright, outside `pnpm test`: [`apps/web`](apps/web/README.md)                   |
 | `pnpm size`                        | gzip size of the built web bundle against `.size-limit.json`; build first           |
 | `pnpm audit:deps`                  | `high` and `critical` vulnerabilities in production dependencies; needs the network |
-| `pnpm db:up`, `pnpm db:down`       | starts and stops the dev PostgreSQL, Redis, S3                                      |
+| `pnpm db:up`, `pnpm db:down`       | starts the dev PostgreSQL, Redis, S3; stops them and the backup app                 |
 
 Integration tests of the API need a database: [`apps/api`](apps/api/README.md).
 
@@ -132,10 +142,10 @@ Integration tests of the API need a database: [`apps/api`](apps/api/README.md).
 
 GitHub Actions runs four parallel jobs on every push: `check` (lint, Stylelint, the docs check, the
 format check, the build, the bundle size, the typecheck and the tests with coverage thresholds),
-`integration` (the API integration tests against PostgreSQL 16, Redis 7 and SeaweedFS services),
-`e2e` (the Playwright scenarios in Chromium on PostgreSQL and Redis; the report and the traces of a
-failure are kept for 7 days) and `audit` (`pnpm audit:deps`). The pre-commit hook runs ESLint,
-Stylelint and Prettier on the staged files via Husky and lint-staged.
+`integration` (the integration tests of the API and the backup app against PostgreSQL 16, Redis 7
+and SeaweedFS services), `e2e` (the Playwright scenarios in Chromium on PostgreSQL and Redis; the
+report and the traces of a failure are kept for 7 days) and `audit` (`pnpm audit:deps`). The
+pre-commit hook runs ESLint, Stylelint and Prettier on the staged files via Husky and lint-staged.
 
 Dependabot opens a weekly pull request per group of minor and patch updates of the npm packages and
 the GitHub Actions, and one per major update (`.github/dependabot.yml`); it does not merge anything.

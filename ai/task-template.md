@@ -19,9 +19,9 @@ yet started, the area (`Frontend` / `Backend`) and the type (`Feature` / `Improv
 `Infra` / `AI` / `UI`, and `Auth` for auth work). Mark a task as "blocks" or "blocked by" another
 only for a real technical dependency; otherwise it is "related".
 
-The title starts with its area: `API:`, `Веб:`, `UI:`, `Playwright:` or `Процесс:`, then stays
-short; specifics go into the body. An API task names the module or the endpoints; a web task names
-the feature or the screen.
+The title starts with its area: `API:`, `Веб:`, `UI:`, `Бэкап:`, `Playwright:` or `Процесс:`, then
+stays short; specifics go into the body. An API task names the module or the endpoints; a web task
+names the feature or the screen.
 
 ---
 

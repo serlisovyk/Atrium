@@ -191,5 +191,6 @@ The records in force, by theme.
   `atrium-file:<id>`, no table of usages; a guest sees the pictures of the texts they read.
 - [A picture of another site is not loaded in a text](2026-12-23-external-pictures-not-loaded.md):
   shown as a link with the alt text, so that site learns nothing of who reads.
+- [Backups are made by a separate Nest app](2026-12-23-backups-in-a-separate-app.md)
 - [A deleted account removes the row of the user](2026-12-23-account-deletion-removes-the-row.md):
   not anonymised; the work stays without a person, deleted ids are refused by the guard from Redis.

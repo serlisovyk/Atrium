@@ -15,6 +15,7 @@
 | `account`        | account update, password change                                       |
 | `admin`          | the server admin's users and jobs                                     |
 | `audit`          | audit event types and filters                                         |
+| `backups`        | the names of the backup queue and job                                 |
 | `workspaces`     | workspaces, members, the role matrix                                  |
 | `invites`        | invite links                                                          |
 | `password-reset` | reset links                                                           |

@@ -9,6 +9,7 @@ does not: `ai/rules/docs.md`.
 
 - `ai/map/api/` — `apps/api`: folders and modules, who owns each model, scripts.
 - `ai/map/web/` — `apps/web`: folders, the app shell, the features.
+- `ai/map/backup.md` — `apps/backup`.
 - `ai/map/packages.md` — `packages/shared` and `packages/ui`.
 
 ## Repo
@@ -27,7 +28,7 @@ does not: `ai/rules/docs.md`.
 | `scripts/verify/`                                    | `pnpm verify`, `verify:full`: the checks, parallel     |
 | `vitest.config.js`                                   | the root Vitest run of `scripts/` (`pnpm test`)        |
 | `.size-limit.json`                                   | the gzip budgets of the built web bundle (`pnpm size`) |
-| `docker-compose.dev.yml`                             | dev PostgreSQL, Redis, S3 storage (`db:up`, `db:down`) |
+| `docker-compose.dev.yml`                             | dev services; profile `backup`: the backup app         |
 | `.github/workflows/ci.yml`, `.github/dependabot.yml` | CI per push; dependency updates                        |
 | `.github/workflows/codeql.yml`, `.github/codeql/`    | CodeQL analysis of the code and its config             |
 | `README.md`                                          | for people: overview, quick start, the root scripts    |
@@ -49,6 +50,7 @@ Git-ignored: `.claude/worktrees/`, `.claude/settings.local.json`, `.superpowers/
 | `packages/shared`                  | `@atrium/shared` | zod schemas, their types, constants: the contract | `ai/map/packages.md` |
 | `apps/api`                         | `@atrium/api`    | the NestJS REST API on PostgreSQL through Prisma  | `ai/map/api/`        |
 | `apps/web`                         | `@atrium/web`    | the Vite + React SPA                              | `ai/map/web/`        |
+| `apps/backup`                      | `@atrium/backup` | the NestJS process that dumps the database        | `ai/map/backup.md`   |
 | `packages/ui`                      | `@atrium/ui`     | own components with CSS Modules, tokens, themes   | `ai/map/packages.md` |
 | `packages/planner` _(proposed)_    | —                | the scheduling algorithm as a pure function       | —                    |
 | `apps/collab` _(planned, phase 5)_ | —                | the Hocuspocus server for collaborative documents | its own file         |

@@ -273,6 +273,8 @@ so each runs once a day however many API instances are up, at 03:00 UTC or, for 
 the API still starts and the worker connects when Redis is back. BullMQ keeps its keys under the
 prefix `atrium` (`atrium-test` in tests) on the same `REDIS_URL`. The server admin sees the
 schedule, the last result and the last error of each job in the web app and can run one on demand.
+The same list holds `db-backup` of the queue `backups`, run by
+[the backup app](../backup/README.md).
 
 | Job                        | What it does                                                                                                                                                                                                                                               |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

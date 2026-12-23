@@ -6,6 +6,9 @@
   imports from an app, and an app never imports from another app.
 - `apps/web` and `apps/api` meet only over HTTP and over WebSocket. The shape of what they exchange
   lives in `@atrium/shared`: both sides import the same schema.
+- `apps/backup` and `apps/api` meet only in Redis: the API lists and starts the jobs of the queue
+  `backups` by the names of `@atrium/shared`, the backup app runs them. The backup app reaches the
+  database only through the clients of Postgres, never through Prisma or the code of the API.
 - `packages/shared` holds zod schemas, the types inferred from them and constants. It imports no
   framework: no React, no NestJS, no Prisma, nothing that needs a browser or a server.
 - Inside `packages/shared` a topic is a folder, plural where the word has a plural (`errors`,
@@ -38,10 +41,10 @@
   `packages/shared` are the exception (`ai/rules/style/`). The hooks and the pure helpers of a unit
   sit in its `hooks/<name>/` and `utils/<name>/`. This holds in `packages/shared`, `packages/ui` and
   `apps/web`, not only inside role folders.
-- **The API is flat** (decision `api-layout-after-swoosh`). In `apps/api` the files of a folder lie
-  side by side, each with its role suffix: `errors.constants.ts`, `system.types.ts`,
-  `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of the API are not in
-  `src`: they live in `apps/api/tests/` (`ai/rules/testing/`).
+- **The API is flat** (decision `api-layout-after-swoosh`), `apps/backup` too. In `apps/api` the
+  files of a folder lie side by side, each with its role suffix: `errors.constants.ts`,
+  `system.types.ts`, `all-exceptions.filter.ts`. No role folders and no unit folders. The tests of
+  the API are not in `src`: they live in `apps/api/tests/` (`ai/rules/testing/`).
 - **A domain group** is a folder of `src/modules/` that holds the features of one domain:
   `identity`, `workspaces`, `tracker`, `admin`, `activity`, `platform` (decisions
   `api-domain-groups`, `api-admin-group`, `api-activity-platform-groups`); no module lies outside a
