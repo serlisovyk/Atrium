@@ -12,6 +12,18 @@ export function getCurrentUser({ user }: AuthRequest): AuthUser {
   return user
 }
 
+export function toAccessTokenClaims(payload: unknown): AccessTokenClaims {
+  const parsedPayload = accessTokenPayloadSchema.safeParse(payload)
+
+  if (!parsedPayload.success) {
+    throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
+  }
+
+  const { sub, sid, exp = 0 } = parsedPayload.data
+
+  return { user: { id: sub, sessionId: sid }, expiresAt: exp * MS_PER_SECOND }
+}
+
 export async function readAccessToken(
   jwtService: JwtService,
   token: string,
@@ -19,21 +31,10 @@ export async function readAccessToken(
   try {
     const payload = await jwtService.verifyAsync<object>(token)
 
-    const { sub, sid, exp = 0 } = accessTokenPayloadSchema.parse(payload)
-
-    return { user: { id: sub, sessionId: sid }, expiresAt: exp * MS_PER_SECOND }
+    return toAccessTokenClaims(payload)
   } catch {
     throw new UnauthorizedException(UNAUTHORIZED_MESSAGE)
   }
-}
-
-export async function verifyAccessToken(
-  jwtService: JwtService,
-  token: string,
-): Promise<AuthUser> {
-  const { user } = await readAccessToken(jwtService, token)
-
-  return user
 }
 
 export function toLoginEmailKey(email: string) {
@@ -46,4 +47,8 @@ export function toBearerToken(
   if (typeof authorization !== 'string') return
 
   return BEARER_TOKEN_PATTERN.exec(authorization)?.[1]
+}
+
+export function readBearerToken({ headers }: AuthRequest): string | null {
+  return toBearerToken(headers.authorization) ?? null
 }

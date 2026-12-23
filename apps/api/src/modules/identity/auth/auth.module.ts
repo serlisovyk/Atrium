@@ -7,8 +7,9 @@ import { JwtModule } from '@common/jwt'
 import { ThrottlerModule } from '@common/throttler'
 import { AuthController } from './auth.controller'
 import { AuthService } from './auth.service'
-import { AuthGuard } from './auth.guard'
+import { JwtAuthGuard } from './jwt-auth.guard'
 import { DeletedUsersModule } from './deleted-users'
+import { JwtStrategy } from './jwt.strategy'
 
 @Module({
   imports: [
@@ -20,6 +21,10 @@ import { DeletedUsersModule } from './deleted-users'
     DeletedUsersModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, { provide: APP_GUARD, useClass: AuthGuard }],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+  ],
 })
 export class AuthModule {}

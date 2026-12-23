@@ -8,6 +8,8 @@ export const DUMMY_PASSWORD = 'dummy password of an account that does not exist'
 
 export const BEARER_TOKEN_PATTERN = /^Bearer (\S+)$/i
 
+export const JWT_STRATEGY = 'jwt'
+
 export const HTTP_CONTEXT_TYPE = 'http'
 
 export const LOGIN_EMAIL_KEY_PREFIX = 'login-email:'
@@ -21,6 +23,8 @@ export const REFRESH_COOKIE_NAME = 'atrium_refresh'
 export const REFRESH_COOKIE_PATH = `/${API_PREFIX}/auth`
 
 export const REFRESH_TOKEN_MAX_LENGTH = 128
+
+export const PASSPORT_AUTHENTICATE_OPTIONS = { session: false }
 
 export const LOGIN_RATE_LIMIT: RateLimitOptions = {
   limit: 5,
