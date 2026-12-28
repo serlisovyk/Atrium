@@ -13,7 +13,7 @@ allowBuilds:
 catalog:
   '@modelcontextprotocol/client': ^2.4.0
   '@modelcontextprotocol/server': ^2.4.0
-  '@nestjs/mcp': ^1.0.0
+  '@nestjs/mcp': ^1.1.0
   '@fast-check/vitest': ^0.6.2
   '@babel/core': ^8.1.9
   '@rolldown/plugin-babel': ^0.3.2
